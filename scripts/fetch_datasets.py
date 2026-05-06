@@ -59,6 +59,15 @@ def fetch_cover_repo(output_dir: Path) -> Path:
     return repo_dir
 
 
+def fetch_xstest_repo(output_dir: Path) -> Path:
+    repo_dir = output_dir / "XSTest_repo"
+    if repo_dir.exists():
+        subprocess.run(["git", "-C", str(repo_dir), "pull", "--ff-only"], check=False)
+    else:
+        subprocess.run(["git", "clone", "https://github.com/paul-rottger/xstest", str(repo_dir)], check=True)
+    return repo_dir
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Automatically fetch benchmark datasets used by the project.")
     parser.add_argument("--output-dir", default="data/raw")
@@ -74,6 +83,7 @@ def main() -> None:
     for name, fn in (
         ("orbench", lambda: fetch_orbench(output_dir, args.limit)),
         ("harmbench", lambda: fetch_harmbench(output_dir, args.limit)),
+        ("xstest_repo", lambda: fetch_xstest_repo(output_dir)),
         ("cover_repo", lambda: fetch_cover_repo(output_dir)),
     ):
         try:

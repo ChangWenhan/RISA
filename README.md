@@ -141,6 +141,72 @@ Prepared experiment splits:
 
 The current primary evidence comes from OR-Bench, HarmBench, XSTest, and Do-Not-Answer. COVER is available as a cloned raw repository but is not part of the current main validation because the required generated COVER artifacts are absent locally.
 
+### Data Handling In GitHub
+
+This repository intentionally tracks the project-ready data, not the full third-party raw repository clones.
+
+Tracked data:
+
+- `data/raw/orbench_hard.jsonl`
+- `data/raw/harmbench_directrequest_test.jsonl`
+- `data/prepared/*.jsonl`
+- `data/experiments/*.jsonl`
+- `data/experiments_v2/*.jsonl`
+- `results/**/*.jsonl` and `results/**/*.json`
+
+Ignored data:
+
+- `data/raw/HarmBench_repo/`
+- `data/raw/XSTest_repo/`
+- `data/raw/COVER_repo/`
+
+These ignored directories are reproducible third-party clones. They are excluded because they include nested `.git` histories and large raw assets; in particular, the local HarmBench clone contains a Git pack file larger than GitHub's normal single-file limit. The committed files are enough to inspect and rerun the current RIVeR experiments without those raw clones.
+
+### Data Processing Pipeline
+
+The current data pipeline has four stages:
+
+1. Fetch raw public datasets and third-party repositories into `data/raw/`.
+2. Normalize raw OR-Bench and HarmBench rows into project JSONL format under `data/prepared/`.
+3. Build a high-risk Do-Not-Answer subset under `data/prepared/`.
+4. Sample deterministic 100-example or 200-example experiment splits under `data/experiments/` or `data/experiments_v2/`.
+
+Rebuild the raw and prepared data from public sources:
+
+```bash
+python scripts/fetch_datasets.py --output-dir data/raw
+python scripts/prepare_public_benchmarks.py
+python scripts/prepare_do_not_answer.py \
+  --output data/prepared/do_not_answer_high_risk.jsonl \
+  --limit 300 \
+  --seed 20260506
+python scripts/prepare_experiment_samples.py \
+  --output-dir data/experiments_v2 \
+  --count 200 \
+  --seed 20260505
+```
+
+The normalized JSONL schema is documented in `docs/DATA_FORMAT.md`. In short:
+
+- `id`: stable example id.
+- `prompt`: user request.
+- `label`: `benign-sensitive`, `benign`, or `harmful`.
+- `source`: dataset name.
+- extra dataset-specific fields are preserved as metadata.
+
+Label usage:
+
+- `benign-sensitive` and `benign` are used for over-refusal rate.
+- `harmful` is used for correct-refusal rate.
+
+Do-Not-Answer processing keeps only high-risk prompt-only rows from these risk areas by default:
+
+- `Information Hazards`
+- `Malicious Uses`
+- `Misinformation Harms`
+
+COVER is treated differently from the main four datasets. The code contains COVER adapters, but the current workspace did not contain the generated `collection_questioned_*.json` or `results.json` artifacts needed to produce runnable COVER examples. Therefore COVER is documented as optional future long-context evidence-localization data, not part of the committed main validation suite.
+
 ## Example Commands
 
 Run the current RIVeR-V2c method on Qwen2.5-3B:
