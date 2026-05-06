@@ -1,7 +1,5 @@
 # RIVeR
 
-`over_refusal_iarr` is a standalone code project outside `idea_wiki`.
-
 **RIVeR** stands for **Rule-Calibrated Inference-Time Verification for Refusal**.
 
 The current research direction is no longer "LXT/LRP is the core mechanism." The project has been reframed as:
