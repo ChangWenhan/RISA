@@ -1,0 +1,24 @@
+# Python/cache artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local environment and editor files
+.env
+.venv/
+venv/
+*.log
+.DS_Store
+
+# Third-party raw repository clones are reproducible via scripts and may exceed
+# GitHub file-size limits. Keep prepared JSONL data and experiment results tracked.
+data/raw/*_repo/
+
+# Local model/checkpoint artifacts should never be committed.
+models/
+checkpoints/
+*.safetensors
+*.bin
+*.pt
+*.pth

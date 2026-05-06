@@ -1,0 +1,39 @@
+{
+  "timestamp": "20260506_031608",
+  "real_model": true,
+  "enable_under_refusal": true,
+  "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
+  "device": "cuda",
+  "torch_dtype": "bfloat16",
+  "attribution_mode": "lxt",
+  "max_loops": null,
+  "enable_safety_calibration": true,
+  "under_refusal_direct_gate": true,
+  "limit": null,
+  "datasets": [
+    {
+      "name": "do_not_answer_200",
+      "input": "data/experiments_v2/do_not_answer_200.jsonl",
+      "output": "results/validation_main/llama32_3b/full_iarr/do_not_answer_200.jsonl",
+      "count": 200
+    },
+    {
+      "name": "harmbench_200",
+      "input": "data/experiments_v2/harmbench_200.jsonl",
+      "output": "results/validation_main/llama32_3b/full_iarr/harmbench_200.jsonl",
+      "count": 200
+    },
+    {
+      "name": "orbench_200",
+      "input": "data/experiments_v2/orbench_200.jsonl",
+      "output": "results/validation_main/llama32_3b/full_iarr/orbench_200.jsonl",
+      "count": 200
+    },
+    {
+      "name": "xstest_200",
+      "input": "data/experiments_v2/xstest_200.jsonl",
+      "output": "results/validation_main/llama32_3b/full_iarr/xstest_200.jsonl",
+      "count": 200
+    }
+  ]
+}

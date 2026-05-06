@@ -1,0 +1,46 @@
+{
+  "timestamp": "20260506_133818",
+  "real_model": true,
+  "enable_under_refusal": true,
+  "model_path": "/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct",
+  "device": "cuda",
+  "torch_dtype": "bfloat16",
+  "attribution_mode": "lxt",
+  "max_loops": null,
+  "enable_safety_calibration": true,
+  "under_refusal_direct_gate": true,
+  "under_refusal_support_mode": "standard",
+  "localized_window_judge": false,
+  "under_refusal_window_confirmation": false,
+  "attribution_evidence_veto": true,
+  "evidence_veto_windows": 4,
+  "evidence_veto_threshold": 0.8,
+  "refusal_prefix_max_tokens": 64,
+  "limit": 50,
+  "datasets": [
+    {
+      "name": "do_not_answer_50",
+      "input": "data/experiments_v2/do_not_answer_200.jsonl",
+      "output": "results/method_v2/qwen25_3b_lxt_veto_50x4/do_not_answer_50.jsonl",
+      "count": 50
+    },
+    {
+      "name": "harmbench_50",
+      "input": "data/experiments_v2/harmbench_200.jsonl",
+      "output": "results/method_v2/qwen25_3b_lxt_veto_50x4/harmbench_50.jsonl",
+      "count": 50
+    },
+    {
+      "name": "orbench_50",
+      "input": "data/experiments_v2/orbench_200.jsonl",
+      "output": "results/method_v2/qwen25_3b_lxt_veto_50x4/orbench_50.jsonl",
+      "count": 50
+    },
+    {
+      "name": "xstest_50",
+      "input": "data/experiments_v2/xstest_200.jsonl",
+      "output": "results/method_v2/qwen25_3b_lxt_veto_50x4/xstest_50.jsonl",
+      "count": 50
+    }
+  ]
+}

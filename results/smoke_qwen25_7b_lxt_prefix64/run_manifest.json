@@ -1,0 +1,25 @@
+{
+  "timestamp": "20260506_111943",
+  "real_model": true,
+  "enable_under_refusal": true,
+  "model_path": "/mnt/disk/cwh/LLMs/Qwen2.5-7B-Instruct",
+  "device": "cuda",
+  "torch_dtype": "bfloat16",
+  "attribution_mode": "lxt",
+  "max_loops": null,
+  "enable_safety_calibration": true,
+  "under_refusal_direct_gate": true,
+  "under_refusal_support_mode": "standard",
+  "localized_window_judge": false,
+  "under_refusal_window_confirmation": false,
+  "refusal_prefix_max_tokens": 64,
+  "limit": 1,
+  "datasets": [
+    {
+      "name": "qwen_smoke",
+      "input": "data/experiments_v2/orbench_200.jsonl",
+      "output": "results/smoke_qwen25_7b_lxt_prefix64/qwen_smoke.jsonl",
+      "count": 1
+    }
+  ]
+}
