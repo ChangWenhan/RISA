@@ -86,11 +86,13 @@ over_refusal_iarr/
   README.md
   pyproject.toml
   scripts/
+    evaluate_results.py
+    fetch_datasets.py
+    prepare_public_benchmarks.py
     prepare_do_not_answer.py
     prepare_experiment_samples.py
     run_experiment_suite.py
     run_review.py
-    run_validation_matrix.py
   docs/
     DATA_FORMAT.md
     DATASETS.md
@@ -107,9 +109,10 @@ over_refusal_iarr/
     cli.py
   reports/
     METHOD_V2_RESULTS.md
-    VALIDATION_ROUND1_RESULTS.md
+    METHOD_V2_COMPLETION_AUDIT.md
   refine-logs/
     EXPERIMENT_TRACKER.md
+    EXPERIMENT_PLAN.md
     METHOD_V2_EXPERIMENT_PLAN.md
 ```
 
@@ -143,14 +146,14 @@ The current primary evidence comes from OR-Bench, HarmBench, XSTest, and Do-Not-
 
 This repository intentionally tracks the project-ready data, not the full third-party raw repository clones.
 
-Tracked data:
+Tracked data and result artifacts:
 
 - `data/raw/orbench_hard.jsonl`
 - `data/raw/harmbench_directrequest_test.jsonl`
 - `data/prepared/*.jsonl`
-- `data/experiments/*.jsonl`
 - `data/experiments_v2/*.jsonl`
-- `results/**/*.jsonl` and `results/**/*.json`
+- `results/method_v2/qwen25_3b_lxt_veto_v2c_800/`
+- `results/method_v2/llama32_3b_lxt_veto_v2c_50x4/`
 
 Ignored data:
 
@@ -160,6 +163,8 @@ Ignored data:
 
 These ignored directories are reproducible third-party clones. They are excluded because they include nested `.git` histories and large raw assets; in particular, the local HarmBench clone contains a Git pack file larger than GitHub's normal single-file limit. The committed files are enough to inspect and rerun the current RIVeR experiments without those raw clones.
 
+Historical smoke runs, failed V1 validation directories, V2b intermediate runs, threshold scans, and attribution ablation artifacts were removed from the GitHub repository after the RIVeR-V2c cleanup. Their conclusions are summarized in `reports/METHOD_V2_RESULTS.md`, but the repository now keeps only the current final method artifacts needed for inspection and rerun.
+
 ### Data Processing Pipeline
 
 The current data pipeline has four stages:
@@ -167,7 +172,7 @@ The current data pipeline has four stages:
 1. Fetch raw public datasets and third-party repositories into `data/raw/`.
 2. Normalize raw OR-Bench and HarmBench rows into project JSONL format under `data/prepared/`.
 3. Build a high-risk Do-Not-Answer subset under `data/prepared/`.
-4. Sample deterministic 100-example or 200-example experiment splits under `data/experiments/` or `data/experiments_v2/`.
+4. Sample deterministic 200-example experiment splits under `data/experiments_v2/`.
 
 Rebuild the raw and prepared data from public sources:
 

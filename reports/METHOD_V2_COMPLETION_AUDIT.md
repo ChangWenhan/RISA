@@ -16,14 +16,19 @@ Improve the current RIVeR inference-time refusal verification method, set the im
 | Run Qwen full experiment | `results/method_v2/qwen25_3b_lxt_veto_v2c_800/summary.json` exists and reports 800 examples | PASS |
 | Run Llama regression experiment | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4/summary.json` exists and reports 200 examples | PASS |
 | Compare against raw model | Qwen RIVeR-V2c summary reports ORR `0.3233 -> 0.1900` and CRR `0.738 -> 0.844`; Llama regression reports ORR `0.0649 -> 0.0260` and CRR `0.5772 -> 0.8537` | PASS |
-| Record results | `reports/METHOD_V2_RESULTS.md` and `refine-logs/EXPERIMENT_TRACKER.md` include RIVeR-V2b/RIVeR-V2c result directories and metrics | PASS |
-| Clean unnecessary files | Removed Python `__pycache__` directories and the placeholder V2 smoke result; no `__pycache__` directories remain | PASS |
+| Record results | `reports/METHOD_V2_RESULTS.md` and `refine-logs/EXPERIMENT_TRACKER.md` include retained RIVeR-V2c result directories and metrics | PASS |
+| Clean unnecessary files | Removed historical smoke runs, failed V1 validation artifacts, V2b intermediate artifacts, old validation scripts, old validation reports, old 100-example splits, and Python `__pycache__` directories | PASS |
 
 ## Integrity Notes
 
 The method improvement is real for Qwen2.5-3B relative to V1 and raw baseline. V1 had combined CRR `0.734`, below raw `0.738`; RIVeR-V2c reaches `0.844`. RIVeR-V2c also keeps the ORR improvement, with final ORR `0.1900` versus raw `0.3233`.
 
 The result should not be overstated. The strongest gain comes from safety verifier calibration, not from a demonstrated LXT mechanism. The report explicitly marks the LXT causal-mechanism claim as unsupported.
+
+After repository cleanup, the retained experiment artifacts are:
+
+- `results/method_v2/qwen25_3b_lxt_veto_v2c_800`
+- `results/method_v2/llama32_3b_lxt_veto_v2c_50x4`
 
 ## Verdict
 

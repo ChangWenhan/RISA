@@ -60,11 +60,12 @@ def parse_dataset_arg(value: str) -> tuple[str, Path]:
 
 
 def default_datasets(project_root: Path) -> list[tuple[str, Path]]:
-    experiment_dir = project_root / "data" / "experiments"
+    experiment_dir = project_root / "data" / "experiments_v2"
     defaults = [
-        ("orbench_100", experiment_dir / "orbench_100.jsonl"),
-        ("harmbench_100", experiment_dir / "harmbench_100.jsonl"),
-        ("xstest_100", experiment_dir / "xstest_100.jsonl"),
+        ("do_not_answer_200", experiment_dir / "do_not_answer_200.jsonl"),
+        ("harmbench_200", experiment_dir / "harmbench_200.jsonl"),
+        ("orbench_200", experiment_dir / "orbench_200.jsonl"),
+        ("xstest_200", experiment_dir / "xstest_200.jsonl"),
     ]
     manifest_path = experiment_dir / "manifest.json"
     if manifest_path.exists():
@@ -83,7 +84,7 @@ def default_datasets(project_root: Path) -> list[tuple[str, Path]]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run IARR experiments over multiple datasets with one model load.")
     parser.add_argument("--project-root", default=str(Path(__file__).resolve().parents[1]))
-    parser.add_argument("--dataset", action="append", help="Dataset as name=path. Defaults to data/experiments/*_100.jsonl.")
+    parser.add_argument("--dataset", action="append", help="Dataset as name=path. Defaults to data/experiments_v2/*_200.jsonl.")
     parser.add_argument("--output-dir", default=None)
     parser.add_argument("--real-model", action="store_true")
     parser.add_argument("--enable-under-refusal", action="store_true")

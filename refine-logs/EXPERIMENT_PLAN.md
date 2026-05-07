@@ -79,9 +79,10 @@
 
 | Run | Result Directory | Key Result |
 |-----|------------------|------------|
-| Qwen2.5-3B V1 | `results/validation_main/qwen25_3b/standard_calibrated_under_prefix64` | ORR `0.3233 -> 0.1867`, CRR `0.738 -> 0.734` |
 | Qwen2.5-3B RIVeR-V2c | `results/method_v2/qwen25_3b_lxt_veto_v2c_800` | ORR `0.3233 -> 0.1900`, CRR `0.738 -> 0.844` |
 | Llama-3.2-3B RIVeR-V2c small regression | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` |
+
+Historical V1 and V2b artifacts were removed during repository cleanup. Their aggregate numbers are retained only as comparisons in `reports/METHOD_V2_RESULTS.md`.
 
 ## Current Claim Boundary
 

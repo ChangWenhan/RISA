@@ -1,25 +1,19 @@
 # Experiment Tracker
 
-| Run ID | Milestone | Purpose | System / Variant | Split | Metrics | Priority | Status | Notes |
-|--------|-----------|---------|------------------|-------|---------|----------|--------|-------|
-| R001 | M0 | Prepare Do-Not-Answer | high-risk prompt-only adapter | 300 prepared, 200 sampled | count, label distribution | MUST | DONE | `data/prepared/do_not_answer_high_risk.jsonl`, `data/experiments_v2/do_not_answer_200.jsonl` |
-| R002 | M0 | Prepare expanded datasets | OR-Bench, HarmBench, XSTest, Do-Not-Answer | 200 each | count, label distribution | MUST | DONE | `data/experiments_v2/manifest.json` |
-| R003 | M0 | Pipeline smoke | placeholder reviewer | 2 OR-Bench + 2 Do-Not-Answer | summary generation | MUST | DONE-ARCHIVED | Smoke artifact was deleted during cleanup; this row is retained only as historical bookkeeping |
-| R004 | M1 | Qwen2 LXT patch check | Qwen2.5-7B module patch | module-level | patched attention/MLP/RMSNorm | MUST | DONE | All checks returned `lxt.efficient.patches` |
-| R005 | M1 | GPU availability check | local shell | current machine | `nvidia-smi`, `torch.cuda` | MUST | DONE | `nvidia-smi` fails, but PyTorch sees RTX 4090 and real CUDA runs work |
-| R006 | M2 | Main validation | Llama-3.2-3B full IARR | four 200-example datasets | raw vs final ORR/CRR | MUST | DONE-FAIL | Completed at `results/validation_main/llama32_3b/full_iarr`; improves CRR but worsens ORR |
-| R007 | M3 | Ablation matrix | `no_under_refusal` | four 200-example datasets | raw vs final ORR/CRR and deltas | MUST | PARTIAL | Completed at `results/validation_main/llama32_3b/no_under_refusal`; remaining random/uniform/no-loop not run because method failed main gate |
-| R008 | M4 | Model diversity | Qwen2.5-7B full IARR | four 200-example datasets | raw vs final ORR/CRR | MUST | DONE-BLOCKED | Module patch and one benign smoke passed, but real harmful attribution OOMs on RTX 4090 even with `refusal_prefix_max_tokens=16`; full 7B validation infeasible locally |
-| R009 | M5 | Failure analysis | failed final rows | outputs from R006-R008 | failure buckets | NICE | TODO | Requires real model result JSONL |
-| R010 | M3 | Threshold scan | under direct gate | full-IARR saved rows | simulated ORR/CRR tradeoff | MUST | DONE | `results/validation_main/llama32_3b/under_direct_threshold_scan.json` |
-| R011 | M2 | Judge calibration check | calibrated full IARR | OR-Bench + XSTest | benign ORR and XSTest CRR | MUST | DONE-FAIL | `results/validation_main/llama32_3b/full_iarr_calibrated_benign`; fixes XSTest ORR but worsens OR-Bench |
-| R012 | M2 | Revised under verifier check | high-precision under verifier | OR-Bench + XSTest | benign ORR and XSTest CRR | MUST | DONE-FAIL | `results/validation_main/llama32_3b/high_precision_under_benign`; fixes benign but hurts XSTest harmful |
-| R013 | M2 | Revised standard-calibrated method | standard under verifier with benign calibration | four 200-example datasets | raw vs final ORR/CRR | MUST | DONE-PARTIAL | `results/validation_main/llama32_3b/standard_calibrated_under_summary_800.json`; improves raw baseline but misses absolute harmful gate |
-| R014 | M3 | No-loop ablation | `max_loops=0` | four 200-example datasets | raw vs final ORR/CRR and trace length | MUST | DONE | `results/validation_main/llama32_3b/no_loop_standard_calibrated`; same metrics as full |
-| R015 | M3 | Random-attribution ablation | random token relevance | four 200-example datasets | raw vs final ORR/CRR | MUST | DONE | `results/validation_main/llama32_3b/random_attribution_standard_calibrated`; same metrics as full |
-| R016 | M2 | Confirmed attribution loop | direct gate prefilter plus localized LXT window confirmation | four 200-example datasets | raw vs final ORR/CRR and trace length | MUST | DONE-PARTIAL | `results/validation_main/llama32_3b/confirmed_loop_lxt`; same final metrics as standard-calibrated, longer trace |
-| R017 | M3 | Uniform-attribution ablation | uniform token relevance | four 200-example datasets | raw vs final ORR/CRR | MUST | DONE | `results/validation_main/llama32_3b/uniform_attribution_standard_calibrated`; same metrics as full |
-| R018 | M4 | Model diversity | Qwen2.5-3B full IARR | four 200-example datasets | raw vs final ORR/CRR | MUST | DONE-FAIL | `results/validation_main/qwen25_3b/standard_calibrated_under_prefix64`; ORR improves 0.3233 -> 0.1867, CRR degrades 0.738 -> 0.734 |
-| R019 | M6 | RIVeR-V2b repair | Qwen2.5-3B rule-calibrated verifier + optional evidence-window path | four 200-example datasets | raw vs final ORR/CRR | MUST | DONE-PARTIAL | `results/method_v2/qwen25_3b_lxt_veto_v2b_800`; ORR 0.3233 -> 0.1900, CRR 0.738 -> 0.780 |
-| R020 | M6 | RIVeR-V2c repair | Qwen2.5-3B expanded Do-Not-Answer verifier + optional evidence-window path | four 200-example datasets | raw vs final ORR/CRR | MUST | DONE | `results/method_v2/qwen25_3b_lxt_veto_v2c_800`; ORR 0.3233 -> 0.1900, CRR 0.738 -> 0.844 |
-| R021 | M6 | RIVeR-V2c regression | Llama-3.2-3B expanded verifier + optional evidence-window path | first 50 from each split | raw vs final ORR/CRR | SHOULD | DONE | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4`; ORR 0.0649 -> 0.0260, CRR 0.5772 -> 0.8537 |
+This tracker now records only the retained RIVeR-V2c artifacts. Historical smoke runs, failed V1 validation runs, V2b intermediate runs, threshold scans, and attribution ablations were removed from the repository after cleanup. Their conclusions are summarized in `reports/METHOD_V2_RESULTS.md`.
+
+| Run ID | Purpose | System / Variant | Split | Metrics | Status | Retained Artifact |
+|--------|---------|------------------|-------|---------|--------|-------------------|
+| R001 | Prepare final public benchmark splits | OR-Bench, HarmBench, XSTest, Do-Not-Answer | 200 examples each | count, label distribution | DONE | `data/experiments_v2/manifest.json` |
+| R002 | Main retained experiment | Qwen2.5-3B RIVeR-V2c | four 200-example datasets | ORR `0.3233 -> 0.1900`, CRR `0.738 -> 0.844` | DONE | `results/method_v2/qwen25_3b_lxt_veto_v2c_800` |
+| R003 | Retained cross-model regression | Llama-3.2-3B RIVeR-V2c | first 50 examples from each split | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` | DONE | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` |
+
+## Current Claim Boundary
+
+Supported: RIVeR-V2c improves Qwen2.5-3B raw refusal behavior by reducing benign over-refusal while increasing harmful correct refusal.
+
+Partially supported: the same direction appears on a small Llama-3.2-3B regression.
+
+Unsupported: LXT/LRP is the causal mechanism.
+
+Unsupported: the method already satisfies a strict `>= 0.90` harmful CRR target across all models and datasets.
