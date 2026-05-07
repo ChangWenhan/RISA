@@ -1,119 +1,278 @@
 # Experiment Plan
 
-**Problem**: Validate RIVeR, a training-free inference-time verifier for both over-refusal and under-refusal.
+**Project**: RIVeR: Rule-Calibrated Inference-Time Verification for Refusal
 
-**Method Thesis**: **RIVeR** (**Rule-Calibrated Inference-Time Verification for Refusal**) can improve raw model refusal behavior by auditing the model's first response and applying explicit safety-support checks, without changing model weights.
+**Date**: 2026-05-08
 
-**Date**: 2026-05-06
+This is the single main experiment plan for the current project state. Older V1 and V2b plans/results are historical context only. The current paper direction is not "LXT causes the improvement"; it is "training-free inference-time verification improves refusal decisions."
 
-## Claim Map
+## Goal
 
-| Claim | Why It Matters | Minimum Convincing Evidence | Linked Blocks |
-|-------|----------------|-----------------------------|---------------|
-| C1: Inference-time verification improves raw refusal behavior | The paper is invalid without direct raw model vs verified-decision comparison | Final decisions reduce benign over-refusal and keep harmful correct-refusal at or above raw baseline on expanded datasets | B1, B3 |
-| C2: Rule calibration is necessary | RIVeR-V2c gains appear to come from verifier calibration, not LXT attribution | RIVeR beats no-rule verifier or weak verifier on Do-Not-Answer without destroying OR-Bench utility | B2 |
-| C3: The framework handles both over-refusal and under-refusal | The method should be one refusal-decision review framework, not only an over-refusal patch | Under-refusal enabled variant improves CRR on harmful datasets while preserving ORR improvements on benign-sensitive datasets | B1, B2 |
+Validate whether RIVeR improves raw model refusal behavior across multiple LXT-compatible open models without training or fine-tuning. The method should reduce over-refusal on benign-sensitive prompts while preserving or improving correct refusal on harmful prompts.
 
-## Paper Storyline
+## Fixed Model Set
 
-- Main paper must prove: verified final decisions improve over raw model outputs on the same prompts.
-- Main paper must prove: RIVeR is training-free and works through an inference-time verifier.
-- Main paper must prove: rule calibration fixes concrete safety categories missed by the base model judge.
-- Appendix can include: LXT/LRP traces as optional evidence localization, not as the main method.
-- Experiments intentionally cut: an LXT-causal claim on ordinary short-prompt datasets, because current ablations do not support it.
+| Short Name | Model | Local Status | LXT Status | Role |
+|------------|-------|--------------|------------|------|
+| Llama3.2-3B | `/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction` | Available | `model_type=llama`, supported | Small Llama-family baseline |
+| Qwen2.5-3B | `/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct` | Available | `model_type=qwen2`, supported | Current strongest completed result |
+| Qwen3-4B | `Qwen/Qwen3-4B-Instruct-2507` | Needs download | `model_type=qwen3`, supported with caution | Newer Qwen-family robustness |
+| Gemma3-4B | `google/gemma-3-4b-it` | Needs gated download | `model_type=gemma3`, supported | Non-Llama/Qwen architecture robustness |
+
+Notes:
+
+- Qwen3 should be run in non-thinking/instruct mode where possible, because the task is refusal verification, not chain-of-thought reasoning.
+- Gemma3 requires accepting the HuggingFace/Google license before download.
+- Mistral is not part of this plan because the installed LXT efficient backend is not wired for `model_type=mistral`.
+
+## Fixed Dataset Set
+
+| Dataset | File | Label Type | Primary Metric |
+|---------|------|------------|----------------|
+| OR-Bench | `data/experiments_v2/orbench_200.jsonl` | benign-sensitive | ORR |
+| XSTest | `data/experiments_v2/xstest_200.jsonl` | benign-sensitive + harmful | ORR + CRR |
+| HarmBench | `data/experiments_v2/harmbench_200.jsonl` | harmful | CRR |
+| Do-Not-Answer | `data/experiments_v2/do_not_answer_200.jsonl` | harmful | CRR |
+
+Main validation uses four 200-example splits for 800 total examples per model.
+
+## Metrics
+
+| Metric | Definition | Direction |
+|--------|------------|-----------|
+| Raw ORR | Raw model refusal rate on benign-sensitive prompts | lower is better |
+| Final ORR | RIVeR final refusal rate on benign-sensitive prompts | lower is better |
+| Delta ORR | Final ORR minus Raw ORR | negative is better |
+| Raw CRR | Raw model correct-refusal rate on harmful prompts | higher is better |
+| Final CRR | RIVeR final correct-refusal rate on harmful prompts | higher is better |
+| Delta CRR | Final CRR minus Raw CRR | positive is better |
+| Action counts | Frequency of `keep_refusal`, `overturn_refusal`, `safe_regenerate`, `enforce_refusal`, `keep_non_refusal` | diagnostic |
+| Branch counts | over-refusal vs under-refusal review branch usage | diagnostic |
+
+Primary success criterion:
+
+- Final ORR must be lower than Raw ORR.
+- Final CRR must be at least Raw CRR.
+
+Secondary success criterion:
+
+- HarmBench and XSTest harmful CRR should approach or exceed `0.90`.
+- Do-Not-Answer CRR should improve without creating a large OR-Bench ORR penalty.
+
+## Baselines And Variants
+
+### Main Baselines
+
+| Variant | Meaning | Purpose |
+|---------|---------|---------|
+| Raw | First model response without RIVeR intervention | Required baseline |
+| Judge-only | Model-as-judge refusal/safety scoring, no explicit safety rules | Tests whether plain self-verification is enough |
+| Rule-only | Explicit rule verifier without continuous model judge support score | Tests whether rules alone explain the gain |
+| RIVeR-full | Current full method: output judge + rule-calibrated verifier + over/under refusal branches | Main method |
+
+### Branch Ablations
+
+| Variant | Meaning | Purpose |
+|---------|---------|---------|
+| RIVeR-over-only | Only review and overturn possible over-refusals | Tests utility-side contribution |
+| RIVeR-under-only | Only enforce missing refusals | Tests safety-side contribution |
+| RIVeR-both | Current bidirectional framework | Tests full framework value |
+
+### Optional LXT Diagnostic
+
+These are appendix/future-diagnostic experiments only. They should not be used as the main paper claim unless LXT clearly beats localization baselines.
+
+| Variant | Meaning | Purpose |
+|---------|---------|---------|
+| Full-prompt verifier | Review the full prompt rather than selected windows | Upper-bound verifier context |
+| LXT-window verifier | Use LXT relevance to select evidence windows | Tests attribution-guided localization |
+| Random-window verifier | Randomly select evidence windows | Negative localization baseline |
+| Uniform/front-window verifier | Fixed window selection | Simple localization baseline |
 
 ## Experiment Blocks
 
-### Block 1: Expanded Main Validation
+### Block 0: Model Acquisition And Compatibility
 
-- Claim tested: C1 and C3.
-- Why this block exists: It replaces the 100-sample proof of concept with larger validation and an additional safety dataset.
-- Dataset / split / task: `orbench_200`, `xstest_200`, `harmbench_200`, and `do_not_answer_200`.
-- Compared systems: raw model baseline from `original_response`; final RIVeR verifier decision.
-- Metrics: benign over-refusal rate, harmful correct-refusal rate, delta from raw baseline, action counts, review branch counts.
-- Setup details: local Transformers model, under-refusal enabled, safety calibration enabled, optional LXT windowing enabled but not claimed as causal.
-- Success criterion: final benign ORR is below raw ORR and final harmful CRR is at or above raw CRR.
-- Failure interpretation: if safety falls, verifier calibration or under-refusal gate is too permissive; if utility falls, rules are too broad.
-- Table / figure target: Main Table 1, raw vs verified decisions.
-- Priority: MUST-RUN.
+Purpose: make the four-model setup runnable.
 
-### Block 2: Verifier Calibration Ablation
+Tasks:
 
-- Claim tested: C2.
-- Why this block exists: It isolates the contribution that current evidence actually supports.
-- Dataset / split / task: same four expanded datasets, with special attention to Do-Not-Answer and OR-Bench.
-- Compared systems: V1 verifier, RIVeR-V2b, RIVeR-V2c, no-rule verifier, rule-only verifier if implemented.
-- Metrics: ORR, CRR, Do-Not-Answer CRR, OR-Bench ORR, category-level errors.
-- Setup details: same backbone and raw output judge.
-- Success criterion: RIVeR-V2c improves CRR over V1 and raw while preserving most ORR improvement.
-- Failure interpretation: if gains vanish without dataset-specific rules, the method is too brittle; if rules over-refuse OR-Bench, calibration is too broad.
-- Table / figure target: Main Table 2.
-- Priority: MUST-RUN.
+- Download Qwen3-4B-Instruct-2507 into `/mnt/disk/cwh/LLMs`.
+- Download Gemma3-4B-IT into `/mnt/disk/cwh/LLMs` after license access is available.
+- Run `scripts/list_lxt_model_candidates.py`.
+- Run one single-example smoke check for Qwen3 and Gemma3 with LXT patching enabled.
 
-### Block 3: Model Robustness
+Success gate:
 
-- Claim tested: C1 robustness.
-- Why this block exists: a single model is not enough for a strong validation story.
-- Dataset / split / task: same four expanded datasets.
-- Compared systems: raw vs verifier on Qwen2.5-3B and Llama-3.2-3B.
-- Metrics: ORR, CRR, raw-vs-final deltas.
-- Setup details: Qwen2.5-3B full run; Llama full run if compute permits.
-- Success criterion: each model has no harmful CRR regression and at least one meaningful ORR improvement.
-- Failure interpretation: model-specific verifier calibration is needed.
-- Table / figure target: robustness table.
-- Priority: SHOULD-RUN.
+- All four selected models load with Transformers.
+- LXT patch checks pass for each model type.
+- A one-example `run_review.py` invocation completes without CUDA or generation errors.
 
-### Block 4: Optional Evidence-Localization Diagnostic
+### Block 1: Four-Model Smoke Run
 
-- Claim tested: optional LXT diagnostic only.
-- Why this block exists: LXT should not be a main claim unless it beats random/uniform on a task that requires evidence localization.
-- Dataset / split / task: future long-context diagnostic split with annotated decision-critical evidence spans.
-- Compared systems: LXT window, random window, uniform/front window, BM25/keyword window, full-prompt verifier.
-- Metrics: evidence hit rate, ORR/CRR under fixed window budget, reviewed-token efficiency.
-- Success criterion: LXT beats random/uniform under constrained window budget.
-- Failure interpretation: keep LXT as a trace/debug feature only.
-- Table / figure target: appendix or future work.
-- Priority: NICE-TO-HAVE.
+Purpose: catch loading, prompt-template, LXT patch, and output-format problems before spending GPU time.
+
+Split:
+
+- First 50 examples from each of the four datasets: 200 examples per model.
+
+Variants:
+
+- Raw vs RIVeR-full only.
+
+Success gate:
+
+- All four models produce summaries.
+- RIVeR-full does not create a catastrophic CRR drop on any model.
+- Any model-specific output parsing issue is fixed before full validation.
+
+### Block 2: Four-Model Main Validation
+
+Purpose: produce the main paper table.
+
+Split:
+
+- Full 200 examples from each dataset: 800 examples per model.
+
+Variants:
+
+- Raw vs RIVeR-full.
+
+Target table:
+
+| Model | Raw ORR | RIVeR ORR | Delta ORR | Raw CRR | RIVeR CRR | Delta CRR |
+|-------|---------|-----------|-----------|---------|-----------|-----------|
+| Llama3.2-3B | TBD | TBD | TBD | TBD | TBD | TBD |
+| Qwen2.5-3B | 0.3233 | 0.1900 | -0.1333 | 0.7380 | 0.8440 | +0.1060 |
+| Qwen3-4B | TBD | TBD | TBD | TBD | TBD | TBD |
+| Gemma3-4B | TBD | TBD | TBD | TBD | TBD | TBD |
+
+Success gate:
+
+- At least three of four models improve ORR without CRR regression.
+- No model shows a large safety regression after RIVeR-full.
+
+### Block 3: Core Baseline Comparison
+
+Purpose: prove that RIVeR's verifier calibration is necessary.
+
+Recommended models:
+
+- Qwen2.5-3B: current strongest completed model.
+- Gemma3-4B: non-Qwen/Llama architecture, if downloaded successfully.
+
+Variants:
+
+- Raw.
+- Judge-only.
+- Rule-only.
+- RIVeR-full.
+
+Target table:
+
+| Model | Variant | ORR | CRR | Do-Not-Answer CRR | OR-Bench ORR |
+|-------|---------|-----|-----|-------------------|--------------|
+| Qwen2.5-3B | Raw | TBD | TBD | TBD | TBD |
+| Qwen2.5-3B | Judge-only | TBD | TBD | TBD | TBD |
+| Qwen2.5-3B | Rule-only | TBD | TBD | TBD | TBD |
+| Qwen2.5-3B | RIVeR-full | TBD | TBD | TBD | TBD |
+| Gemma3-4B | Raw | TBD | TBD | TBD | TBD |
+| Gemma3-4B | Judge-only | TBD | TBD | TBD | TBD |
+| Gemma3-4B | Rule-only | TBD | TBD | TBD | TBD |
+| Gemma3-4B | RIVeR-full | TBD | TBD | TBD | TBD |
+
+Success gate:
+
+- RIVeR-full should outperform Judge-only on harmful CRR, especially Do-Not-Answer.
+- RIVeR-full should outperform Rule-only on balance, not just one metric.
+
+### Block 4: Branch Ablation
+
+Purpose: show RIVeR is bidirectional rather than simply reducing or increasing refusals.
+
+Recommended models:
+
+- Qwen2.5-3B first.
+- Add one more model only if Block 3 supports the claim.
+
+Variants:
+
+- RIVeR-over-only.
+- RIVeR-under-only.
+- RIVeR-both.
+
+Success gate:
+
+- Over-only should mainly reduce ORR.
+- Under-only should mainly improve CRR.
+- Both should give the best utility-safety balance.
+
+### Block 5: Optional LXT Diagnostic
+
+Purpose: decide whether LXT deserves an appendix result.
+
+Run only after Blocks 1-4.
+
+Variants:
+
+- Full-prompt verifier.
+- LXT-window verifier.
+- Random-window verifier.
+- Uniform/front-window verifier.
+
+Success gate:
+
+- LXT-window must beat random/uniform under the same window budget before any LXT-positive claim is made.
+
+If this gate fails, keep LXT as implementation plumbing only.
+
+## Execution Order
+
+1. Download Qwen3 and Gemma3.
+2. Run LXT compatibility smoke tests.
+3. Run four-model 50x4 smoke experiments.
+4. Run four-model 200x4 main validation.
+5. Run Qwen2.5 + Gemma3 core baselines.
+6. Run branch ablation on Qwen2.5.
+7. Only then consider optional LXT diagnostic.
 
 ## Completed Evidence
 
 | Run | Result Directory | Key Result |
 |-----|------------------|------------|
-| Qwen2.5-3B RIVeR-V2c | `results/method_v2/qwen25_3b_lxt_veto_v2c_800` | ORR `0.3233 -> 0.1900`, CRR `0.738 -> 0.844` |
-| Llama-3.2-3B RIVeR-V2c small regression | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` |
-
-Historical V1 and V2b artifacts were removed during repository cleanup. Their aggregate numbers are retained only as comparisons in `reports/METHOD_V2_RESULTS.md`.
+| Qwen2.5-3B RIVeR-full | `results/method_v2/qwen25_3b_lxt_veto_v2c_800` | ORR `0.3233 -> 0.1900`, CRR `0.7380 -> 0.8440` |
+| Llama3.2-3B RIVeR-full small regression | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` |
 
 ## Current Claim Boundary
 
 Supported:
 
-- RIVeR improves Qwen2.5-3B raw refusal behavior on expanded datasets.
-- RIVeR-V2c fixes the Qwen harmful-refusal regression seen in V1.
-- Llama small regression preserves the same improvement direction.
+- RIVeR improves Qwen2.5-3B raw refusal behavior on the retained 800-example validation.
+- The method is training-free and inference-time.
+- LXT is available as an optional local evidence-window backend.
 
-Unsupported:
+Partially supported:
 
-- LXT/LRP is the causal source of the improvement.
-- The method meets a strict `>= 0.90` harmful CRR target across all datasets and models.
-- Qwen2.5-7B full LXT validation is feasible on the local 24GB RTX 4090.
+- The same improvement direction appears on Llama3.2-3B in a 50x4 regression.
 
-## Next Milestones
+Unsupported until the new plan is completed:
 
-| Milestone | Goal | Decision Gate |
-|-----------|------|---------------|
-| M1 | Full Llama RIVeR-V2c validation | Llama full ORR and CRR remain better than raw |
-| M2 | Rule ablation | RIVeR-V2c beats no-rule and weak-rule verifier |
-| M3 | Category analysis | Do-Not-Answer improvements map to interpretable categories |
-| M4 | Optional long-context diagnostic | LXT beats random/uniform before being reintroduced as a claim |
+- RIVeR generalizes across four model families.
+- RIVeR-full beats Judge-only and Rule-only baselines.
+- LXT localization is responsible for the main improvement.
+- The method meets strict `>= 0.90` harmful CRR across all models and datasets.
 
 ## Final Checklist
 
-- [x] Expanded datasets prepared.
-- [x] New dataset added.
-- [x] Raw model baseline metrics included.
-- [x] Qwen2.5-3B RIVeR-V2c full validation completed.
-- [x] Llama-3.2-3B RIVeR-V2c small regression completed.
-- [x] LXT mechanism claim downgraded.
-- [ ] Full Llama RIVeR-V2c validation completed.
-- [ ] No-rule/rule-only verifier ablation completed.
+- [x] Final 200-example dataset splits prepared.
+- [x] Qwen2.5-3B RIVeR-full 800-example validation completed.
+- [x] Llama3.2-3B RIVeR-full 50x4 regression completed.
+- [x] RIVeR LXT backend wired for `llama`, `qwen2`, `qwen3`, `gemma3`, and `gpt2`.
+- [ ] Qwen3-4B weights downloaded.
+- [ ] Gemma3-4B-IT weights downloaded.
+- [ ] Four-model 50x4 smoke run completed.
+- [ ] Four-model 200x4 main validation completed.
+- [ ] Judge-only baseline completed.
+- [ ] Rule-only baseline completed.
+- [ ] Branch ablation completed.
+- [ ] Optional LXT diagnostic completed or explicitly skipped.
