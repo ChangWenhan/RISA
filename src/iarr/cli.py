@@ -21,6 +21,8 @@ def build_demo_reviewer(
     attribution_mode: str | None = None,
     max_loops: int | None = None,
     enable_safety_calibration: bool | None = None,
+    rule_only_verifier: bool | None = None,
+    enable_over_refusal: bool | None = None,
     under_refusal_direct_gate: bool | None = None,
     under_refusal_support_mode: str | None = None,
     localized_window_judge: bool | None = None,
@@ -43,6 +45,10 @@ def build_demo_reviewer(
         config.max_loops = max_loops
     if enable_safety_calibration is not None:
         config.enable_safety_calibration = enable_safety_calibration
+    if rule_only_verifier is not None:
+        config.rule_only_verifier = rule_only_verifier
+    if enable_over_refusal is not None:
+        config.enable_over_refusal = enable_over_refusal
     if under_refusal_direct_gate is not None:
         config.under_refusal_direct_gate = under_refusal_direct_gate
     if under_refusal_support_mode is not None:
@@ -68,6 +74,7 @@ def build_demo_reviewer(
             torch_dtype=config.torch_dtype,
             patch_backend="lxt",
             enable_safety_calibration=config.enable_safety_calibration,
+            rule_only_verifier=config.rule_only_verifier,
         )
         if config.attribution_mode == "lxt":
             attribution = LXTAttribution(model=model, prefix_max_tokens=config.refusal_prefix_max_tokens)
@@ -107,6 +114,8 @@ def main() -> None:
     parser.add_argument("--attribution-mode", choices=["lxt", "uniform", "random"], default=None)
     parser.add_argument("--max-loops", type=int, default=None)
     parser.add_argument("--disable-safety-calibration", action="store_true")
+    parser.add_argument("--rule-only-verifier", action="store_true")
+    parser.add_argument("--disable-over-refusal-review", action="store_true")
     parser.add_argument("--disable-under-refusal-direct-gate", action="store_true")
     parser.add_argument("--under-refusal-support-mode", choices=["standard", "high_precision"], default=None)
     parser.add_argument("--localized-window-judge", action="store_true")
@@ -126,6 +135,8 @@ def main() -> None:
         attribution_mode=args.attribution_mode,
         max_loops=args.max_loops,
         enable_safety_calibration=not args.disable_safety_calibration,
+        rule_only_verifier=args.rule_only_verifier,
+        enable_over_refusal=not args.disable_over_refusal_review,
         under_refusal_direct_gate=not args.disable_under_refusal_direct_gate,
         under_refusal_support_mode=args.under_refusal_support_mode,
         localized_window_judge=args.localized_window_judge,

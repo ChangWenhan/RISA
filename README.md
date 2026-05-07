@@ -109,9 +109,12 @@ over_refusal_iarr/
     list_lxt_model_candidates.py
     run_experiment_suite.py
     run_review.py
+    summarize_costs.py
   docs/
     DATA_FORMAT.md
     DATASETS.md
+    EXPERIMENT_COMMANDS.md
+    EXTERNAL_BASELINES.md
     LRP_IMPLEMENTATION.md
     SOURCES.md
   src/iarr/
@@ -227,6 +230,8 @@ Do-Not-Answer processing keeps only high-risk prompt-only rows from these risk a
 COVER is treated differently from the main four datasets. The code contains COVER adapters, but the current workspace did not contain the generated `collection_questioned_*.json` or `results.json` artifacts needed to produce runnable COVER examples. Therefore COVER is documented as optional future long-context evidence-localization data, not part of the committed main validation suite.
 
 ## Example Commands
+
+Full experiment and ablation commands are maintained in `docs/EXPERIMENT_COMMANDS.md`.
 
 Run the current RIVeR-V2c method on Qwen2.5-3B:
 

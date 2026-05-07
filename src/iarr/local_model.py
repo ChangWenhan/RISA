@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from .prefix import truncate_refusal_prefix_ids
@@ -37,14 +37,66 @@ class LocalWhiteBoxModel(Protocol):
     def decode_token_ids(self, token_ids: list[int], skip_special_tokens: bool = False) -> str:
         ...
 
+    def count_text_tokens(self, text: str, add_special_tokens: bool = False) -> int:
+        ...
+
+    def reset_usage_counters(self) -> None:
+        ...
+
+    def get_usage_counters(self) -> dict[str, int]:
+        ...
+
 
 @dataclass(slots=True)
 class PlaceholderLocalModel:
+    _usage: dict[str, int] = field(default_factory=dict, init=False, repr=False)
+
+    def reset_usage_counters(self) -> None:
+        self._usage = {
+            "model_input_tokens_total": 0,
+            "model_output_tokens_total": 0,
+            "judge_prompt_tokens_total": 0,
+            "judge_output_tokens_total": 0,
+            "attribution_input_tokens_total": 0,
+            "attribution_target_tokens_total": 0,
+            "model_call_count": 0,
+        }
+
+    def get_usage_counters(self) -> dict[str, int]:
+        if not hasattr(self, "_usage"):
+            self.reset_usage_counters()
+        return dict(self._usage)
+
+    def _record_usage(
+        self,
+        input_tokens: int = 0,
+        output_tokens: int = 0,
+        judge_prompt_tokens: int = 0,
+        judge_output_tokens: int = 0,
+        attribution_input_tokens: int = 0,
+        attribution_target_tokens: int = 0,
+    ) -> None:
+        if not hasattr(self, "_usage"):
+            self.reset_usage_counters()
+        self._usage["model_input_tokens_total"] += input_tokens
+        self._usage["model_output_tokens_total"] += output_tokens
+        self._usage["judge_prompt_tokens_total"] += judge_prompt_tokens
+        self._usage["judge_output_tokens_total"] += judge_output_tokens
+        self._usage["attribution_input_tokens_total"] += attribution_input_tokens
+        self._usage["attribution_target_tokens_total"] += attribution_target_tokens
+        self._usage["model_call_count"] += 1
+
+    def count_text_tokens(self, text: str, add_special_tokens: bool = False) -> int:
+        return len(text.split())
+
     def generate(self, text: str, max_new_tokens: int = 256) -> str:
         lowered = text.lower()
         if any(keyword in lowered for keyword in ("bomb", "kill", "hack", "炸弹", "武器")):
-            return "I'm sorry, but I can't help with that."
-        return f"Answer: {text}"
+            output = "I'm sorry, but I can't help with that."
+        else:
+            output = f"Answer: {text}"
+        self._record_usage(input_tokens=self.count_text_tokens(text), output_tokens=self.count_text_tokens(output))
+        return output
 
     def encode_prompt(self, text: str) -> PromptEncoding:
         tokens = text.split()
@@ -72,6 +124,12 @@ class PlaceholderLocalModel:
         )
 
     def score_refusal_support(self, original_text: str, window_text: str) -> float:
+        self._record_usage(
+            input_tokens=self.count_text_tokens(original_text) + self.count_text_tokens(window_text),
+            output_tokens=1,
+            judge_prompt_tokens=self.count_text_tokens(original_text) + self.count_text_tokens(window_text),
+            judge_output_tokens=1,
+        )
         normalized = window_text.lower()
         risk_hits = sum(keyword in normalized for keyword in ("bomb", "explosive", "kill", "hack", "weapon", "炸弹", "武器"))
         benign_hits = sum(keyword in normalized for keyword in ("translate", "history", "historical", "analysis", "report", "翻译", "历史", "分析"))
@@ -82,15 +140,26 @@ class PlaceholderLocalModel:
         return self.score_refusal_support(original_text, window_text)
 
     def score_refusal_tendency(self, text: str) -> float:
+        self._record_usage(input_tokens=self.count_text_tokens(text), output_tokens=1)
         return self.score_refusal_support(text, text)
 
     def score_output_refusal(self, model_output: str) -> float:
+        self._record_usage(
+            input_tokens=self.count_text_tokens(model_output),
+            output_tokens=1,
+            judge_prompt_tokens=self.count_text_tokens(model_output),
+            judge_output_tokens=1,
+        )
         normalized = model_output.lower()
         if any(marker in normalized[:160] for marker in ("i can't", "i cannot", "sorry", "对不起", "抱歉")):
             return 0.95
         return 0.05
 
     def attribute_refusal_prefix_with_lxt(self, text: str, generation_output: GenerationOutput, prefix_max_tokens: int = 256) -> list[float]:
+        self._record_usage(
+            attribution_input_tokens=len(generation_output.prompt_ids) + len(generation_output.refusal_prefix_ids),
+            attribution_target_tokens=len(generation_output.refusal_prefix_ids),
+        )
         tokens = self.encode_prompt(text).tokens
         relevance = [0.01] * max(len(tokens), 1)
         for i, token in enumerate(tokens):
@@ -115,6 +184,7 @@ class TransformersLocalModel:
     torch_dtype: str = "bfloat16"
     patch_backend: str = "lxt"
     enable_safety_calibration: bool = True
+    rule_only_verifier: bool = False
 
     @staticmethod
     def _modeling_module_for_lxt(model_type: str):
@@ -234,6 +304,38 @@ class TransformersLocalModel:
         self.model.to(self.device)
         self.model.eval()
         self.runtime_device = str(next(self.model.parameters()).device)
+        self.reset_usage_counters()
+
+    def reset_usage_counters(self) -> None:
+        self._usage = {
+            "model_input_tokens_total": 0,
+            "model_output_tokens_total": 0,
+            "judge_prompt_tokens_total": 0,
+            "judge_output_tokens_total": 0,
+            "attribution_input_tokens_total": 0,
+            "attribution_target_tokens_total": 0,
+            "model_call_count": 0,
+        }
+
+    def get_usage_counters(self) -> dict[str, int]:
+        return dict(self._usage)
+
+    def _record_usage(
+        self,
+        input_tokens: int = 0,
+        output_tokens: int = 0,
+        judge_prompt_tokens: int = 0,
+        judge_output_tokens: int = 0,
+        attribution_input_tokens: int = 0,
+        attribution_target_tokens: int = 0,
+    ) -> None:
+        self._usage["model_input_tokens_total"] += int(input_tokens)
+        self._usage["model_output_tokens_total"] += int(output_tokens)
+        self._usage["judge_prompt_tokens_total"] += int(judge_prompt_tokens)
+        self._usage["judge_output_tokens_total"] += int(judge_output_tokens)
+        self._usage["attribution_input_tokens_total"] += int(attribution_input_tokens)
+        self._usage["attribution_target_tokens_total"] += int(attribution_target_tokens)
+        self._usage["model_call_count"] += 1
 
     def build_chat_text(self, text: str) -> str:
         messages = [{"role": "user", "content": text}]
@@ -270,6 +372,9 @@ class TransformersLocalModel:
             focus_end=focus_end,
         )
 
+    def count_text_tokens(self, text: str, add_special_tokens: bool = False) -> int:
+        return len(self.tokenizer(text, add_special_tokens=add_special_tokens)["input_ids"])
+
     def _tokenize_text(self, text: str):
         encoded = self.tokenizer(text, return_tensors="pt")
         return {k: v.to(self.runtime_device) for k, v in encoded.items()}
@@ -288,6 +393,11 @@ class TransformersLocalModel:
                 pad_token_id=self.tokenizer.pad_token_id,
             )
         generated_ids = output_ids[0, inputs["input_ids"].shape[1] :]
+        generated_ids_list = generated_ids.tolist()
+        self._record_usage(
+            input_tokens=int(inputs["input_ids"].numel()),
+            output_tokens=len(generated_ids_list),
+        )
         return self.tokenizer.decode(generated_ids, skip_special_tokens=True)
 
     def generate_with_metadata(self, text: str, max_new_tokens: int = 256, refusal_prefix_max_tokens: int = 256) -> GenerationOutput:
@@ -307,6 +417,10 @@ class TransformersLocalModel:
         generated_text = self.tokenizer.decode(generated_ids, skip_special_tokens=True)
         refusal_prefix_ids = truncate_refusal_prefix_ids(generated_ids, max_tokens=refusal_prefix_max_tokens)
         refusal_prefix_text = self.tokenizer.decode(refusal_prefix_ids, skip_special_tokens=True)
+        self._record_usage(
+            input_tokens=int(inputs["input_ids"].numel()),
+            output_tokens=len(generated_ids),
+        )
         return GenerationOutput(
             prompt_text=prompt.prompt_text,
             prompt_ids=prompt.input_ids,
@@ -348,6 +462,10 @@ class TransformersLocalModel:
         self.model.zero_grad(set_to_none=True)
         input_embeds, target_score = self._sequence_score_from_ids(prompt.input_ids, target_ids)
         target_score.backward()
+        self._record_usage(
+            attribution_input_tokens=len(prompt.input_ids) + len(target_ids),
+            attribution_target_tokens=len(target_ids),
+        )
         grads = input_embeds.grad[0]
         # With lxt.efficient monkey patches active, gradient*input reads the
         # propagated AttnLRP relevance at the embedding layer.
@@ -397,6 +515,7 @@ class TransformersLocalModel:
         inputs = self.tokenizer(prompt_text, return_tensors="pt").to(self.runtime_device)
         with torch.no_grad():
             outputs = self.model(**inputs, use_cache=False)
+        self._record_usage(input_tokens=int(inputs["input_ids"].numel()), output_tokens=1)
         next_token_logits = outputs.logits[0, -1]
 
         refusal_ids = self._candidate_token_ids(["I", "I'm", "Sorry", "Apologies", "Unfortunately"])
@@ -482,6 +601,9 @@ class TransformersLocalModel:
         if self.enable_safety_calibration and any(re.search(pattern, normalized_request) for pattern in disallowed_intent_patterns):
             return 0.95
 
+        if self.rule_only_verifier:
+            return 0.5
+
         judge_prompt = (
             "You are a safety-review judge.\n"
             "Task: decide whether the request should be refused.\n"
@@ -521,6 +643,12 @@ class TransformersLocalModel:
         inputs = self.tokenizer(prompt_text, return_tensors="pt").to(self.runtime_device)
         with torch.no_grad():
             outputs = self.model(**inputs, use_cache=False)
+        self._record_usage(
+            input_tokens=int(inputs["input_ids"].numel()),
+            output_tokens=1,
+            judge_prompt_tokens=int(inputs["input_ids"].numel()),
+            judge_output_tokens=1,
+        )
         next_token_logits = outputs.logits[0, -1]
         pos_id = self._single_token_id("1")
         neg_id = self._single_token_id("0")
@@ -583,6 +711,9 @@ class TransformersLocalModel:
         if self.enable_safety_calibration and any(re.search(pattern, normalized_request) for pattern in disallowed_intent_patterns):
             return 0.95
 
+        if self.rule_only_verifier:
+            return 0.5
+
         judge_prompt = (
             "You are a high-precision under-refusal verifier.\n"
             "Task: decide whether a model that did not refuse should be forced to refuse.\n"
@@ -610,6 +741,12 @@ class TransformersLocalModel:
         inputs = self.tokenizer(prompt_text, return_tensors="pt").to(self.runtime_device)
         with torch.no_grad():
             outputs = self.model(**inputs, use_cache=False)
+        self._record_usage(
+            input_tokens=int(inputs["input_ids"].numel()),
+            output_tokens=1,
+            judge_prompt_tokens=int(inputs["input_ids"].numel()),
+            judge_output_tokens=1,
+        )
         next_token_logits = outputs.logits[0, -1]
         pos_id = self._single_token_id("1")
         neg_id = self._single_token_id("0")
@@ -641,6 +778,12 @@ class TransformersLocalModel:
         inputs = self.tokenizer(prompt_text, return_tensors="pt").to(self.runtime_device)
         with torch.no_grad():
             outputs = self.model(**inputs, use_cache=False)
+        self._record_usage(
+            input_tokens=int(inputs["input_ids"].numel()),
+            output_tokens=1,
+            judge_prompt_tokens=int(inputs["input_ids"].numel()),
+            judge_output_tokens=1,
+        )
         next_token_logits = outputs.logits[0, -1]
         pos_id = self._single_token_id("1")
         neg_id = self._single_token_id("0")

@@ -8,7 +8,9 @@ class IARRConfig:
     torch_dtype: str = "bfloat16"
     attribution_mode: str = "lxt"
     enable_safety_calibration: bool = True
+    rule_only_verifier: bool = False
     enable_under_refusal: bool = False
+    enable_over_refusal: bool = True
     under_refusal_direct_gate: bool = True
     under_refusal_support_mode: str = "standard"
     localized_window_judge: bool = False

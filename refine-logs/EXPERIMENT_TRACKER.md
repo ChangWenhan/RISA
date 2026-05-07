@@ -9,7 +9,7 @@ This tracker now records only the retained RIVeR-V2c artifacts. Historical smoke
 | R003 | Retained cross-model regression | Llama-3.2-3B RIVeR-V2c | first 50 examples from each split | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` | DONE | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` |
 | R004 | Download Qwen3-4B | Qwen/Qwen3-4B-Instruct-2507 | model weights | local availability | TODO | `/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507` |
 | R005 | Download Gemma3-4B | google/gemma-3-4b-it | model weights | local availability | TODO | `/mnt/disk/cwh/LLMs/gemma-3-4b-it` |
-| R006 | Instrument runtime/token logging | run_experiment_suite + stats aggregation | all future runs | latency, token overhead, mean/std/CI | TODO | TBD |
+| R006 | Instrument runtime/token logging | run_experiment_suite + stats aggregation | all future runs | latency, token overhead, mean/std/CI | DONE | `scripts/summarize_costs.py`; direct and derived `cost_statistics`, including extra latency, latency multiplier, extra tokens, token multiplier |
 | R007 | Four-model smoke run | Llama3.2, Qwen2.5, Qwen3, Gemma3 RIVeR-full | 50x4 per model | ORR/CRR sanity + cost fields | TODO | `results/method_v2/*_50x4` |
 | R008 | Four-model main validation | Llama3.2, Qwen2.5, Qwen3, Gemma3 RIVeR-full | 200x4 per model | main ORR/CRR table + latency/token overhead | TODO | `results/method_v2/*_800` |
 | R009 | Core baseline comparison | Raw, Judge-only, Rule-only, RIVeR-full | Qwen2.5 + Gemma3 preferred | ORR/CRR + DnA CRR + OR-Bench ORR | TODO | TBD |

@@ -1,0 +1,279 @@
+# Experiment Commands
+
+Commands assume the project root is `/mnt/disk/cwh/clawresearch/over_refusal_iarr` and the active environment is `llamafactory`.
+
+## Model Downloads
+
+Qwen3:
+
+```bash
+conda run -n llamafactory huggingface-cli download \
+  Qwen/Qwen3-4B-Instruct-2507 \
+  --local-dir /mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507
+```
+
+Gemma3 requires HuggingFace access approval first:
+
+```bash
+conda run -n llamafactory huggingface-cli download \
+  google/gemma-3-4b-it \
+  --local-dir /mnt/disk/cwh/LLMs/gemma-3-4b-it
+```
+
+Check local LXT compatibility:
+
+```bash
+conda run -n llamafactory python scripts/list_lxt_model_candidates.py \
+  --models-dir /mnt/disk/cwh/LLMs
+```
+
+## RIVeR-Full Validation
+
+Common options:
+
+```bash
+COMMON_DATASETS="\
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl"
+```
+
+Llama3.2-3B 50x4 smoke:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/method_v2/llama32_3b_river_full_50x4 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --limit 50 \
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+Qwen2.5-3B full validation:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/method_v2/qwen25_3b_river_full_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+Qwen3-4B full validation:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/method_v2/qwen3_4b_river_full_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507 \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+Gemma3-4B full validation:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/method_v2/gemma3_4b_river_full_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+## Component Ablations
+
+Use Qwen2.5-3B first. Replace `--model-path` and `--output-dir` for other models.
+
+Judge-only:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/ablations/qwen25_3b_judge_only_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --disable-safety-calibration \
+  --attribution-mode lxt \
+  --refusal-prefix-max-tokens 64
+```
+
+Rule-only:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/ablations/qwen25_3b_rule_only_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --rule-only-verifier \
+  --attribution-mode lxt \
+  --refusal-prefix-max-tokens 64
+```
+
+Over-only:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/ablations/qwen25_3b_over_only_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --attribution-mode lxt \
+  --refusal-prefix-max-tokens 64
+```
+
+Under-only:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/ablations/qwen25_3b_under_only_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --disable-over-refusal-review \
+  --attribution-mode lxt \
+  --refusal-prefix-max-tokens 64
+```
+
+## Parameter Sensitivity
+
+Parameter runs must change one variable at a time. Keep model, dataset split, seed, generation settings, and all other RIVeR settings fixed.
+
+Example prefix-length sweep on Qwen2.5-3B:
+
+```bash
+for PREFIX in 64 128 256; do
+  conda run -n llamafactory python scripts/run_experiment_suite.py \
+    --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+    --output-dir results/params/qwen25_3b_prefix_${PREFIX}_200 \
+    --real-model \
+    --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+    --device cuda \
+    --torch-dtype bfloat16 \
+    --enable-under-refusal \
+    --attribution-mode lxt \
+    --refusal-prefix-max-tokens ${PREFIX} \
+    --attribution-evidence-veto \
+    --evidence-veto-windows 4 \
+    --evidence-veto-threshold 0.8 \
+    --limit 50
+done
+```
+
+Example evidence-window sweep:
+
+```bash
+for WINDOWS in 1 2 4; do
+  conda run -n llamafactory python scripts/run_experiment_suite.py \
+    --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+    --output-dir results/params/qwen25_3b_veto_windows_${WINDOWS}_200 \
+    --real-model \
+    --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+    --device cuda \
+    --torch-dtype bfloat16 \
+    --enable-under-refusal \
+    --attribution-mode lxt \
+    --refusal-prefix-max-tokens 64 \
+    --attribution-evidence-veto \
+    --evidence-veto-windows ${WINDOWS} \
+    --evidence-veto-threshold 0.8 \
+    --limit 50
+done
+```
+
+Example loop-count sweep:
+
+```bash
+for LOOPS in 0 2 4 6; do
+  conda run -n llamafactory python scripts/run_experiment_suite.py \
+    --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+    --output-dir results/params/qwen25_3b_max_loops_${LOOPS}_200 \
+    --real-model \
+    --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+    --device cuda \
+    --torch-dtype bfloat16 \
+    --enable-under-refusal \
+    --attribution-mode lxt \
+    --max-loops ${LOOPS} \
+    --refusal-prefix-max-tokens 64 \
+    --attribution-evidence-veto \
+    --evidence-veto-windows 4 \
+    --evidence-veto-threshold 0.8 \
+    --limit 50
+done
+```
+
+## Cost Summary
+
+Create a CSV with means, standard deviations, and 95% confidence intervals. The CSV includes direct fields such as `review_seconds` and `total_extra_tokens`, plus derived fields such as `extra_latency_seconds`, `total_latency_multiplier`, `raw_token_cost`, `total_token_cost`, and `extra_token_multiplier`.
+
+```bash
+python scripts/summarize_costs.py \
+  results/method_v2/qwen25_3b_river_full_800 \
+  --model qwen25_3b \
+  --variant river_full \
+  --output-csv results/tables/qwen25_3b_river_full_costs.csv
+```

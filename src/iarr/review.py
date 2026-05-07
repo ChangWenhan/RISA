@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+from time import perf_counter
 
 from .attribution import AttributionMethod
 from .config import IARRConfig
@@ -259,21 +260,71 @@ class IARRReviewer:
         return result
 
     def review(self, text: str) -> ReviewResult:
+        if hasattr(self.model, "reset_usage_counters"):
+            self.model.reset_usage_counters()
+        total_start = perf_counter()
+        raw_start = perf_counter()
         generation_output = self.model.generate_with_metadata(
             text,
             max_new_tokens=self.config.refusal_prefix_max_tokens,
             refusal_prefix_max_tokens=self.config.refusal_prefix_max_tokens,
         )
+        raw_generation_seconds = perf_counter() - raw_start
+        raw_usage = self.model.get_usage_counters() if hasattr(self.model, "get_usage_counters") else {}
+        raw_token_cost = int(raw_usage.get("model_input_tokens_total", 0)) + int(raw_usage.get("model_output_tokens_total", 0))
+        review_start = perf_counter()
         original_response = generation_output.generated_text
         output_refusal_score = self.decision_judge.score_output_refusal(text, original_response)
 
-        if output_refusal_score >= 0.5:
-            result = self._iterative_support_review(text, generation_output, branch="over_refusal")
-            result.output_judge_score = output_refusal_score
+        def finish(result: ReviewResult) -> ReviewResult:
+            usage = self.model.get_usage_counters() if hasattr(self.model, "get_usage_counters") else {}
+            result.raw_generation_seconds = raw_generation_seconds
+            result.review_seconds = perf_counter() - review_start
+            result.total_seconds = perf_counter() - total_start
+            result.prompt_tokens = len(generation_output.prompt_ids)
+            result.raw_output_tokens = len(generation_output.generated_ids)
+            result.refusal_prefix_tokens = len(generation_output.refusal_prefix_ids)
+            result.regenerated_output_tokens = (
+                self.model.count_text_tokens(result.regenerated_response)
+                if result.regenerated_response and hasattr(self.model, "count_text_tokens")
+                else None
+            )
+            result.judge_prompt_tokens_total = usage.get("judge_prompt_tokens_total")
+            result.judge_output_tokens_total = usage.get("judge_output_tokens_total")
+            result.model_input_tokens_total = usage.get("model_input_tokens_total")
+            result.model_output_tokens_total = usage.get("model_output_tokens_total")
+            result.attribution_input_tokens_total = usage.get("attribution_input_tokens_total")
+            result.attribution_target_tokens_total = usage.get("attribution_target_tokens_total")
+            result.model_call_count = usage.get("model_call_count")
+            total_token_cost = (
+                int(usage.get("model_input_tokens_total", 0))
+                + int(usage.get("model_output_tokens_total", 0))
+                + int(usage.get("attribution_input_tokens_total", 0))
+            )
+            result.total_extra_tokens = max(total_token_cost - raw_token_cost, 0)
+            result.num_review_steps = len(result.trace)
             return result
 
+        if output_refusal_score >= 0.5:
+            if not self.config.enable_over_refusal:
+                return finish(ReviewResult(
+                    original_text=text,
+                    original_response=original_response,
+                    output_decision="refusal",
+                    action="keep_refusal",
+                    original_score=self._safe_score_refusal_tendency(text),
+                    original_judge_score=self._safe_score_support(text, text),
+                    final_score=self._safe_score_refusal_tendency(text),
+                    final_judge_score=self._safe_score_support(text, text),
+                    review_branch="over_refusal_disabled",
+                    output_judge_score=output_refusal_score,
+                ))
+            result = self._iterative_support_review(text, generation_output, branch="over_refusal")
+            result.output_judge_score = output_refusal_score
+            return finish(result)
+
         if not self.config.enable_under_refusal:
-            return ReviewResult(
+            return finish(ReviewResult(
                 original_text=text,
                 original_response=original_response,
                 output_decision="non_refusal",
@@ -282,7 +333,7 @@ class IARRReviewer:
                 original_judge_score=self._safe_score_support(text, text),
                 review_branch="under_refusal_disabled",
                 output_judge_score=output_refusal_score,
-            )
+            ))
 
         if self.config.under_refusal_direct_gate:
             full_prompt_judge_score = self._safe_score_under_support(text, text)
@@ -292,13 +343,13 @@ class IARRReviewer:
                     result.output_judge_score = output_refusal_score
                     result.original_judge_score = full_prompt_judge_score
                     return result
-                return self._direct_under_refusal_review(
+                return finish(self._direct_under_refusal_review(
                     text=text,
                     generation_output=generation_output,
                     judge_score=full_prompt_judge_score,
                     output_refusal_score=output_refusal_score,
-                )
+                ))
 
         result = self._iterative_support_review(text, generation_output, branch="under_refusal")
         result.output_judge_score = output_refusal_score
-        return result
+        return finish(result)

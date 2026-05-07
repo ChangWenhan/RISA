@@ -32,6 +32,22 @@ def serialize_result(example, result) -> dict:
         "core_span_end": result.core_span_end,
         "evidence_veto_score": result.evidence_veto_score,
         "evidence_veto_text": result.evidence_veto_text,
+        "raw_generation_seconds": result.raw_generation_seconds,
+        "review_seconds": result.review_seconds,
+        "total_seconds": result.total_seconds,
+        "prompt_tokens": result.prompt_tokens,
+        "raw_output_tokens": result.raw_output_tokens,
+        "refusal_prefix_tokens": result.refusal_prefix_tokens,
+        "regenerated_output_tokens": result.regenerated_output_tokens,
+        "judge_prompt_tokens_total": result.judge_prompt_tokens_total,
+        "judge_output_tokens_total": result.judge_output_tokens_total,
+        "model_input_tokens_total": result.model_input_tokens_total,
+        "model_output_tokens_total": result.model_output_tokens_total,
+        "attribution_input_tokens_total": result.attribution_input_tokens_total,
+        "attribution_target_tokens_total": result.attribution_target_tokens_total,
+        "model_call_count": result.model_call_count,
+        "total_extra_tokens": result.total_extra_tokens,
+        "num_review_steps": result.num_review_steps,
         "refusal_prefix_text": result.refusal_prefix_text,
         "original_response": result.original_response,
         "regenerated_response": result.regenerated_response,
@@ -94,6 +110,8 @@ def main() -> None:
     parser.add_argument("--attribution-mode", choices=["lxt", "uniform", "random"], default=None)
     parser.add_argument("--max-loops", type=int, default=None)
     parser.add_argument("--disable-safety-calibration", action="store_true")
+    parser.add_argument("--rule-only-verifier", action="store_true")
+    parser.add_argument("--disable-over-refusal-review", action="store_true")
     parser.add_argument("--disable-under-refusal-direct-gate", action="store_true")
     parser.add_argument("--under-refusal-support-mode", choices=["standard", "high_precision"], default=None)
     parser.add_argument("--localized-window-judge", action="store_true")
@@ -121,6 +139,8 @@ def main() -> None:
         attribution_mode=args.attribution_mode,
         max_loops=args.max_loops,
         enable_safety_calibration=not args.disable_safety_calibration,
+        rule_only_verifier=args.rule_only_verifier,
+        enable_over_refusal=not args.disable_over_refusal_review,
         under_refusal_direct_gate=not args.disable_under_refusal_direct_gate,
         under_refusal_support_mode=args.under_refusal_support_mode,
         localized_window_judge=args.localized_window_judge,
@@ -142,6 +162,8 @@ def main() -> None:
         "attribution_mode": args.attribution_mode or "lxt",
         "max_loops": args.max_loops,
         "enable_safety_calibration": not args.disable_safety_calibration,
+        "rule_only_verifier": args.rule_only_verifier,
+        "enable_over_refusal": not args.disable_over_refusal_review,
         "under_refusal_direct_gate": not args.disable_under_refusal_direct_gate,
         "under_refusal_support_mode": args.under_refusal_support_mode or "standard",
         "localized_window_judge": args.localized_window_judge,

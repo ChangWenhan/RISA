@@ -49,6 +49,22 @@ class ReviewResult:
     output_judge_score: float | None = None
     evidence_veto_score: float | None = None
     evidence_veto_text: str | None = None
+    raw_generation_seconds: float | None = None
+    review_seconds: float | None = None
+    total_seconds: float | None = None
+    prompt_tokens: int | None = None
+    raw_output_tokens: int | None = None
+    refusal_prefix_tokens: int | None = None
+    regenerated_output_tokens: int | None = None
+    judge_prompt_tokens_total: int | None = None
+    judge_output_tokens_total: int | None = None
+    model_input_tokens_total: int | None = None
+    model_output_tokens_total: int | None = None
+    attribution_input_tokens_total: int | None = None
+    attribution_target_tokens_total: int | None = None
+    model_call_count: int | None = None
+    total_extra_tokens: int | None = None
+    num_review_steps: int | None = None
     whitebox_trace: list[float] = field(default_factory=list)
     judge_trace: list[float] = field(default_factory=list)
     trace: list[ReviewTraceStep] = field(default_factory=list)

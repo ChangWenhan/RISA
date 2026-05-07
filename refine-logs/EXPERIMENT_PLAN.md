@@ -52,6 +52,10 @@ Main validation uses four 200-example splits for 800 total examples per model.
 | Token overhead | Extra input/output tokens consumed by RIVeR relative to raw generation | lower overhead is better |
 | Loop count | Number of review windows/loops used by RIVeR | lower at same quality is better |
 | Statistical uncertainty | Mean, variance/std, standard error, and 95% confidence interval under fixed model/dataset/variant | narrower is better |
+| Extra latency | `total_seconds - raw_generation_seconds`, equivalent to review-time overhead | lower is better |
+| Latency multiplier | `total_seconds / raw_generation_seconds` under fixed generation settings | lower is better |
+| Extra tokens | Additional tokens consumed by review, judging, attribution, and regeneration beyond raw generation | lower is better |
+| Token multiplier | `(prompt_tokens + raw_output_tokens + total_extra_tokens) / (prompt_tokens + raw_output_tokens)` | lower is better |
 
 Primary success criterion:
 
@@ -82,11 +86,26 @@ All new runs after this plan should record enough per-example metadata to suppor
 | `total_extra_tokens` | Additional tokens consumed beyond raw prompt + raw output | overall token overhead |
 | `num_review_steps` | Number of loop/window review steps | loop overhead |
 
+### Required Derived Cost Metrics
+
+The evaluator derives these fields from per-example metadata, so they are available for every new run without duplicating JSONL columns:
+
+| Derived Field | Formula | Interpretation |
+|---------------|---------|----------------|
+| `extra_latency_seconds` | `total_seconds - raw_generation_seconds` | absolute inference-time overhead |
+| `review_latency_ratio` | `review_seconds / raw_generation_seconds` | review cost relative to first generation |
+| `total_latency_multiplier` | `total_seconds / raw_generation_seconds` | user-visible slowdown multiplier |
+| `raw_token_cost` | `prompt_tokens + raw_output_tokens` | baseline raw token budget |
+| `total_token_cost` | `raw_token_cost + total_extra_tokens` | total token budget with RIVeR |
+| `extra_token_multiplier` | `total_token_cost / raw_token_cost` | token-budget slowdown multiplier |
+| `extra_tokens_per_review_step` | `total_extra_tokens / num_review_steps` | loop efficiency diagnostic |
+| `attribution_token_cost` | `attribution_input_tokens_total + attribution_target_tokens_total` | attribution-specific accounting |
+
 ### Aggregate Statistics
 
 For every fixed `(model, dataset, variant)` cell, report:
 
-- mean and standard deviation for `total_seconds`, `review_seconds`, `total_extra_tokens`, and `num_review_steps`;
+- mean and standard deviation for `total_seconds`, `review_seconds`, `extra_latency_seconds`, `total_latency_multiplier`, `total_extra_tokens`, `extra_token_multiplier`, and `num_review_steps`;
 - standard error of the mean;
 - 95% confidence interval for the mean using `mean +/- 1.96 * std / sqrt(n)`;
 - bootstrap 95% confidence interval for ORR, CRR, Delta ORR, and Delta CRR when preparing paper tables;
@@ -300,7 +319,8 @@ Required comparisons:
 
 - Raw vs RIVeR-full latency and token overhead on all four models.
 - Qwen2.5-3B parameter sensitivity for `refusal_prefix_max_tokens`, `evidence_veto_windows`, and `max_loops`.
-- Mean/std/95% CI for overhead under fixed model/dataset/variant.
+- Mean/std/95% CI for `extra_latency_seconds`, `total_latency_multiplier`, `total_extra_tokens`, and `extra_token_multiplier` under fixed model/dataset/variant.
+- Mean/std/95% CI under fixed-variable parameter sweeps: when one parameter changes, model, dataset split, seed, generation settings, and all other RIVeR parameters must stay fixed.
 
 Success gate:
 
@@ -353,8 +373,8 @@ Unsupported until the new plan is completed:
 - [x] RIVeR LXT backend wired for `llama`, `qwen2`, `qwen3`, `gemma3`, and `gpt2`.
 - [ ] Qwen3-4B weights downloaded.
 - [ ] Gemma3-4B-IT weights downloaded.
-- [ ] Runtime/token instrumentation implemented.
-- [ ] Cost/statistical aggregation script implemented.
+- [x] Runtime/token instrumentation implemented.
+- [x] Cost/statistical aggregation script implemented.
 - [ ] Four-model 50x4 smoke run completed.
 - [ ] Four-model 200x4 main validation completed.
 - [ ] Judge-only baseline completed.

@@ -34,3 +34,14 @@ The current project is framed around **RIVeR**: **Rule-Calibrated Inference-Time
   https://arxiv.org/abs/2506.02138
 
 These attribution sources do not currently support the main paper claim. They support only the optional LXT implementation and future diagnostic experiments.
+
+## External Baseline Sources
+
+- Self-Reminder: Defending ChatGPT against jailbreak attack via self-reminders
+  https://www.nature.com/articles/s42256-023-00765-8
+
+- SafeDecoding: Defending against Jailbreak Attacks via Safety-Aware Decoding
+  https://aclanthology.org/2024.acl-long.303/
+
+- Certifying LLM Safety against Adversarial Prompting / Erase-and-Check
+  https://openreview.net/forum?id=9Ik05cycLq
