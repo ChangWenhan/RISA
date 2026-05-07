@@ -24,6 +24,12 @@ The current project is framed around **RIVeR**: **Rule-Calibrated Inference-Time
 - AttnLRP: Attention-Aware Layer-wise Relevance Propagation for Transformers  
   https://huggingface.co/papers/2402.05602
 
+- LXT documentation: Supported Models & Extending LXT  
+  https://lxt.readthedocs.io/en/latest/extending.html
+
+- LXT PyPI package page  
+  https://pypi.org/project/lxt/
+
 - Revisiting LRP: Positional Attribution as the Missing Ingredient for Transformer Explainability  
   https://arxiv.org/abs/2506.02138
 

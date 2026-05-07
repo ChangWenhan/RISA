@@ -134,9 +134,33 @@ class TransformersLocalModel:
                 "qwen2_mlp": lambda module: getattr(module.Qwen2MLP.forward, "__module__", ""),
                 "qwen2_rms_norm": lambda module: getattr(module.Qwen2RMSNorm.forward, "__module__", ""),
             }
+        if model_type == "qwen3":
+            from transformers.models.qwen3 import modeling_qwen3
+
+            return modeling_qwen3, {
+                "qwen3_attention": lambda module: getattr(module.eager_attention_forward, "__module__", ""),
+                "qwen3_mlp": lambda module: getattr(module.Qwen3MLP.forward, "__module__", ""),
+                "qwen3_rms_norm": lambda module: getattr(module.Qwen3RMSNorm.forward, "__module__", ""),
+            }
+        if model_type == "gemma3":
+            from transformers.models.gemma3 import modeling_gemma3
+
+            return modeling_gemma3, {
+                "gemma3_attention": lambda module: getattr(module.eager_attention_forward, "__module__", ""),
+                "gemma3_mlp": lambda module: getattr(module.Gemma3MLP.forward, "__module__", ""),
+                "gemma3_rms_norm": lambda module: getattr(module.Gemma3RMSNorm._norm, "__module__", ""),
+            }
+        if model_type == "gpt2":
+            from transformers.models.gpt2 import modeling_gpt2
+
+            return modeling_gpt2, {
+                "gpt2_attention": lambda module: getattr(module.eager_attention_forward, "__module__", ""),
+                "gpt2_mlp": lambda module: getattr(module.GPT2MLP.forward, "__module__", ""),
+            }
         raise RuntimeError(
             "LXT efficient AttnLRP backend is not wired for "
-            f"model_type={model_type!r}. Currently supported by this project: llama, qwen2."
+            f"model_type={model_type!r}. Currently supported by this project: "
+            "llama, qwen2, qwen3, gemma3, gpt2."
         )
 
     @staticmethod
@@ -145,7 +169,8 @@ class TransformersLocalModel:
             name: getter(modeling_module)
             for name, getter in checks.items()
         }
-        failed = [name for name, module_name in checks.items() if module_name != "lxt.efficient.patches"]
+        valid_patch_modules = {"lxt.efficient.patches", "lxt.efficient.models.gemma3", "lxt.efficient.models.gpt2"}
+        failed = [name for name, module_name in checks.items() if module_name not in valid_patch_modules]
         if failed:
             details = ", ".join(f"{name}={checks[name] or '<unknown>'}" for name in failed)
             raise RuntimeError(

@@ -49,6 +49,21 @@ The code still supports LXT attribution:
 
 However, current ablations show that LXT attribution has not been isolated as the source of the observed gains. The strongest RIVeR-V2c improvements come from safety verifier calibration, especially on Do-Not-Answer risk categories. Therefore, papers and reports should not claim that LXT/LRP is the causal mechanism unless a future long-context evidence-localization diagnostic proves it.
 
+RIVeR's LXT backend is wired for these local causal-LM model types:
+
+- `llama`: includes LLaMA 2/3/3.2 and Vicuna-style LLaMA derivatives.
+- `qwen2`: includes Qwen2 and Qwen2.5 causal LMs.
+- `qwen3`: supported by the local LXT package, but attribution quality should be checked before using it as evidence.
+- `gemma3`: supported if local Gemma 3 weights are available.
+- `gpt2`: technically supported by LXT, but not recommended for refusal experiments unless used as a sanity baseline.
+
+Check local model compatibility:
+
+```bash
+conda run -n llamafactory python scripts/list_lxt_model_candidates.py \
+  --models-dir /mnt/disk/cwh/LLMs
+```
+
 ## Current Results
 
 Main Qwen2.5-3B RIVeR-V2c result:
@@ -91,6 +106,7 @@ over_refusal_iarr/
     prepare_public_benchmarks.py
     prepare_do_not_answer.py
     prepare_experiment_samples.py
+    list_lxt_model_candidates.py
     run_experiment_suite.py
     run_review.py
   docs/

@@ -74,6 +74,25 @@ The LXT path requires a local white-box Transformers model:
 
 Closed API models cannot be the LXT attribution backend. vLLM also cannot replace this path because it is optimized for generation serving, not differentiable attribution.
 
+## Supported Local Model Types
+
+RIVeR currently wires LXT efficient AttnLRP for local causal language models with these HuggingFace `model_type` values:
+
+- `llama`: LLaMA 2/3/3.2 and LLaMA-derived models such as Vicuna.
+- `qwen2`: Qwen2 and Qwen2.5 causal LMs.
+- `qwen3`: supported by the local LXT package; verify attribution quality before using it in claims.
+- `gemma3`: supported when local Gemma 3 weights are available.
+- `gpt2`: supported by LXT, but usually too weak for modern refusal experiments.
+
+The local machine currently has these compatible candidates under `/mnt/disk/cwh/LLMs`: Llama-2-7b-chat-hf, Llama-3-8b-instruction, Llama-3.2-3b-instruction, Qwen2.5-3B-Instruct, Qwen2.5-7B-Instruct, and vicuna-7b-v1.5. `mistral-7b-v0.3` is not wired because the installed LXT efficient backend does not expose a Mistral patch.
+
+Use this command to refresh the local compatibility list:
+
+```bash
+conda run -n llamafactory python scripts/list_lxt_model_candidates.py \
+  --models-dir /mnt/disk/cwh/LLMs
+```
+
 ## Recommended Usage
 
 Use LXT as:

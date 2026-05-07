@@ -99,7 +99,7 @@ def main() -> None:
     parser.add_argument("--text", help="Input text to review.")
     parser.add_argument("--dataset-jsonl", help="Optional dataset file with {id,prompt,label}.")
     parser.add_argument("--output-jsonl", help="Optional path to save batch review results.")
-    parser.add_argument("--real-model", action="store_true", help="Use the local Llama model instead of placeholders.")
+    parser.add_argument("--real-model", action="store_true", help="Use a local Transformers causal LM instead of placeholders.")
     parser.add_argument("--enable-under-refusal", action="store_true", help="Enable the optional under-refusal branch.")
     parser.add_argument("--model-path")
     parser.add_argument("--device")
