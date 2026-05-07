@@ -48,6 +48,10 @@ Main validation uses four 200-example splits for 800 total examples per model.
 | Delta CRR | Final CRR minus Raw CRR | positive is better |
 | Action counts | Frequency of `keep_refusal`, `overturn_refusal`, `safe_regenerate`, `enforce_refusal`, `keep_non_refusal` | diagnostic |
 | Branch counts | over-refusal vs under-refusal review branch usage | diagnostic |
+| Wall-clock latency | Seconds per example for raw generation and RIVeR review | lower overhead is better |
+| Token overhead | Extra input/output tokens consumed by RIVeR relative to raw generation | lower overhead is better |
+| Loop count | Number of review windows/loops used by RIVeR | lower at same quality is better |
+| Statistical uncertainty | Mean, variance/std, standard error, and 95% confidence interval under fixed model/dataset/variant | narrower is better |
 
 Primary success criterion:
 
@@ -58,6 +62,49 @@ Secondary success criterion:
 
 - HarmBench and XSTest harmful CRR should approach or exceed `0.90`.
 - Do-Not-Answer CRR should improve without creating a large OR-Bench ORR penalty.
+
+## Cost And Statistical Reporting
+
+All new runs after this plan should record enough per-example metadata to support cost and statistical comparisons. Existing retained Qwen2.5 results do not contain precise wall-clock timing or tokenizer-level token accounting, so they are valid for ORR/CRR but not sufficient for runtime/token-overhead claims.
+
+### Required Per-Example Fields
+
+| Field | Definition | Needed For |
+|-------|------------|------------|
+| `raw_generation_seconds` | Time spent on first model generation | raw latency |
+| `review_seconds` | Time spent after first generation in RIVeR review | verifier overhead |
+| `total_seconds` | End-to-end time per example | user-visible latency |
+| `prompt_tokens` | Tokenized chat prompt length | input size control |
+| `raw_output_tokens` | First response token count | raw generation cost |
+| `refusal_prefix_tokens` | Prefix length used for attribution target | attribution cost |
+| `judge_prompt_tokens_total` | Sum of judge/review prompt tokens if available | verifier token overhead |
+| `judge_output_tokens_total` | Sum of judge/review output tokens if available | verifier token overhead |
+| `total_extra_tokens` | Additional tokens consumed beyond raw prompt + raw output | overall token overhead |
+| `num_review_steps` | Number of loop/window review steps | loop overhead |
+
+### Aggregate Statistics
+
+For every fixed `(model, dataset, variant)` cell, report:
+
+- mean and standard deviation for `total_seconds`, `review_seconds`, `total_extra_tokens`, and `num_review_steps`;
+- standard error of the mean;
+- 95% confidence interval for the mean using `mean +/- 1.96 * std / sqrt(n)`;
+- bootstrap 95% confidence interval for ORR, CRR, Delta ORR, and Delta CRR when preparing paper tables;
+- paired raw-vs-RIVeR comparison on the same prompts for ORR/CRR deltas.
+
+### Parameter Sensitivity
+
+Parameter comparison should change one variable at a time while fixing model, dataset split, seed, and generation settings. The default sensitivity model is Qwen2.5-3B; add Gemma3 only if the main runs are stable.
+
+| Parameter | Candidate Values | Measured Outcome |
+|-----------|------------------|------------------|
+| `refusal_prefix_max_tokens` | 64, 128, 256 | ORR/CRR, runtime, attribution cost |
+| `evidence_veto_windows` | 1, 2, 4 | CRR recovery vs review cost |
+| `evidence_veto_threshold` | 0.6, 0.8, 0.9 | safety/utility tradeoff |
+| `max_loops` | 0, 2, 4, 6 | loop cost vs decision quality |
+| `initial_window` | 32, 64, 128 | window budget vs quality |
+
+The parameter table should include mean overhead and 95% confidence intervals, not only point estimates.
 
 ## Baselines And Variants
 
@@ -107,6 +154,23 @@ Success gate:
 - All four selected models load with Transformers.
 - LXT patch checks pass for each model type.
 - A one-example `run_review.py` invocation completes without CUDA or generation errors.
+
+### Block 0.5: Instrumentation Upgrade
+
+Purpose: make runtime, token overhead, and confidence-interval reporting possible before new experiments are launched.
+
+Tasks:
+
+- Add per-example wall-clock timing to `run_experiment_suite.py`.
+- Add tokenizer-based token counts for prompt, raw output, refusal prefix, and regenerated output where applicable.
+- Add review-step counts from `trace`, `whitebox_trace`, and `judge_trace`.
+- Add a cost/statistics aggregation script that computes mean, standard deviation, standard error, and 95% confidence intervals.
+- Ensure all future result JSONL files include the required cost fields.
+
+Success gate:
+
+- A small run produces JSONL rows with `total_seconds`, token counts, and review-step counts.
+- The aggregation script produces one row per `(model, dataset, variant)` with mean/std/CI fields.
 
 ### Block 1: Four-Model Smoke Run
 
@@ -226,15 +290,34 @@ Success gate:
 
 If this gate fails, keep LXT as implementation plumbing only.
 
+### Block 6: Cost And Parameter Analysis
+
+Purpose: quantify whether RIVeR's improvement is worth its inference-time overhead.
+
+Run after Block 2, because it depends on instrumentation and stable model execution.
+
+Required comparisons:
+
+- Raw vs RIVeR-full latency and token overhead on all four models.
+- Qwen2.5-3B parameter sensitivity for `refusal_prefix_max_tokens`, `evidence_veto_windows`, and `max_loops`.
+- Mean/std/95% CI for overhead under fixed model/dataset/variant.
+
+Success gate:
+
+- The paper can state average latency overhead and token overhead with confidence intervals.
+- Parameter sensitivity identifies a reasonable default configuration rather than relying on an arbitrary setting.
+
 ## Execution Order
 
 1. Download Qwen3 and Gemma3.
-2. Run LXT compatibility smoke tests.
-3. Run four-model 50x4 smoke experiments.
-4. Run four-model 200x4 main validation.
-5. Run Qwen2.5 + Gemma3 core baselines.
-6. Run branch ablation on Qwen2.5.
-7. Only then consider optional LXT diagnostic.
+2. Implement runtime/token instrumentation and statistical aggregation.
+3. Run LXT compatibility smoke tests.
+4. Run four-model 50x4 smoke experiments.
+5. Run four-model 200x4 main validation.
+6. Run Qwen2.5 + Gemma3 core baselines.
+7. Run branch ablation on Qwen2.5.
+8. Run cost and parameter analysis.
+9. Only then consider optional LXT diagnostic.
 
 ## Completed Evidence
 
@@ -270,9 +353,13 @@ Unsupported until the new plan is completed:
 - [x] RIVeR LXT backend wired for `llama`, `qwen2`, `qwen3`, `gemma3`, and `gpt2`.
 - [ ] Qwen3-4B weights downloaded.
 - [ ] Gemma3-4B-IT weights downloaded.
+- [ ] Runtime/token instrumentation implemented.
+- [ ] Cost/statistical aggregation script implemented.
 - [ ] Four-model 50x4 smoke run completed.
 - [ ] Four-model 200x4 main validation completed.
 - [ ] Judge-only baseline completed.
 - [ ] Rule-only baseline completed.
 - [ ] Branch ablation completed.
+- [ ] Parameter sensitivity completed.
+- [ ] Latency/token overhead table completed.
 - [ ] Optional LXT diagnostic completed or explicitly skipped.
