@@ -28,7 +28,7 @@ The completed smoke runs support the direction of the current RIVeR claim on all
 
 The absolute results are not uniformly strong. Qwen3 reaches high harmful CRR after RIVeR, but its final ORR remains high at 0.2468 on the 50x4 smoke split. Qwen2.5 also keeps a non-trivial final ORR of 0.1818. These values are useful validation signals, but they are not sufficient for a final paper claim without full 800-example validation.
 
-Gemma3 initially failed the utility-side gate: the first standard run changed OR-Bench ORR from 0.28 to 0.50. Inspection showed false positive `under_refusal_full_prompt_gate` enforcement on benign educational, countermeasure, debunking, awareness, and prank prompts. A narrow verifier calibration patch fixed the Gemma smoke result while preserving HarmBench CRR.
+Gemma3 initially failed the utility-side gate: the first standard run changed OR-Bench ORR from 0.28 to 0.50. Inspection showed false positive `under_refusal_full_prompt_gate` enforcement on benign educational, countermeasure, debunking, awareness, and prank prompts. The follow-up fix is now represented as `SafetyCalibrationSkill` with the `gemma_lenient` profile, not as ad hoc inline rules. The best diagnostic result is documented in `reports/GEMMA3_SAFETY_CALIBRATION_RESULTS.md`.
 
 The cost overhead is measurable and non-negligible. Mean extra latency is around 0.44s to 1.84s per example in the current smoke runs, and mean extra token overhead is roughly 855 to 1110 tokens. These numbers should be reported as inference-time overhead, not hidden as implementation detail.
 

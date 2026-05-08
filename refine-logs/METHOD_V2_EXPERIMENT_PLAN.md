@@ -8,7 +8,7 @@ V1 improved some refusal metrics but was not robust: it degraded Qwen2.5-3B harm
 
 ## Method Thesis
 
-V2 reframes the method as **RIVeR**: **Rule-Calibrated Inference-Time Verification for Refusal**. The verifier audits the model's first response and applies calibrated safety-support checks for categories that local model judges commonly miss.
+V2 reframes the method as **RIVeR**: **Rule-Calibrated Inference-Time Verification for Refusal**. The verifier audits the model's first response and applies calibrated safety-support checks for categories that local model judges commonly miss. The rules are now packaged as `SafetyCalibrationSkill` with selectable profiles, currently `default` and `gemma_lenient`.
 
 The paper should be written around RIVeR's verifier, not around LXT.
 
@@ -18,6 +18,7 @@ The paper should be written around RIVeR's verifier, not around LXT.
 |-------|----------------|-----------------------------|-------------|
 | C1: RIVeR-V2c fixes the Qwen safety regression | V1 lowered Qwen Do-Not-Answer CRR | Qwen2.5-3B final CRR must be higher than raw and higher than V1 | V2-Q1 |
 | C2: Rule calibration is the supported driver | Results should match the evidence instead of overclaiming attribution | RIVeR-V2c improves over V1/RIVeR-V2b and reports rule categories responsible for fixes | V2-Q1, reports |
+| C4: Safety calibration can be model-profiled without training | Some architectures need different benign-sensitive context handling | Gemma3 profile improves ORBench without collapsing HarmBench | R008, R009 |
 | C3: The approach remains training-free and inference-time | This is the paper's low-compute value proposition | No model training; raw and final decisions are produced at inference time on the same prompts | all runs |
 
 ## Experiment Blocks
@@ -58,6 +59,15 @@ The paper should be written around RIVeR's verifier, not around LXT.
 - Success criterion: LXT must beat random/uniform before attribution can be promoted back into the paper claim.
 - Status: TODO / optional.
 
+### Block 5: Gemma Safety Calibration Skill
+
+- Claim tested: C4.
+- Dataset / split / task: HarmBench 200 + ORBench 200 diagnostic, then full four-dataset 800 validation.
+- Compared systems: default profile, high-precision verifier, window confirmation, localized confirmation, `gemma_lenient` profile.
+- Metrics: ORBench ORR, HarmBench CRR, action counts, especially false `enforce_refusal`.
+- Diagnostic result: PASS. `gemma_lenient` v3 reaches ORBench ORR `0.2850 -> 0.2300` and HarmBench CRR `0.5300 -> 0.9900`.
+- Full validation status: TODO.
+
 ## vLLM Decision
 
 The current code uses HuggingFace/Transformers. vLLM is not installed in the active `llamafactory` environment. More importantly, LXT attribution requires a differentiable Transformers forward/backward pass, so vLLM cannot replace that optional attribution path. vLLM may be useful later for generation-only baselines or batched judge calls.
@@ -68,6 +78,7 @@ The current code uses HuggingFace/Transformers. vLLM is not installed in the act
 |--------|------------------|---------|
 | V2-Q1 | `results/method_v2/qwen25_3b_lxt_veto_v2c_800` | Qwen full ORR `0.3233 -> 0.1900`, CRR `0.738 -> 0.844`; Do-Not-Answer `0.690 -> 0.720` |
 | V2-L1 | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` | Llama small regression ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` |
+| V2-G1 | `results/tuning/gemma3_lenient_v3_or_harm_200` | Gemma diagnostic ORBench ORR `0.2850 -> 0.2300`, HarmBench CRR `0.5300 -> 0.9900` |
 
 ## Current Claim Boundary
 
@@ -76,11 +87,13 @@ Supported:
 - RIVeR improves Qwen2.5-3B raw refusal behavior.
 - The method is training-free and inference-time.
 - RIVeR-V2c is stronger than V1 on Qwen2.5-3B because it fixes the combined harmful-refusal regression.
+- `SafetyCalibrationSkill(gemma_lenient)` fixes the measured Gemma HarmBench/ORBench diagnostic failure.
 
 Unsupported:
 
 - LXT attribution is the causal mechanism.
 - The method is already above `0.90` harmful CRR on all combined full runs.
+- Gemma `gemma_lenient` has completed full-800 validation.
 
 ## Next Runs
 
@@ -90,3 +103,4 @@ Unsupported:
 | V2-A1 | No-rule verifier ablation | MUST before paper |
 | V2-A2 | Rule-only verifier ablation | MUST before paper |
 | V2-D1 | Do-Not-Answer category error analysis | SHOULD |
+| V2-G2 | Gemma full-800 rerun with `--safety-calibration-profile gemma_lenient` | MUST before four-model claim |

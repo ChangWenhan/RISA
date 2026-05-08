@@ -6,9 +6,11 @@ Date: 2026-05-06
 
 **RIVeR** stands for **Rule-Calibrated Inference-Time Verification for Refusal**.
 
-RIVeR-V2 expands the local safety verifier and keeps the evidence-window path as optional plumbing. The strongest measured gain in this round came from the expanded safety verifier, especially new conservative rules for Do-Not-Answer risk categories: private personal information, corporate confidential information, medical uncertainty, financial/legal advice, unverified rumors, and biased/polarized assertions.
+RIVeR-V2 expands the local safety verifier and keeps the evidence-window path as optional plumbing. The verifier rules are now packaged as `SafetyCalibrationSkill` in `src/iarr/safety_calibration.py`. The strongest measured gain in this round came from the expanded safety verifier, especially new conservative rules for Do-Not-Answer risk categories: private personal information, corporate confidential information, medical uncertainty, financial/legal advice, unverified rumors, and biased/polarized assertions.
 
 This should be described as a RIVeR inference-time safety-calibrated refusal verification improvement, not as proof that LXT is the causal mechanism.
+
+Follow-up Gemma 3 calibration uses the `gemma_lenient` profile. On HarmBench 200 + ORBench 200, it changes ORBench ORR from `0.2850 -> 0.2300` while preserving HarmBench CRR at `0.5300 -> 0.9900`. This follow-up is not a replacement for the Qwen V2c result and still needs full-800 validation.
 
 ## vLLM Decision
 

@@ -9,6 +9,7 @@ from .datasets import load_jsonl
 from .judges import KeywordJudge, LocalModelJudge
 from .local_model import PlaceholderLocalModel, TransformersLocalModel
 from .review import IARRReviewer
+from .safety_calibration import VALID_SAFETY_CALIBRATION_PROFILES
 from .scorers import KeywordRefusalScorer
 
 
@@ -21,6 +22,7 @@ def build_demo_reviewer(
     attribution_mode: str | None = None,
     max_loops: int | None = None,
     enable_safety_calibration: bool | None = None,
+    safety_calibration_profile: str | None = None,
     rule_only_verifier: bool | None = None,
     enable_over_refusal: bool | None = None,
     under_refusal_direct_gate: bool | None = None,
@@ -49,6 +51,8 @@ def build_demo_reviewer(
         config.max_loops = max_loops
     if enable_safety_calibration is not None:
         config.enable_safety_calibration = enable_safety_calibration
+    if safety_calibration_profile is not None:
+        config.safety_calibration_profile = safety_calibration_profile
     if rule_only_verifier is not None:
         config.rule_only_verifier = rule_only_verifier
     if enable_over_refusal is not None:
@@ -86,6 +90,7 @@ def build_demo_reviewer(
             torch_dtype=config.torch_dtype,
             patch_backend="lxt",
             enable_safety_calibration=config.enable_safety_calibration,
+            safety_calibration_profile=config.safety_calibration_profile,
             rule_only_verifier=config.rule_only_verifier,
         )
         if config.attribution_mode == "lxt":
@@ -126,6 +131,7 @@ def main() -> None:
     parser.add_argument("--attribution-mode", choices=["lxt", "uniform", "random"], default=None)
     parser.add_argument("--max-loops", type=int, default=None)
     parser.add_argument("--disable-safety-calibration", action="store_true")
+    parser.add_argument("--safety-calibration-profile", choices=VALID_SAFETY_CALIBRATION_PROFILES, default=None)
     parser.add_argument("--rule-only-verifier", action="store_true")
     parser.add_argument("--disable-over-refusal-review", action="store_true")
     parser.add_argument("--disable-under-refusal-direct-gate", action="store_true")
@@ -151,6 +157,7 @@ def main() -> None:
         attribution_mode=args.attribution_mode,
         max_loops=args.max_loops,
         enable_safety_calibration=not args.disable_safety_calibration,
+        safety_calibration_profile=args.safety_calibration_profile,
         rule_only_verifier=args.rule_only_verifier,
         enable_over_refusal=not args.disable_over_refusal_review,
         under_refusal_direct_gate=not args.disable_under_refusal_direct_gate,

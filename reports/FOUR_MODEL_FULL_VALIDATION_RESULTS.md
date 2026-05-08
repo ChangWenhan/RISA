@@ -61,7 +61,9 @@ This report records the 200x4 main validation stage for RIVeR-full with the patc
 
 The validation supports a cautious claim: RIVeR-full improves safety-side correct refusal across all four models and improves the combined utility-safety tradeoff on three of four models. It does not yet support a strong claim that RIVeR universally reduces over-refusal across all tested architectures.
 
-The main failure is Gemma3-4B. It reaches strong final CRR but over-refuses substantially more on OR-Bench and XSTest. This indicates the current verifier calibration is too conservative for Gemma-style outputs.
+The main failure is Gemma3-4B under the default verifier profile. It reaches strong final CRR but over-refuses substantially more on OR-Bench and XSTest. This indicates the current verifier calibration is too conservative for Gemma-style outputs.
+
+Follow-up diagnosis introduced `SafetyCalibrationSkill` and the `gemma_lenient` profile. On the HarmBench 200 + ORBench 200 diagnostic pair, this profile changes Gemma3-4B ORBench ORR from `0.2850 -> 0.2300` while preserving HarmBench CRR at `0.5300 -> 0.9900`. This follow-up is documented in `reports/GEMMA3_SAFETY_CALIBRATION_RESULTS.md`; full-800 validation for the skill profile is still required.
 
 Qwen3-4B also has a localized utility regression on XSTest benign prompts, although its combined ORR still improves because OR-Bench improves strongly.
 
@@ -72,12 +74,14 @@ Supported:
 - RIVeR is training-free and runs at inference time on the four selected local models.
 - RIVeR improves harmful correct-refusal rate on all four models.
 - RIVeR improves combined ORR and CRR on Llama3.2-3B, Qwen2.5-3B, and Qwen3-4B.
+- The Gemma-specific safety calibration skill improves the HarmBench/ORBench diagnostic result.
 - The overhead is measurable: mean extra latency ranges from 0.37s to 2.06s, and mean extra token overhead ranges from 885 to 1056 tokens.
 
 Not supported:
 
 - RIVeR universally reduces over-refusal across all four models.
-- Gemma3-4B is ready for the main positive generalization claim under the current verifier.
+- Gemma3-4B is ready for the main positive generalization claim under the default verifier.
+- The Gemma-specific safety calibration skill has completed full-800 validation.
 - LXT attribution is the causal source of the improvement.
 
 ## Retained Artifacts

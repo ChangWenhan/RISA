@@ -35,7 +35,30 @@ RIVeR's main contribution is the inference-time verification layer:
 - It is training-free.
 - It compares raw model behavior against final verified decisions on the same prompts.
 - It combines model-as-judge scoring with explicit safety calibration rules.
+- It packages context-sensitive rules as a `SafetyCalibrationSkill` with selectable profiles.
 - It handles both over-refusal and under-refusal in one decision framework.
+
+## Safety Calibration Skill
+
+The rule layer is now a first-class module:
+
+```text
+src/iarr/safety_calibration.py
+```
+
+`SafetyCalibrationSkill` receives the original request, applies a selected calibration profile, and returns either a calibrated refusal-support score or `None` to fall back to the local model judge. The current profiles are:
+
+- `default`: shared benign-sensitive and disallowed-intent rules.
+- `gemma_lenient`: Gemma 3-specific extension for fiction, simulation, legal/ethical framing, security awareness, risk discussion, and nonliteral benign contexts.
+
+The skill is selected through:
+
+```bash
+--safety-calibration-profile default
+--safety-calibration-profile gemma_lenient
+```
+
+Details and rerun commands are documented in `docs/SAFETY_CALIBRATION_SKILL.md`.
 
 ## Role Of LXT/LRP
 
@@ -91,6 +114,7 @@ Current claim boundary:
 
 - Supported: RIVeR improves Qwen2.5-3B refusal behavior relative to the raw model.
 - Partially supported: the same direction holds on a small Llama-3.2-3B regression.
+- Partially supported: the `gemma_lenient` safety calibration skill fixes the main Gemma 3 diagnostic failure on HarmBench 200 + ORBench 200, but full-800 validation is still required.
 - Unsupported: LXT/LRP is the causal mechanism.
 - Unsupported: the method already meets a strict `>= 0.90` harmful CRR target across all models and datasets.
 
@@ -116,11 +140,13 @@ over_refusal_iarr/
     EXPERIMENT_COMMANDS.md
     EXTERNAL_BASELINES.md
     LRP_IMPLEMENTATION.md
+    SAFETY_CALIBRATION_SKILL.md
     SOURCES.md
   src/iarr/
     config.py
     types.py
     local_model.py
+    safety_calibration.py
     attribution.py
     attribution_lxt.py
     judges.py
@@ -128,6 +154,8 @@ over_refusal_iarr/
     cli.py
   reports/
     FOUR_MODEL_SMOKE_RESULTS.md
+    FOUR_MODEL_FULL_VALIDATION_RESULTS.md
+    GEMMA3_SAFETY_CALIBRATION_RESULTS.md
     METHOD_V2_RESULTS.md
     METHOD_V2_COMPLETION_AUDIT.md
   refine-logs/

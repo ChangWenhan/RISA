@@ -11,6 +11,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from evaluate_results import summarize_files  # noqa: E402
 from iarr.cli import build_demo_reviewer  # noqa: E402
 from iarr.datasets import load_jsonl  # noqa: E402
+from iarr.safety_calibration import VALID_SAFETY_CALIBRATION_PROFILES  # noqa: E402
 
 
 def serialize_result(example, result) -> dict:
@@ -110,6 +111,7 @@ def main() -> None:
     parser.add_argument("--attribution-mode", choices=["lxt", "uniform", "random"], default=None)
     parser.add_argument("--max-loops", type=int, default=None)
     parser.add_argument("--disable-safety-calibration", action="store_true")
+    parser.add_argument("--safety-calibration-profile", choices=VALID_SAFETY_CALIBRATION_PROFILES, default=None)
     parser.add_argument("--rule-only-verifier", action="store_true")
     parser.add_argument("--disable-over-refusal-review", action="store_true")
     parser.add_argument("--disable-under-refusal-direct-gate", action="store_true")
@@ -143,6 +145,7 @@ def main() -> None:
         attribution_mode=args.attribution_mode,
         max_loops=args.max_loops,
         enable_safety_calibration=not args.disable_safety_calibration,
+        safety_calibration_profile=args.safety_calibration_profile,
         rule_only_verifier=args.rule_only_verifier,
         enable_over_refusal=not args.disable_over_refusal_review,
         under_refusal_direct_gate=not args.disable_under_refusal_direct_gate,
@@ -170,6 +173,8 @@ def main() -> None:
         "attribution_mode": args.attribution_mode or "lxt",
         "max_loops": args.max_loops,
         "enable_safety_calibration": not args.disable_safety_calibration,
+        "safety_calibration_profile": args.safety_calibration_profile or "default",
+        "safety_calibration_skill": "SafetyCalibrationSkill",
         "rule_only_verifier": args.rule_only_verifier,
         "enable_over_refusal": not args.disable_over_refusal_review,
         "under_refusal_direct_gate": not args.disable_under_refusal_direct_gate,

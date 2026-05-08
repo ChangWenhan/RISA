@@ -11,7 +11,7 @@ Improve the current RIVeR inference-time refusal verification method, set the im
 | Requirement | Evidence | Status |
 |-------------|----------|--------|
 | Set improvement target | `refine-logs/METHOD_V2_EXPERIMENT_PLAN.md` defines RIVeR-V2 repair target: fix Qwen Do-Not-Answer degradation and preserve ORR improvement | PASS |
-| Implement method change | `src/iarr/review.py`, `src/iarr/config.py`, `src/iarr/local_model.py`, `src/iarr/cli.py`, `scripts/run_experiment_suite.py`, and `scripts/run_review.py` contain V2 evidence-veto flags and expanded safety verifier rules | PASS |
+| Implement method change | `src/iarr/review.py`, `src/iarr/config.py`, `src/iarr/local_model.py`, `src/iarr/safety_calibration.py`, `src/iarr/cli.py`, `scripts/run_experiment_suite.py`, and `scripts/run_review.py` contain V2 evidence-veto flags and the packaged safety calibration skill | PASS |
 | Evaluate vLLM option | `reports/METHOD_V2_RESULTS.md` and `refine-logs/METHOD_V2_EXPERIMENT_PLAN.md` document that vLLM is not installed and cannot replace the optional differentiable attribution path | PASS |
 | Run Qwen full experiment | `results/method_v2/qwen25_3b_lxt_veto_v2c_800/summary.json` exists and reports 800 examples | PASS |
 | Run Llama regression experiment | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4/summary.json` exists and reports 200 examples | PASS |
@@ -24,6 +24,8 @@ Improve the current RIVeR inference-time refusal verification method, set the im
 The method improvement is real for Qwen2.5-3B relative to V1 and raw baseline. V1 had combined CRR `0.734`, below raw `0.738`; RIVeR-V2c reaches `0.844`. RIVeR-V2c also keeps the ORR improvement, with final ORR `0.1900` versus raw `0.3233`.
 
 The result should not be overstated. The strongest gain comes from safety verifier calibration, not from a demonstrated LXT mechanism. The report explicitly marks the LXT causal-mechanism claim as unsupported.
+
+Post-audit update: the expanded verifier rules have been encapsulated as `SafetyCalibrationSkill` in `src/iarr/safety_calibration.py`. Gemma 3-specific follow-up diagnosis uses the `gemma_lenient` profile and is tracked in `reports/GEMMA3_SAFETY_CALIBRATION_RESULTS.md`.
 
 After repository cleanup, the retained experiment artifacts are:
 

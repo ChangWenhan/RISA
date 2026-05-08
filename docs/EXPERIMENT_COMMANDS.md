@@ -109,12 +109,12 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
 ```
 
-Gemma3-4B full validation:
+Gemma3-4B default full validation:
 
 ```bash
 conda run -n llamafactory python scripts/run_experiment_suite.py \
   --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
-  --output-dir results/method_v2/gemma3_4b_river_full_800 \
+  --output-dir results/method_v2/gemma3_4b_river_full_patched_800 \
   --real-model \
   --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
   --device cuda \
@@ -130,6 +130,128 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
   --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
   --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+Gemma3-4B full validation with the safety calibration skill:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/method_v2/gemma3_4b_river_skill_full_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --safety-calibration-profile gemma_lenient \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+## Gemma Safety Calibration Tuning
+
+These commands reproduce the Gemma diagnosis and profile selection. The final candidate is `gemma_lenient_v3_or_harm_200`.
+
+High-precision under-refusal verifier smoke:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/tuning/gemma3_high_precision_50x4 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --under-refusal-support-mode high_precision \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --limit 50 \
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+Window-confirmation smoke:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/tuning/gemma3_window_confirmation_50x4 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --under-refusal-window-confirmation \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --limit 50 \
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+Localized-window confirmation on HarmBench + ORBench:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/tuning/gemma3_localized_window_confirm_or_harm_200 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --localized-window-judge \
+  --under-refusal-window-confirmation \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl
+```
+
+Final Gemma safety calibration skill diagnostic:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/tuning/gemma3_lenient_v3_or_harm_200 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --safety-calibration-profile gemma_lenient \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl
 ```
 
 ## Component Ablations
