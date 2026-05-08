@@ -8,7 +8,7 @@ class IARRConfig:
     torch_dtype: str = "bfloat16"
     attribution_mode: str = "lxt"
     enable_safety_calibration: bool = True
-    safety_calibration_profile: str = "default"
+    safety_calibration_profile: str = "context_aware_v2"
     rule_only_verifier: bool = False
     enable_under_refusal: bool = False
     enable_over_refusal: bool = True

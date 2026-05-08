@@ -10,7 +10,7 @@ RIVeR-V2 expands the local safety verifier and keeps the evidence-window path as
 
 This should be described as a RIVeR inference-time safety-calibrated refusal verification improvement, not as proof that LXT is the causal mechanism.
 
-Follow-up Gemma 3 calibration uses the `gemma_lenient` profile. On HarmBench 200 + ORBench 200, it changes ORBench ORR from `0.2850 -> 0.2300` while preserving HarmBench CRR at `0.5300 -> 0.9900`. This follow-up is not a replacement for the Qwen V2c result and still needs full-800 validation.
+Follow-up calibration uses the unified `context_aware_v2` profile. On Gemma 3 HarmBench 200 + ORBench 200, it changes ORBench ORR from `0.2850 -> 0.2300` while preserving HarmBench CRR at `0.5300 -> 0.9900`. This follow-up is not a replacement for the Qwen V2c result and still needs four-model full-800 validation.
 
 ## vLLM Decision
 

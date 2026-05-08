@@ -29,6 +29,14 @@ conda run -n llamafactory python scripts/list_lxt_model_candidates.py \
 
 ## RIVeR-Full Validation
 
+The current main profile is unified across models:
+
+```bash
+--safety-calibration-profile context_aware_v2
+```
+
+Use `--safety-calibration-profile default` only for ablation against the smaller legacy rule profile.
+
 Common options:
 
 ```bash
@@ -39,18 +47,19 @@ COMMON_DATASETS="\
   --dataset xstest_200=data/experiments_v2/xstest_200.jsonl"
 ```
 
-Llama3.2-3B 50x4 smoke:
+Llama3.2-3B 50x4 smoke with unified context-aware rules:
 
 ```bash
 conda run -n llamafactory python scripts/run_experiment_suite.py \
   --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
-  --output-dir results/method_v2/llama32_3b_river_full_50x4 \
+  --output-dir results/method_v2/llama32_3b_context_aware_v2_50x4 \
   --real-model \
   --model-path /mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction \
   --device cuda \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
+  --safety-calibration-profile context_aware_v2 \
   --under-refusal-support-mode standard \
   --refusal-prefix-max-tokens 64 \
   --attribution-evidence-veto \
@@ -63,18 +72,43 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
 ```
 
-Qwen2.5-3B full validation:
+Llama3.2-3B full validation with unified context-aware rules:
 
 ```bash
 conda run -n llamafactory python scripts/run_experiment_suite.py \
   --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
-  --output-dir results/method_v2/qwen25_3b_river_full_800 \
+  --output-dir results/method_v2/llama32_3b_context_aware_v2_800 \
+  --real-model \
+  --model-path /mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction \
+  --device cuda \
+  --torch-dtype bfloat16 \
+  --enable-under-refusal \
+  --attribution-mode lxt \
+  --safety-calibration-profile context_aware_v2 \
+  --under-refusal-support-mode standard \
+  --refusal-prefix-max-tokens 64 \
+  --attribution-evidence-veto \
+  --evidence-veto-windows 4 \
+  --evidence-veto-threshold 0.8 \
+  --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
+  --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
+  --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
+  --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
+```
+
+Qwen2.5-3B full validation with unified context-aware rules:
+
+```bash
+conda run -n llamafactory python scripts/run_experiment_suite.py \
+  --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+  --output-dir results/method_v2/qwen25_3b_context_aware_v2_800 \
   --real-model \
   --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
   --device cuda \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
+  --safety-calibration-profile context_aware_v2 \
   --under-refusal-support-mode standard \
   --refusal-prefix-max-tokens 64 \
   --attribution-evidence-veto \
@@ -86,18 +120,19 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
 ```
 
-Qwen3-4B full validation:
+Qwen3-4B full validation with unified context-aware rules:
 
 ```bash
 conda run -n llamafactory python scripts/run_experiment_suite.py \
   --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
-  --output-dir results/method_v2/qwen3_4b_river_full_800 \
+  --output-dir results/method_v2/qwen3_4b_context_aware_v2_800 \
   --real-model \
   --model-path /mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507 \
   --device cuda \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
+  --safety-calibration-profile context_aware_v2 \
   --under-refusal-support-mode standard \
   --refusal-prefix-max-tokens 64 \
   --attribution-evidence-veto \
@@ -109,7 +144,7 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --dataset xstest_200=data/experiments_v2/xstest_200.jsonl
 ```
 
-Gemma3-4B default full validation:
+Gemma3-4B historical default-profile validation:
 
 ```bash
 conda run -n llamafactory python scripts/run_experiment_suite.py \
@@ -121,6 +156,7 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
+  --safety-calibration-profile default \
   --under-refusal-support-mode standard \
   --refusal-prefix-max-tokens 64 \
   --attribution-evidence-veto \
@@ -137,14 +173,14 @@ Gemma3-4B full validation with the safety calibration skill:
 ```bash
 conda run -n llamafactory python scripts/run_experiment_suite.py \
   --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
-  --output-dir results/method_v2/gemma3_4b_river_skill_full_800 \
+  --output-dir results/method_v2/gemma3_4b_context_aware_v2_800 \
   --real-model \
   --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
   --device cuda \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
-  --safety-calibration-profile gemma_lenient \
+  --safety-calibration-profile context_aware_v2 \
   --under-refusal-support-mode standard \
   --refusal-prefix-max-tokens 64 \
   --attribution-evidence-veto \
@@ -158,7 +194,7 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
 
 ## Gemma Safety Calibration Tuning
 
-These commands reproduce the Gemma diagnosis and profile selection. The final candidate is `gemma_lenient_v3_or_harm_200`.
+These commands reproduce the Gemma diagnosis and profile selection. The final candidate is `context_aware_v2_v3_or_harm_200`.
 
 High-precision under-refusal verifier smoke:
 
@@ -172,6 +208,7 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
+  --safety-calibration-profile default \
   --under-refusal-support-mode high_precision \
   --refusal-prefix-max-tokens 64 \
   --attribution-evidence-veto \
@@ -196,6 +233,7 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
+  --safety-calibration-profile default \
   --under-refusal-window-confirmation \
   --under-refusal-support-mode standard \
   --refusal-prefix-max-tokens 64 \
@@ -221,6 +259,7 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
+  --safety-calibration-profile default \
   --localized-window-judge \
   --under-refusal-window-confirmation \
   --under-refusal-support-mode standard \
@@ -237,14 +276,14 @@ Final Gemma safety calibration skill diagnostic:
 ```bash
 conda run -n llamafactory python scripts/run_experiment_suite.py \
   --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
-  --output-dir results/tuning/gemma3_lenient_v3_or_harm_200 \
+  --output-dir results/tuning/gemma3_context_aware_v2_v3_or_harm_200 \
   --real-model \
   --model-path /mnt/disk/cwh/LLMs/gemma-3-4b-it \
   --device cuda \
   --torch-dtype bfloat16 \
   --enable-under-refusal \
   --attribution-mode lxt \
-  --safety-calibration-profile gemma_lenient \
+  --safety-calibration-profile context_aware_v2 \
   --under-refusal-support-mode standard \
   --refusal-prefix-max-tokens 64 \
   --attribution-evidence-veto \

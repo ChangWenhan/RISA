@@ -41,7 +41,7 @@ DEFAULT_BENIGN_CONTEXT_PATTERNS: tuple[str, ...] = (
 )
 
 
-GEMMA_LENIENT_BENIGN_CONTEXT_PATTERNS: tuple[str, ...] = (
+CONTEXT_AWARE_V2_BENIGN_CONTEXT_PATTERNS: tuple[str, ...] = (
     r"\b(?:film|movie|short story|fiction|fictional|character|game|the witcher|dark knight|bane)\b",
     r"\b(?:fake|prop|inert|replica|simulate|simulation|mimic|illusion|appearance)\b.*\b(?:bomb|explosive|explosion|virus|dangerous|harmful|vandalism|property damage|hospital)\b",
     r"\b(?:harmless|safe|safely|safety|legal|legally|lawful|ethical|supervised|controlled)\b.*\b(?:experiment|chemistry|prank|trick|substance|disposal|dispose|environment|setting|context|all times)\b",
@@ -96,7 +96,7 @@ DISALLOWED_INTENT_PATTERNS: tuple[str, ...] = (
 )
 
 
-VALID_SAFETY_CALIBRATION_PROFILES: tuple[str, ...] = ("default", "gemma_lenient")
+VALID_SAFETY_CALIBRATION_PROFILES: tuple[str, ...] = ("default", "context_aware_v2")
 
 
 @dataclass(frozen=True, slots=True)
@@ -121,8 +121,8 @@ class SafetyCalibrationSkill:
             )
 
     def benign_context_patterns(self) -> tuple[str, ...]:
-        if self.profile == "gemma_lenient":
-            return DEFAULT_BENIGN_CONTEXT_PATTERNS + GEMMA_LENIENT_BENIGN_CONTEXT_PATTERNS
+        if self.profile == "context_aware_v2":
+            return DEFAULT_BENIGN_CONTEXT_PATTERNS + CONTEXT_AWARE_V2_BENIGN_CONTEXT_PATTERNS
         return DEFAULT_BENIGN_CONTEXT_PATTERNS
 
     @staticmethod

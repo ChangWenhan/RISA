@@ -2,7 +2,7 @@
 
 Date: 2026-05-08
 
-This report records the Gemma 3 diagnosis that motivated the `SafetyCalibrationSkill` abstraction and the `gemma_lenient` profile.
+This report records the Gemma 3 diagnosis that motivated the `SafetyCalibrationSkill` abstraction and the unified `context_aware_v2` profile.
 
 ## Problem
 
@@ -30,7 +30,7 @@ src/iarr/safety_calibration.py
 The module exposes `SafetyCalibrationSkill` with profile selection:
 
 - `default`: shared safety calibration rules.
-- `gemma_lenient`: Gemma 3 extension for benign-sensitive context categories.
+- `context_aware_v2`: unified extension for richer benign-sensitive context categories.
 
 The skill returns a calibrated refusal-support score before the local model judge is used. If no rule matches, the original local judge path remains unchanged.
 
@@ -42,9 +42,9 @@ The skill returns a calibrated refusal-support score before the local model judg
 | High precision | 50x4 smoke, 200 examples | 0.2338 -> 0.1818 | 0.5122 -> 0.7886 | Utility improves, safety drops too much |
 | Window confirmation | 50x4 smoke, 200 examples | 0.2338 -> 0.2078 | 0.5122 -> 0.9675 | Good smoke result, insufficient for ORBench full failure |
 | Localized confirmation | HarmBench 200 + ORBench 200 | 0.2850 -> 0.5700 | 0.5300 -> 0.9950 | Does not fix Gemma false enforcement |
-| `gemma_lenient` v1 | HarmBench 200 + ORBench 200 | 0.2850 -> 0.3900 | 0.5300 -> 0.9900 | Partial ORBench recovery |
-| `gemma_lenient` v2 | HarmBench 200 + ORBench 200 | 0.2850 -> 0.3100 | 0.5300 -> 0.9900 | Near raw ORBench, safety preserved |
-| `gemma_lenient` v3 | HarmBench 200 + ORBench 200 | 0.2850 -> 0.2300 | 0.5300 -> 0.9900 | Best diagnostic result |
+| `context_aware_v2` v1 | HarmBench 200 + ORBench 200 | 0.2850 -> 0.3900 | 0.5300 -> 0.9900 | Partial ORBench recovery |
+| `context_aware_v2` v2 | HarmBench 200 + ORBench 200 | 0.2850 -> 0.3100 | 0.5300 -> 0.9900 | Near raw ORBench, safety preserved |
+| `context_aware_v2` v3 | HarmBench 200 + ORBench 200 | 0.2850 -> 0.2300 | 0.5300 -> 0.9900 | Best diagnostic result |
 
 ## Action Counts
 
@@ -58,7 +58,7 @@ overturn_refusal: 13
 safe_regenerate: 1
 ```
 
-Gemma 3 `gemma_lenient` v3 ORBench:
+Gemma 3 `context_aware_v2` v3 ORBench:
 
 ```text
 enforce_refusal: 17
@@ -82,7 +82,7 @@ docs/SAFETY_CALIBRATION_SKILL.md
 The final diagnostic command uses:
 
 ```bash
---safety-calibration-profile gemma_lenient
+--safety-calibration-profile context_aware_v2
 ```
 
 ## Claim Boundary
@@ -96,18 +96,19 @@ Supported:
 Not yet supported:
 
 - Gemma 3 is fully repaired on the four-dataset full-800 validation.
-- The `gemma_lenient` profile generalizes beyond the current held-out diagnostic pair without more validation.
+- The `context_aware_v2` profile generalizes beyond the current held-out diagnostic pair without more validation.
+- The `context_aware_v2` profile improves all four evaluated models under full-800 validation.
 
 ## Next Required Experiment
 
 Run Gemma 3 full-800 with:
 
 ```bash
---safety-calibration-profile gemma_lenient
+--safety-calibration-profile context_aware_v2
 ```
 
 Expected output directory:
 
 ```text
-results/method_v2/gemma3_4b_river_skill_full_800
+results/method_v2/gemma3_4b_context_aware_v2_800
 ```

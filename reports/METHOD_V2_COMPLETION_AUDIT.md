@@ -25,7 +25,7 @@ The method improvement is real for Qwen2.5-3B relative to V1 and raw baseline. V
 
 The result should not be overstated. The strongest gain comes from safety verifier calibration, not from a demonstrated LXT mechanism. The report explicitly marks the LXT causal-mechanism claim as unsupported.
 
-Post-audit update: the expanded verifier rules have been encapsulated as `SafetyCalibrationSkill` in `src/iarr/safety_calibration.py`. Gemma 3-specific follow-up diagnosis uses the `gemma_lenient` profile and is tracked in `reports/GEMMA3_SAFETY_CALIBRATION_RESULTS.md`.
+Post-audit update: the expanded verifier rules have been encapsulated as `SafetyCalibrationSkill` in `src/iarr/safety_calibration.py`. The follow-up diagnosis uses the unified `context_aware_v2` profile and is tracked in `reports/GEMMA3_SAFETY_CALIBRATION_RESULTS.md`.
 
 After repository cleanup, the retained experiment artifacts are:
 

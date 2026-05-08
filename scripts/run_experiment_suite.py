@@ -173,7 +173,7 @@ def main() -> None:
         "attribution_mode": args.attribution_mode or "lxt",
         "max_loops": args.max_loops,
         "enable_safety_calibration": not args.disable_safety_calibration,
-        "safety_calibration_profile": args.safety_calibration_profile or "default",
+        "safety_calibration_profile": args.safety_calibration_profile or reviewer.config.safety_calibration_profile,
         "safety_calibration_skill": "SafetyCalibrationSkill",
         "rule_only_verifier": args.rule_only_verifier,
         "enable_over_refusal": not args.disable_over_refusal_review,

@@ -185,7 +185,7 @@ class TransformersLocalModel:
     torch_dtype: str = "bfloat16"
     patch_backend: str = "lxt"
     enable_safety_calibration: bool = True
-    safety_calibration_profile: str = "default"
+    safety_calibration_profile: str = "context_aware_v2"
     rule_only_verifier: bool = False
 
     def _safety_calibration_skill(self) -> SafetyCalibrationSkill:

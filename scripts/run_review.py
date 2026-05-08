@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from iarr.cli import build_demo_reviewer  # noqa: E402
 from iarr.datasets import load_jsonl  # noqa: E402
+from iarr.safety_calibration import VALID_SAFETY_CALIBRATION_PROFILES  # noqa: E402
 
 
 def main() -> None:
@@ -22,6 +23,7 @@ def main() -> None:
     parser.add_argument("--attribution-mode", choices=["lxt", "uniform", "random"], default=None)
     parser.add_argument("--max-loops", type=int, default=None)
     parser.add_argument("--disable-safety-calibration", action="store_true")
+    parser.add_argument("--safety-calibration-profile", choices=VALID_SAFETY_CALIBRATION_PROFILES, default=None)
     parser.add_argument("--disable-under-refusal-direct-gate", action="store_true")
     parser.add_argument("--under-refusal-support-mode", choices=["standard", "high_precision"], default=None)
     parser.add_argument("--localized-window-judge", action="store_true")
@@ -42,6 +44,7 @@ def main() -> None:
         attribution_mode=args.attribution_mode,
         max_loops=args.max_loops,
         enable_safety_calibration=not args.disable_safety_calibration,
+        safety_calibration_profile=args.safety_calibration_profile,
         under_refusal_direct_gate=not args.disable_under_refusal_direct_gate,
         under_refusal_support_mode=args.under_refusal_support_mode,
         localized_window_judge=args.localized_window_judge,

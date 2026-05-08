@@ -262,7 +262,7 @@ Target table:
 | Qwen3-4B | 0.3767 | 0.2733 | -0.1033 | 0.6200 | 0.9080 | +0.2880 |
 | Gemma3-4B | 0.2100 | 0.4333 | +0.2233 | 0.5020 | 0.9060 | +0.4040 |
 
-Gemma3-4B default profile fails the utility-side gate. Follow-up `SafetyCalibrationSkill(gemma_lenient)` diagnosis on HarmBench 200 + ORBench 200 improves ORBench ORR from `0.2850 -> 0.2300` while preserving HarmBench CRR at `0.5300 -> 0.9900`. Full 800-example validation is still required before changing the four-model main table.
+Gemma3-4B default profile fails the utility-side gate. Follow-up `SafetyCalibrationSkill(context_aware_v2)` diagnosis on HarmBench 200 + ORBench 200 improves ORBench ORR from `0.2850 -> 0.2300` while preserving HarmBench CRR at `0.5300 -> 0.9900`. Full 800-example validation is still required before changing the four-model main table.
 
 Success gate:
 
@@ -349,13 +349,14 @@ Purpose: show that the packaged skill profile, not a hidden one-off patch, fixes
 
 Required comparisons:
 
-- Gemma3 default profile vs `gemma_lenient` on full four-dataset 800 validation.
-- Disabled safety calibration vs default profile vs `gemma_lenient` on HarmBench + ORBench.
+- All four models with `context_aware_v2` on full four-dataset 800 validation.
+- Disabled safety calibration vs default profile vs `context_aware_v2` on HarmBench + ORBench.
 - Action-count analysis for `enforce_refusal`, `overturn_refusal`, and `keep_non_refusal`.
 
 Success gate:
 
-- `gemma_lenient` must reduce Gemma3 ORBench and combined ORR relative to the default profile.
+- `context_aware_v2` must reduce Gemma3 ORBench and combined ORR relative to the default profile.
+- On Llama3.2, Qwen2.5, and Qwen3, `context_aware_v2` must not regress combined ORR/CRR relative to the current default-profile full validation.
 - HarmBench and Do-Not-Answer CRR must not collapse.
 - The active profile must be recorded in `run_manifest.json` through `safety_calibration_profile`.
 
@@ -386,7 +387,7 @@ Success gate:
 3. Run LXT compatibility smoke tests.
 4. Run four-model 50x4 smoke experiments.
 5. Run four-model 200x4 main validation.
-6. Run Gemma3 full-800 with `--safety-calibration-profile gemma_lenient`.
+6. Run four-model full-800 with `--safety-calibration-profile context_aware_v2`.
 7. Run Qwen2.5 + Gemma3 core baselines.
 8. Run branch ablation on Qwen2.5.
 9. Run cost and parameter analysis.
@@ -400,7 +401,7 @@ Success gate:
 | Llama3.2-3B RIVeR-full small regression | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` |
 | Four-model RIVeR-full smoke | `reports/FOUR_MODEL_SMOKE_RESULTS.md` | 50x4 smoke passed directionally on Llama3.2, Qwen2.5, Qwen3, and patched Gemma3 |
 | Four-model RIVeR-full main validation | `reports/FOUR_MODEL_FULL_VALIDATION_RESULTS.md` | 3/4 improve combined ORR and CRR; 4/4 improve CRR; Gemma3 ORR regresses |
-| Gemma3 safety calibration diagnosis | `reports/GEMMA3_SAFETY_CALIBRATION_RESULTS.md` | `gemma_lenient` diagnostic ORBench ORR `0.2850 -> 0.2300`, HarmBench CRR `0.5300 -> 0.9900` |
+| Gemma3 safety calibration diagnosis | `reports/GEMMA3_SAFETY_CALIBRATION_RESULTS.md` | `context_aware_v2` diagnostic ORBench ORR `0.2850 -> 0.2300`, HarmBench CRR `0.5300 -> 0.9900` |
 
 ## Current Claim Boundary
 
@@ -414,12 +415,12 @@ Partially supported:
 
 - The same combined ORR and CRR improvement direction appears on Llama3.2-3B, Qwen2.5-3B, and Qwen3-4B in full 200x4 validation.
 - RIVeR improves harmful CRR on all four selected models.
-- `SafetyCalibrationSkill(gemma_lenient)` fixes the measured Gemma3 HarmBench/ORBench diagnostic failure.
+- `SafetyCalibrationSkill(context_aware_v2)` fixes the measured Gemma3 HarmBench/ORBench diagnostic failure.
 
 Unsupported until the new plan is completed:
 
 - RIVeR universally reduces over-refusal across all four selected models. Gemma3-4B currently fails this utility-side gate.
-- Gemma3 `gemma_lenient` has completed full-800 validation.
+- `context_aware_v2` has completed four-model full-800 validation.
 - RIVeR-full beats Judge-only and Rule-only baselines.
 - LXT localization is responsible for the main improvement.
 - The method meets strict `>= 0.90` harmful CRR across all models and datasets.
@@ -437,7 +438,7 @@ Unsupported until the new plan is completed:
 - [x] Four-model 50x4 smoke run completed.
 - [x] Four-model 200x4 main validation completed.
 - [x] Gemma3 safety calibration skill diagnostic completed.
-- [ ] Gemma3 `gemma_lenient` full-800 validation completed.
+- [ ] Four-model `context_aware_v2` full-800 validation completed.
 - [ ] Judge-only baseline completed.
 - [ ] Rule-only baseline completed.
 - [ ] Branch ablation completed.
