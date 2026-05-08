@@ -16,8 +16,8 @@ Validate whether RIVeR improves raw model refusal behavior across multiple LXT-c
 |------------|-------|--------------|------------|------|
 | Llama3.2-3B | `/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction` | Available | `model_type=llama`, supported | Small Llama-family baseline |
 | Qwen2.5-3B | `/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct` | Available | `model_type=qwen2`, supported | Current strongest completed result |
-| Qwen3-4B | `Qwen/Qwen3-4B-Instruct-2507` | Needs download | `model_type=qwen3`, supported with caution | Newer Qwen-family robustness |
-| Gemma3-4B | `google/gemma-3-4b-it` | Needs gated download | `model_type=gemma3`, supported | Non-Llama/Qwen architecture robustness |
+| Qwen3-4B | `/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507` | Available | `model_type=qwen3`, supported with caution | Newer Qwen-family robustness |
+| Gemma3-4B | `/mnt/disk/cwh/LLMs/gemma-3-4b-it` | Available | `model_type=gemma3`, supported | Non-Llama/Qwen architecture robustness |
 
 Notes:
 
@@ -164,7 +164,7 @@ Purpose: make the four-model setup runnable.
 Tasks:
 
 - Download Qwen3-4B-Instruct-2507 into `/mnt/disk/cwh/LLMs`.
-- Download Gemma3-4B-IT into `/mnt/disk/cwh/LLMs` after license access is available.
+- Download Gemma3-4B-IT into `/mnt/disk/cwh/LLMs`.
 - Run `scripts/list_lxt_model_candidates.py`.
 - Run one single-example smoke check for Qwen3 and Gemma3 with LXT patching enabled.
 
@@ -345,6 +345,7 @@ Success gate:
 |-----|------------------|------------|
 | Qwen2.5-3B RIVeR-full | `results/method_v2/qwen25_3b_lxt_veto_v2c_800` | ORR `0.3233 -> 0.1900`, CRR `0.7380 -> 0.8440` |
 | Llama3.2-3B RIVeR-full small regression | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` |
+| Four-model RIVeR-full smoke | `reports/FOUR_MODEL_SMOKE_RESULTS.md` | 50x4 smoke passed directionally on Llama3.2, Qwen2.5, Qwen3, and patched Gemma3 |
 
 ## Current Claim Boundary
 
@@ -356,7 +357,7 @@ Supported:
 
 Partially supported:
 
-- The same improvement direction appears on Llama3.2-3B in a 50x4 regression.
+- The same improvement direction appears on Llama3.2-3B, Qwen2.5-3B, Qwen3-4B, and patched Gemma3-4B in 50x4 smoke validation.
 
 Unsupported until the new plan is completed:
 
@@ -371,11 +372,11 @@ Unsupported until the new plan is completed:
 - [x] Qwen2.5-3B RIVeR-full 800-example validation completed.
 - [x] Llama3.2-3B RIVeR-full 50x4 regression completed.
 - [x] RIVeR LXT backend wired for `llama`, `qwen2`, `qwen3`, `gemma3`, and `gpt2`.
-- [ ] Qwen3-4B weights downloaded.
-- [ ] Gemma3-4B-IT weights downloaded.
+- [x] Qwen3-4B weights downloaded.
+- [x] Gemma3-4B-IT weights downloaded.
 - [x] Runtime/token instrumentation implemented.
 - [x] Cost/statistical aggregation script implemented.
-- [ ] Four-model 50x4 smoke run completed.
+- [x] Four-model 50x4 smoke run completed.
 - [ ] Four-model 200x4 main validation completed.
 - [ ] Judge-only baseline completed.
 - [ ] Rule-only baseline completed.

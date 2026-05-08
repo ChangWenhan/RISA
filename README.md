@@ -127,6 +127,7 @@ over_refusal_iarr/
     review.py
     cli.py
   reports/
+    FOUR_MODEL_SMOKE_RESULTS.md
     METHOD_V2_RESULTS.md
     METHOD_V2_COMPLETION_AUDIT.md
   refine-logs/
