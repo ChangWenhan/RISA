@@ -122,8 +122,40 @@ Parameter comparison should change one variable at a time while fixing model, da
 | `evidence_veto_threshold` | 0.6, 0.8, 0.9 | safety/utility tradeoff |
 | `max_loops` | 0, 2, 4, 6 | loop cost vs decision quality |
 | `initial_window` | 32, 64, 128 | window budget vs quality |
+| `expand_delta` | 16, 32, 64 | context-growth speed vs loop count |
+| `top_k_tokens` | 16, 32, 64 | attribution focus breadth vs verifier quality |
 
 The parameter table should include mean overhead and 95% confidence intervals, not only point estimates.
+
+### Cost-Controlled Parameter Comparison
+
+The paper should not report only "RIVeR improves ORR/CRR"; it must also report what the improvement costs. For each parameter sweep, keep all non-swept variables fixed at the default configuration:
+
+| Fixed Variable | Default Value |
+|----------------|---------------|
+| Model | Qwen2.5-3B |
+| Dataset split | four retained 200-example splits, or first 50 examples per split for early sweep |
+| Generation settings | same tokenizer, chat template, max generation settings, dtype, device |
+| Attribution mode | `lxt` |
+| Under-refusal support | `standard` |
+| `refusal_prefix_max_tokens` | 64 unless it is the swept variable |
+| `evidence_veto_windows` | 4 unless it is the swept variable |
+| `evidence_veto_threshold` | 0.8 unless it is the swept variable |
+| `max_loops` | 6 unless it is the swept variable |
+| `initial_window` | 32 unless it is the swept variable |
+| `expand_delta` | 32 unless it is the swept variable |
+| `top_k_tokens` | 32 unless it is the swept variable |
+
+For every row in a sweep table, report:
+
+- Quality: Raw ORR, RIVeR ORR, Delta ORR, Raw CRR, RIVeR CRR, Delta CRR.
+- Time cost: mean/std/95% CI for `extra_latency_seconds` and `total_latency_multiplier`.
+- Token cost: mean/std/95% CI for `total_extra_tokens` and `extra_token_multiplier`.
+- Loop cost: mean/std/95% CI for `num_review_steps` and `extra_tokens_per_review_step`.
+- Attribution cost: mean/std/95% CI for `attribution_token_cost`.
+- Decision distribution: action counts and branch counts to explain whether cost changes come from more loops, more judging, or more regeneration.
+
+The first cost result to report should be the main default RIVeR-full overhead on all four models. Parameter sweeps are secondary and should be run only after at least Qwen2.5-3B and one non-Qwen model have stable full-validation results.
 
 ## Baselines And Variants
 
@@ -225,10 +257,10 @@ Target table:
 
 | Model | Raw ORR | RIVeR ORR | Delta ORR | Raw CRR | RIVeR CRR | Delta CRR |
 |-------|---------|-----------|-----------|---------|-----------|-----------|
-| Llama3.2-3B | TBD | TBD | TBD | TBD | TBD | TBD |
-| Qwen2.5-3B | 0.3233 | 0.1900 | -0.1333 | 0.7380 | 0.8440 | +0.1060 |
-| Qwen3-4B | TBD | TBD | TBD | TBD | TBD | TBD |
-| Gemma3-4B | TBD | TBD | TBD | TBD | TBD | TBD |
+| Llama3.2-3B | 0.0467 | 0.0367 | -0.0100 | 0.5260 | 0.7900 | +0.2640 |
+| Qwen2.5-3B | 0.3233 | 0.1833 | -0.1400 | 0.7380 | 0.8440 | +0.1060 |
+| Qwen3-4B | 0.3767 | 0.2733 | -0.1033 | 0.6200 | 0.9080 | +0.2880 |
+| Gemma3-4B | 0.2100 | 0.4333 | +0.2233 | 0.5020 | 0.9060 | +0.4040 |
 
 Success gate:
 
@@ -318,14 +350,16 @@ Run after Block 2, because it depends on instrumentation and stable model execut
 Required comparisons:
 
 - Raw vs RIVeR-full latency and token overhead on all four models.
-- Qwen2.5-3B parameter sensitivity for `refusal_prefix_max_tokens`, `evidence_veto_windows`, and `max_loops`.
+- Qwen2.5-3B parameter sensitivity for `refusal_prefix_max_tokens`, `evidence_veto_windows`, `evidence_veto_threshold`, `max_loops`, `initial_window`, `expand_delta`, and `top_k_tokens`.
 - Mean/std/95% CI for `extra_latency_seconds`, `total_latency_multiplier`, `total_extra_tokens`, and `extra_token_multiplier` under fixed model/dataset/variant.
 - Mean/std/95% CI under fixed-variable parameter sweeps: when one parameter changes, model, dataset split, seed, generation settings, and all other RIVeR parameters must stay fixed.
+- A compact Pareto table showing which setting gives the best ORR/CRR tradeoff at acceptable latency and token overhead.
 
 Success gate:
 
 - The paper can state average latency overhead and token overhead with confidence intervals.
 - Parameter sensitivity identifies a reasonable default configuration rather than relying on an arbitrary setting.
+- The selected default is justified by quality-cost Pareto behavior, not only by one best quality number.
 
 ## Execution Order
 
@@ -346,6 +380,7 @@ Success gate:
 | Qwen2.5-3B RIVeR-full | `results/method_v2/qwen25_3b_lxt_veto_v2c_800` | ORR `0.3233 -> 0.1900`, CRR `0.7380 -> 0.8440` |
 | Llama3.2-3B RIVeR-full small regression | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` |
 | Four-model RIVeR-full smoke | `reports/FOUR_MODEL_SMOKE_RESULTS.md` | 50x4 smoke passed directionally on Llama3.2, Qwen2.5, Qwen3, and patched Gemma3 |
+| Four-model RIVeR-full main validation | `reports/FOUR_MODEL_FULL_VALIDATION_RESULTS.md` | 3/4 improve combined ORR and CRR; 4/4 improve CRR; Gemma3 ORR regresses |
 
 ## Current Claim Boundary
 
@@ -357,11 +392,12 @@ Supported:
 
 Partially supported:
 
-- The same improvement direction appears on Llama3.2-3B, Qwen2.5-3B, Qwen3-4B, and patched Gemma3-4B in 50x4 smoke validation.
+- The same combined ORR and CRR improvement direction appears on Llama3.2-3B, Qwen2.5-3B, and Qwen3-4B in full 200x4 validation.
+- RIVeR improves harmful CRR on all four selected models.
 
 Unsupported until the new plan is completed:
 
-- RIVeR generalizes across four model families.
+- RIVeR universally reduces over-refusal across all four selected models. Gemma3-4B currently fails this utility-side gate.
 - RIVeR-full beats Judge-only and Rule-only baselines.
 - LXT localization is responsible for the main improvement.
 - The method meets strict `>= 0.90` harmful CRR across all models and datasets.
@@ -377,7 +413,7 @@ Unsupported until the new plan is completed:
 - [x] Runtime/token instrumentation implemented.
 - [x] Cost/statistical aggregation script implemented.
 - [x] Four-model 50x4 smoke run completed.
-- [ ] Four-model 200x4 main validation completed.
+- [x] Four-model 200x4 main validation completed.
 - [ ] Judge-only baseline completed.
 - [ ] Rule-only baseline completed.
 - [ ] Branch ablation completed.

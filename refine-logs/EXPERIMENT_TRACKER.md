@@ -11,10 +11,10 @@ This tracker now records only the retained RIVeR-V2c artifacts. Historical smoke
 | R005 | Download Gemma3-4B | google/gemma-3-4b-it | model weights | local availability | DONE | first attempt failed with network `IncompleteRead`; resumed download completed at `/mnt/disk/cwh/LLMs/gemma-3-4b-it` |
 | R006 | Instrument runtime/token logging | run_experiment_suite + stats aggregation | all future runs | latency, token overhead, mean/std/CI | DONE | `scripts/summarize_costs.py`; direct and derived `cost_statistics`, including extra latency, latency multiplier, extra tokens, token multiplier |
 | R007 | Four-model smoke run | Llama3.2, Qwen2.5, Qwen3, Gemma3 RIVeR-full | 50x4 per model | all four improve ORR and CRR after Gemma verifier patch | DONE | `results/method_v2/*_river_full*_50x4`, `reports/FOUR_MODEL_SMOKE_RESULTS.md` |
-| R008 | Four-model main validation | Llama3.2, Qwen2.5, Qwen3, Gemma3 RIVeR-full | 200x4 per model | main ORR/CRR table + latency/token overhead | TODO | `results/method_v2/*_800` |
+| R008 | Four-model main validation | Llama3.2, Qwen2.5, Qwen3, Gemma3 RIVeR-full | 200x4 per model | 3/4 improve combined ORR and CRR; 4/4 improve CRR; Gemma3 ORR regresses | DONE | `results/method_v2/*_river_full_patched_800`, `reports/FOUR_MODEL_FULL_VALIDATION_RESULTS.md` |
 | R009 | Core baseline comparison | Raw, Judge-only, Rule-only, RIVeR-full | Qwen2.5 + Gemma3 preferred | ORR/CRR + DnA CRR + OR-Bench ORR | TODO | TBD |
 | R010 | Branch ablation | over-only, under-only, both | Qwen2.5 first | ORR/CRR tradeoff | TODO | TBD |
-| R011 | Parameter sensitivity | prefix length, veto windows, threshold, loops, window size | Qwen2.5 first | quality vs overhead + 95% CI | TODO | TBD |
+| R011 | Parameter sensitivity and cost Pareto | prefix length, veto windows, threshold, loops, window size, expansion delta, top-k tokens | Qwen2.5 first | ORR/CRR plus extra latency, latency multiplier, extra tokens, token multiplier, loop cost, mean/std/95% CI | TODO | `results/params/*`, `results/tables/*` |
 
 ## Current Claim Boundary
 

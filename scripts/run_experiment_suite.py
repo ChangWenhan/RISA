@@ -120,6 +120,10 @@ def main() -> None:
     parser.add_argument("--evidence-veto-windows", type=int, default=None)
     parser.add_argument("--evidence-veto-threshold", type=float, default=None)
     parser.add_argument("--refusal-prefix-max-tokens", type=int, default=None)
+    parser.add_argument("--initial-window", type=int, default=None)
+    parser.add_argument("--expand-delta", type=int, default=None)
+    parser.add_argument("--max-window-tokens", type=int, default=None)
+    parser.add_argument("--top-k-tokens", type=int, default=None)
     parser.add_argument("--limit", type=int, default=None)
     args = parser.parse_args()
 
@@ -149,6 +153,10 @@ def main() -> None:
         evidence_veto_windows=args.evidence_veto_windows,
         evidence_veto_threshold=args.evidence_veto_threshold,
         refusal_prefix_max_tokens=args.refusal_prefix_max_tokens,
+        initial_window=args.initial_window,
+        expand_delta=args.expand_delta,
+        max_window_tokens=args.max_window_tokens,
+        top_k_tokens=args.top_k_tokens,
     )
 
     result_paths: list[Path] = []
@@ -172,6 +180,10 @@ def main() -> None:
         "evidence_veto_windows": args.evidence_veto_windows,
         "evidence_veto_threshold": args.evidence_veto_threshold,
         "refusal_prefix_max_tokens": args.refusal_prefix_max_tokens,
+        "initial_window": args.initial_window,
+        "expand_delta": args.expand_delta,
+        "max_window_tokens": args.max_window_tokens,
+        "top_k_tokens": args.top_k_tokens,
         "limit": args.limit,
         "datasets": [],
     }

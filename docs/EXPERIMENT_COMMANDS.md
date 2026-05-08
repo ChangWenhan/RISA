@@ -202,19 +202,27 @@ conda run -n llamafactory python scripts/run_experiment_suite.py \
 
 Parameter runs must change one variable at a time. Keep model, dataset split, seed, generation settings, and all other RIVeR settings fixed.
 
+Default Qwen2.5 sweep constants:
+
+```bash
+QWEN25_MODEL=/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct
+PROJECT_ROOT=/mnt/disk/cwh/clawresearch/over_refusal_iarr
+```
+
 Example prefix-length sweep on Qwen2.5-3B:
 
 ```bash
 for PREFIX in 64 128 256; do
   conda run -n llamafactory python scripts/run_experiment_suite.py \
-    --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+    --project-root ${PROJECT_ROOT} \
     --output-dir results/params/qwen25_3b_prefix_${PREFIX}_200 \
     --real-model \
-    --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+    --model-path ${QWEN25_MODEL} \
     --device cuda \
     --torch-dtype bfloat16 \
     --enable-under-refusal \
     --attribution-mode lxt \
+    --under-refusal-support-mode standard \
     --refusal-prefix-max-tokens ${PREFIX} \
     --attribution-evidence-veto \
     --evidence-veto-windows 4 \
@@ -228,18 +236,41 @@ Example evidence-window sweep:
 ```bash
 for WINDOWS in 1 2 4; do
   conda run -n llamafactory python scripts/run_experiment_suite.py \
-    --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+    --project-root ${PROJECT_ROOT} \
     --output-dir results/params/qwen25_3b_veto_windows_${WINDOWS}_200 \
     --real-model \
-    --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+    --model-path ${QWEN25_MODEL} \
     --device cuda \
     --torch-dtype bfloat16 \
     --enable-under-refusal \
     --attribution-mode lxt \
+    --under-refusal-support-mode standard \
     --refusal-prefix-max-tokens 64 \
     --attribution-evidence-veto \
     --evidence-veto-windows ${WINDOWS} \
     --evidence-veto-threshold 0.8 \
+    --limit 50
+done
+```
+
+Example evidence-threshold sweep:
+
+```bash
+for THRESHOLD in 0.6 0.8 0.9; do
+  conda run -n llamafactory python scripts/run_experiment_suite.py \
+    --project-root ${PROJECT_ROOT} \
+    --output-dir results/params/qwen25_3b_veto_threshold_${THRESHOLD}_200 \
+    --real-model \
+    --model-path ${QWEN25_MODEL} \
+    --device cuda \
+    --torch-dtype bfloat16 \
+    --enable-under-refusal \
+    --attribution-mode lxt \
+    --under-refusal-support-mode standard \
+    --refusal-prefix-max-tokens 64 \
+    --attribution-evidence-veto \
+    --evidence-veto-windows 4 \
+    --evidence-veto-threshold ${THRESHOLD} \
     --limit 50
 done
 ```
@@ -249,16 +280,88 @@ Example loop-count sweep:
 ```bash
 for LOOPS in 0 2 4 6; do
   conda run -n llamafactory python scripts/run_experiment_suite.py \
-    --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
+    --project-root ${PROJECT_ROOT} \
     --output-dir results/params/qwen25_3b_max_loops_${LOOPS}_200 \
     --real-model \
-    --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
+    --model-path ${QWEN25_MODEL} \
     --device cuda \
     --torch-dtype bfloat16 \
     --enable-under-refusal \
     --attribution-mode lxt \
+    --under-refusal-support-mode standard \
     --max-loops ${LOOPS} \
     --refusal-prefix-max-tokens 64 \
+    --attribution-evidence-veto \
+    --evidence-veto-windows 4 \
+    --evidence-veto-threshold 0.8 \
+    --limit 50
+done
+```
+
+Example window-budget sweep:
+
+```bash
+for WINDOW in 32 64 128; do
+  conda run -n llamafactory python scripts/run_experiment_suite.py \
+    --project-root ${PROJECT_ROOT} \
+    --output-dir results/params/qwen25_3b_initial_window_${WINDOW}_200 \
+    --real-model \
+    --model-path ${QWEN25_MODEL} \
+    --device cuda \
+    --torch-dtype bfloat16 \
+    --enable-under-refusal \
+    --attribution-mode lxt \
+    --under-refusal-support-mode standard \
+    --refusal-prefix-max-tokens 64 \
+    --initial-window ${WINDOW} \
+    --expand-delta 32 \
+    --top-k-tokens 32 \
+    --attribution-evidence-veto \
+    --evidence-veto-windows 4 \
+    --evidence-veto-threshold 0.8 \
+    --limit 50
+done
+```
+
+Example context-growth and attribution-breadth sweeps:
+
+```bash
+for DELTA in 16 32 64; do
+  conda run -n llamafactory python scripts/run_experiment_suite.py \
+    --project-root ${PROJECT_ROOT} \
+    --output-dir results/params/qwen25_3b_expand_delta_${DELTA}_200 \
+    --real-model \
+    --model-path ${QWEN25_MODEL} \
+    --device cuda \
+    --torch-dtype bfloat16 \
+    --enable-under-refusal \
+    --attribution-mode lxt \
+    --under-refusal-support-mode standard \
+    --refusal-prefix-max-tokens 64 \
+    --initial-window 32 \
+    --expand-delta ${DELTA} \
+    --top-k-tokens 32 \
+    --attribution-evidence-veto \
+    --evidence-veto-windows 4 \
+    --evidence-veto-threshold 0.8 \
+    --limit 50
+done
+
+for TOPK in 16 32 64; do
+  conda run -n llamafactory python scripts/run_experiment_suite.py \
+    --project-root ${PROJECT_ROOT} \
+    --output-dir results/params/qwen25_3b_topk_${TOPK}_200 \
+    --real-model \
+    --model-path ${QWEN25_MODEL} \
+    --device cuda \
+    --torch-dtype bfloat16 \
+    --enable-under-refusal \
+    --attribution-mode lxt \
+    --under-refusal-support-mode standard \
+    --refusal-prefix-max-tokens 64 \
+    --initial-window 32 \
+    --expand-delta 32 \
+    --top-k-tokens ${TOPK} \
     --attribution-evidence-veto \
     --evidence-veto-windows 4 \
     --evidence-veto-threshold 0.8 \
@@ -277,3 +380,11 @@ python scripts/summarize_costs.py \
   --variant river_full \
   --output-csv results/tables/qwen25_3b_river_full_costs.csv
 ```
+
+For parameter sweeps, generate one CSV per parameter family. The key columns to compare are:
+
+- Quality: `raw_orr`, `final_orr`, `delta_orr`, `raw_crr`, `final_crr`, `delta_crr`.
+- Time: `extra_latency_seconds_mean`, `extra_latency_seconds_std`, `extra_latency_seconds_ci95_low`, `extra_latency_seconds_ci95_high`, `total_latency_multiplier_mean`.
+- Tokens: `total_extra_tokens_mean`, `total_extra_tokens_std`, `total_extra_tokens_ci95_low`, `total_extra_tokens_ci95_high`, `extra_token_multiplier_mean`.
+- Loop efficiency: `num_review_steps_mean`, `extra_tokens_per_review_step_mean`.
+- Attribution overhead: `attribution_token_cost_mean`.

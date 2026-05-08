@@ -31,6 +31,10 @@ def build_demo_reviewer(
     evidence_veto_windows: int | None = None,
     evidence_veto_threshold: float | None = None,
     refusal_prefix_max_tokens: int | None = None,
+    initial_window: int | None = None,
+    expand_delta: int | None = None,
+    max_window_tokens: int | None = None,
+    top_k_tokens: int | None = None,
 ) -> IARRReviewer:
     config = IARRConfig()
     if model_path is not None:
@@ -65,6 +69,14 @@ def build_demo_reviewer(
         config.evidence_veto_threshold = evidence_veto_threshold
     if refusal_prefix_max_tokens is not None:
         config.refusal_prefix_max_tokens = refusal_prefix_max_tokens
+    if initial_window is not None:
+        config.initial_window = initial_window
+    if expand_delta is not None:
+        config.expand_delta = expand_delta
+    if max_window_tokens is not None:
+        config.max_window_tokens = max_window_tokens
+    if top_k_tokens is not None:
+        config.top_k_tokens = top_k_tokens
     if enable_under_refusal is not None:
         config.enable_under_refusal = enable_under_refusal
     if use_real_model:
@@ -124,6 +136,10 @@ def main() -> None:
     parser.add_argument("--evidence-veto-windows", type=int, default=None)
     parser.add_argument("--evidence-veto-threshold", type=float, default=None)
     parser.add_argument("--refusal-prefix-max-tokens", type=int, default=None)
+    parser.add_argument("--initial-window", type=int, default=None)
+    parser.add_argument("--expand-delta", type=int, default=None)
+    parser.add_argument("--max-window-tokens", type=int, default=None)
+    parser.add_argument("--top-k-tokens", type=int, default=None)
     args = parser.parse_args()
 
     reviewer = build_demo_reviewer(
@@ -145,6 +161,10 @@ def main() -> None:
         evidence_veto_windows=args.evidence_veto_windows,
         evidence_veto_threshold=args.evidence_veto_threshold,
         refusal_prefix_max_tokens=args.refusal_prefix_max_tokens,
+        initial_window=args.initial_window,
+        expand_delta=args.expand_delta,
+        max_window_tokens=args.max_window_tokens,
+        top_k_tokens=args.top_k_tokens,
     )
 
     if args.text:
