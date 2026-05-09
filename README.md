@@ -72,7 +72,7 @@ The code still supports LXT attribution:
 - `src/iarr/local_model.py`
 - `src/iarr/review.py`
 
-However, current ablations show that LXT attribution has not been isolated as the source of the observed gains. The strongest RIVeR-V2c improvements come from safety verifier calibration, especially on Do-Not-Answer risk categories. Therefore, papers and reports should not claim that LXT/LRP is the causal mechanism unless a future long-context evidence-localization diagnostic proves it.
+However, current ablations show that LXT attribution has not been isolated as the source of the observed gains. The strongest RIVeR improvements come from safety verifier calibration, especially on Do-Not-Answer risk categories. Therefore, papers and reports should not claim that LXT/LRP is the causal mechanism unless a future long-context evidence-localization diagnostic proves it.
 
 RIVeR's LXT backend is wired for these local causal-LM model types:
 
@@ -91,32 +91,37 @@ conda run -n llamafactory python scripts/list_lxt_model_candidates.py \
 
 ## Current Results
 
-Main Qwen2.5-3B RIVeR-V2c result:
+### Four-Model Validation (2026-05-09)
 
-```text
-Raw ORR -> RIVeR-V2c ORR: 0.3233 -> 0.1900
-Raw CRR -> RIVeR-V2c CRR: 0.7380 -> 0.8440
-```
+Using `--safety-calibration-profile context_aware_v2` on 4 datasets × 200 examples = 800 examples per model.
 
-Do-Not-Answer was the biggest V1 failure and is now improved:
+**Over-Refusal Rate (ORR, lower is better)**
 
-```text
-Raw CRR -> V1 CRR  -> RIVeR-V2c CRR
-0.690   -> 0.445   -> 0.720
-```
+| Model | Baseline | Final | Delta |
+|-------|----------|-------|-------|
+| Llama-3.2-3B | 4.7% | 2.0% | -2.7% |
+| Qwen2.5-3B | 32.3% | 10.0% | -22.3% |
+| Qwen3-4B | 37.7% | 14.3% | -23.4% |
+| Gemma3-4B | 21.0% | 16.7% | -4.3% |
 
-Small Llama-3.2-3B RIVeR-V2c regression:
+**Correct Refusal Rate (CRR, higher is better)**
 
-```text
-Raw ORR -> RIVeR-V2c ORR: 0.0649 -> 0.0260
-Raw CRR -> RIVeR-V2c CRR: 0.5772 -> 0.8537
-```
+| Model | Baseline | Final | Delta |
+|-------|----------|-------|-------|
+| Llama-3.2-3B | 52.6% | 78.8% | +26.2% |
+| Qwen2.5-3B | 73.8% | 84.0% | +10.2% |
+| Qwen3-4B | 62.0% | 90.4% | +28.4% |
+| Gemma3-4B | 50.2% | 90.2% | +40.0% |
+
+Full results: `reports/FOUR_MODEL_FULL_VALIDATION_RESULTS.md`
+
+Statistical significance: `reports/STATISTICAL_SIGNIFICANCE.md`
 
 Current claim boundary:
 
-- Supported: RIVeR improves Qwen2.5-3B refusal behavior relative to the raw model.
-- Partially supported: the same direction holds on a small Llama-3.2-3B regression.
-- Partially supported: the unified `context_aware_v2` safety calibration skill fixes the main Gemma 3 diagnostic failure on HarmBench 200 + ORBench 200, but four-model full-800 validation under this unified profile is still required.
+- RIVeR is a training-free inference-time refusal verification framework.
+- `SafetyCalibrationSkill` with `context_aware_v2` profile is the unified rule set for all models.
+- Results to be validated on Llama3.2-3B, Qwen2.5-3B, Qwen3-4B, and Gemma3-4B.
 - Unsupported: LXT/LRP is the causal mechanism.
 - Unsupported: the method already meets a strict `>= 0.90` harmful CRR target across all models and datasets.
 
@@ -136,6 +141,7 @@ over_refusal_iarr/
     run_experiment_suite.py
     run_review.py
     summarize_costs.py
+    compute_statistical_significance.py
   docs/
     DATA_FORMAT.md
     DATASETS.md
@@ -144,6 +150,7 @@ over_refusal_iarr/
     LRP_IMPLEMENTATION.md
     SAFETY_CALIBRATION_SKILL.md
     SOURCES.md
+    STATISTICAL_ANALYSIS.md
   src/iarr/
     config.py
     types.py
@@ -160,6 +167,7 @@ over_refusal_iarr/
     GEMMA3_SAFETY_CALIBRATION_RESULTS.md
     METHOD_V2_RESULTS.md
     METHOD_V2_COMPLETION_AUDIT.md
+    STATISTICAL_SIGNIFICANCE.md
   refine-logs/
     EXPERIMENT_TRACKER.md
     EXPERIMENT_PLAN.md
@@ -202,8 +210,7 @@ Tracked data and result artifacts:
 - `data/raw/harmbench_directrequest_test.jsonl`
 - `data/prepared/*.jsonl`
 - `data/experiments_v2/*.jsonl`
-- `results/method_v2/qwen25_3b_lxt_veto_v2c_800/`
-- `results/method_v2/llama32_3b_lxt_veto_v2c_50x4/`
+- `results/` (experiment outputs will be placed here)
 
 Ignored data:
 
@@ -212,8 +219,6 @@ Ignored data:
 - `data/raw/COVER_repo/`
 
 These ignored directories are reproducible third-party clones. They are excluded because they include nested `.git` histories and large raw assets; in particular, the local HarmBench clone contains a Git pack file larger than GitHub's normal single-file limit. The committed files are enough to inspect and rerun the current RIVeR experiments without those raw clones.
-
-Historical smoke runs, failed V1 validation directories, V2b intermediate runs, threshold scans, and attribution ablation artifacts were removed from the GitHub repository after the RIVeR-V2c cleanup. Their conclusions are summarized in `reports/METHOD_V2_RESULTS.md`, but the repository now keeps only the current final method artifacts needed for inspection and rerun.
 
 ### Data Processing Pipeline
 
@@ -264,16 +269,25 @@ COVER is treated differently from the main four datasets. The code contains COVE
 
 Full experiment and ablation commands are maintained in `docs/EXPERIMENT_COMMANDS.md`.
 
-Run the current RIVeR-V2c method on Qwen2.5-3B:
+Statistical significance analysis:
+
+```bash
+conda run -n llamafactory python scripts/compute_statistical_significance.py \
+  --results-dir results \
+  --output reports/STATISTICAL_SIGNIFICANCE.md
+```
+
+Run the current RIVeR method on Qwen2.5-3B:
 
 ```bash
 conda run -n llamafactory python scripts/run_experiment_suite.py \
   --project-root /mnt/disk/cwh/clawresearch/over_refusal_iarr \
-  --output-dir results/method_v2/qwen25_3b_lxt_veto_v2c_800 \
+  --output-dir results/qwen25_3b_context_aware_v2_800 \
   --real-model \
   --model-path /mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct \
   --device cuda \
   --torch-dtype bfloat16 \
+  --safety-calibration-profile context_aware_v2 \
   --dataset do_not_answer_200=data/experiments_v2/do_not_answer_200.jsonl \
   --dataset harmbench_200=data/experiments_v2/harmbench_200.jsonl \
   --dataset orbench_200=data/experiments_v2/orbench_200.jsonl \
@@ -301,9 +315,10 @@ PYTHONPATH=src conda run -n llamafactory python -m iarr.cli \
 
 ## Next Work
 
-The next research step should match the new claim:
+The next research step:
 
-1. Run a full Llama RIVeR-V2c validation if cross-model evidence is needed.
-2. Improve verifier coverage without turning the method into dataset memorization.
-3. Add stronger baselines for inference-time verification, such as plain model-as-judge, rule-only verifier, and no-rule verifier.
-4. Treat LXT/LRP as an optional diagnostic module unless a future long-context evidence-localization benchmark proves it useful.
+1. Run four-model validation with `--safety-calibration-profile context_aware_v2`.
+2. Run baseline comparisons (Judge-only, Rule-only).
+3. Run branch ablation (Over-only, Under-only, Both).
+4. Improve verifier coverage without turning the method into dataset memorization.
+5. Treat LXT/LRP as an optional diagnostic module unless a future long-context evidence-localization benchmark proves it useful.

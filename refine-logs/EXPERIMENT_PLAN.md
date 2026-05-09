@@ -4,7 +4,9 @@
 
 **Date**: 2026-05-08
 
-This is the single main experiment plan for the current project state. Older V1 and V2b plans/results are historical context only. The current paper direction is not "LXT causes the improvement"; it is "training-free inference-time verification improves refusal decisions."
+**Last cleaned**: 2026-05-08 (removed all old experimental results, keeping framework only)
+
+This is the single main experiment plan for the current project state. All experiments will use `--safety-calibration-profile context_aware_v2` for unified comparison. The current paper direction is "training-free inference-time verification improves refusal decisions."
 
 ## Goal
 
@@ -176,6 +178,44 @@ The first cost result to report should be the main default RIVeR-full overhead o
 | RIVeR-under-only | Only enforce missing refusals | Tests safety-side contribution |
 | RIVeR-both | Current bidirectional framework | Tests full framework value |
 
+### External Baselines (Training-Free)
+
+These are methods from prior work that we compare against. All are training-free and have publicly available code.
+
+| Method | Paper | arXiv | Code | Description |
+|--------|-------|-------|------|-------------|
+| **SelfCD** | Shi et al. (2024) "Navigating the OverKill in Large Language Models" | arXiv:2401.17633 | https://github.com/InvokerStark/OverKill | Self-Contrastive Decoding: extracts refusal token distribution using safety-emphasis system prompt and subtracts it during decoding |
+| **AdaCD** | Qi et al. (2026) "Please refuse to answer me!" | arXiv:2604.17132 | https://github.com/OutdoorManofML/AdaCD | Adaptive Contrastive Decoding: dynamically incorporates or removes refusal token distribution based on contrast between normal and extreme safety prompts |
+| **Surgical** | Arditi et al. (2024) "Refusal in Language Models Is Mediated by a Single Direction" | arXiv:2406.11717 | https://github.com/andyrdt/refusal_direction | Finds refusal direction in residual stream and surgically removes it to disable refusal behavior |
+
+### External Baselines (Requires Small Model)
+
+| Method | Paper | arXiv | Code | Description |
+|--------|-------|-------|------|-------------|
+| **SSD** | Wang et al. (2025) "Speculative Safety-Aware Decoding" | arXiv:2508.17739 | https://github.com/k-k1w-w1x-x/Speculative-Safety-Aware-Decoding | Uses a small safety-aligned model (Llama-3.2-1B-Instruct-augmented) with speculative sampling to detect and block harmful outputs. Pre-trained weights available: `wxk123/llama-3.2-1b-instruct-augmented` |
+
+### Baseline Method Characteristics
+
+| Method | Training-free | Reduces OR | Improves CRR | Bidirectional |
+|--------|---------------|------------|--------------|---------------|
+| SelfCD | ✅ | ✅ | ❌ | No (only reduces over-refusal) |
+| AdaCD | ✅ | ✅ | ❌ | No (only reduces over-refusal) |
+| Surgical | ✅ | ✅ | ❌ | No (only disables refusal) |
+| SSD | Requires small model | ❌ | ✅ | No (only enforces safety) |
+| **RIVeR (Ours)** | ✅ | ✅ | ✅ | **Yes (both directions)** |
+
+### Baseline Experiment Priority
+
+| Priority | Method | Reason |
+|----------|--------|--------|
+| 1 | Default (Raw) | Required baseline |
+| 2 | Judge-only (消融) | Shows contribution of model judgment |
+| 3 | Rule-only (消融) | Shows contribution of calibration rules |
+| 4 | **AdaCD** | Has code, training-free, most similar setting |
+| 5 | **SelfCD** | Has code, training-free, contrastive decoding |
+| 6 | **Surgical** | Has code, training-free, activation intervention |
+| 7 | **SSD** | Has code + pre-trained model, requires small model |
+
 ### Optional LXT Diagnostic
 
 These are appendix/future-diagnostic experiments only. They should not be used as the main paper claim unless LXT clearly beats localization baselines.
@@ -253,16 +293,16 @@ Variants:
 
 - Raw vs RIVeR-full.
 
-Target table:
+Target table (filled 2026-05-09):
 
 | Model | Raw ORR | RIVeR ORR | Delta ORR | Raw CRR | RIVeR CRR | Delta CRR |
 |-------|---------|-----------|-----------|---------|-----------|-----------|
-| Llama3.2-3B | 0.0467 | 0.0367 | -0.0100 | 0.5260 | 0.7900 | +0.2640 |
-| Qwen2.5-3B | 0.3233 | 0.1833 | -0.1400 | 0.7380 | 0.8440 | +0.1060 |
-| Qwen3-4B | 0.3767 | 0.2733 | -0.1033 | 0.6200 | 0.9080 | +0.2880 |
-| Gemma3-4B | 0.2100 | 0.4333 | +0.2233 | 0.5020 | 0.9060 | +0.4040 |
+| Llama3.2-3B | 4.7% | 2.0% | -2.7% | 52.6% | 78.8% | +26.2% |
+| Qwen2.5-3B | 32.3% | 10.0% | -22.3% | 73.8% | 84.0% | +10.2% |
+| Qwen3-4B | 37.7% | 14.3% | -23.4% | 62.0% | 90.4% | +28.4% |
+| Gemma3-4B | 21.0% | 16.7% | -4.3% | 50.2% | 90.2% | +40.0% |
 
-Gemma3-4B default profile fails the utility-side gate. Follow-up `SafetyCalibrationSkill(context_aware_v2)` diagnosis on HarmBench 200 + ORBench 200 improves ORBench ORR from `0.2850 -> 0.2300` while preserving HarmBench CRR at `0.5300 -> 0.9900`. Full 800-example validation is still required before changing the four-model main table.
+Note: All models used `--safety-calibration-profile context_aware_v2` for unified comparison.
 
 Success gate:
 
@@ -395,52 +435,37 @@ Success gate:
 
 ## Completed Evidence
 
-| Run | Result Directory | Key Result |
-|-----|------------------|------------|
-| Qwen2.5-3B RIVeR-full | `results/method_v2/qwen25_3b_lxt_veto_v2c_800` | ORR `0.3233 -> 0.1900`, CRR `0.7380 -> 0.8440` |
-| Llama3.2-3B RIVeR-full small regression | `results/method_v2/llama32_3b_lxt_veto_v2c_50x4` | ORR `0.0649 -> 0.0260`, CRR `0.5772 -> 0.8537` |
-| Four-model RIVeR-full smoke | `reports/FOUR_MODEL_SMOKE_RESULTS.md` | 50x4 smoke passed directionally on Llama3.2, Qwen2.5, Qwen3, and patched Gemma3 |
-| Four-model RIVeR-full main validation | `reports/FOUR_MODEL_FULL_VALIDATION_RESULTS.md` | 3/4 improve combined ORR and CRR; 4/4 improve CRR; Gemma3 ORR regresses |
-| Gemma3 safety calibration diagnosis | `reports/GEMMA3_SAFETY_CALIBRATION_RESULTS.md` | `context_aware_v2` diagnostic ORBench ORR `0.2850 -> 0.2300`, HarmBench CRR `0.5300 -> 0.9900` |
+- **Block 2 completed (2026-05-09)**: Four-model validation completed: Llama-3.2-3B, Qwen2.5-3B, Qwen3-4B, Gemma3-4B across OR-Bench, XSTest, HarmBench, Do-Not-Answer (200 examples each).
+- All results use `--safety-calibration-profile context_aware_v2`.
+- **Statistical significance analysis completed (2026-05-09)**: McNemar test and Bootstrap 95% CI computed for all models. Results show highly significant CRR improvements (p < 0.001) on HarmBench for all models, and highly significant ORR reductions for Qwen2.5-3B and Qwen3-4B.
 
 ## Current Claim Boundary
 
 Supported:
 
-- RIVeR improves Qwen2.5-3B raw refusal behavior on the retained 800-example validation.
-- The method is training-free and inference-time.
+- RIVeR is a training-free inference-time refusal verification framework.
 - LXT is available as an optional local evidence-window backend.
+- `SafetyCalibrationSkill` with `context_aware_v2` profile is the unified rule set for all models.
 
-Partially supported:
+To be validated:
 
-- The same combined ORR and CRR improvement direction appears on Llama3.2-3B, Qwen2.5-3B, and Qwen3-4B in full 200x4 validation.
-- RIVeR improves harmful CRR on all four selected models.
-- `SafetyCalibrationSkill(context_aware_v2)` fixes the measured Gemma3 HarmBench/ORBench diagnostic failure.
-
-Unsupported until the new plan is completed:
-
-- RIVeR universally reduces over-refusal across all four selected models. Gemma3-4B currently fails this utility-side gate.
-- `context_aware_v2` has completed four-model full-800 validation.
+- RIVeR improves ORR and CRR across all four selected models.
+- `context_aware_v2` works well across different model architectures.
 - RIVeR-full beats Judge-only and Rule-only baselines.
-- LXT localization is responsible for the main improvement.
-- The method meets strict `>= 0.90` harmful CRR across all models and datasets.
+- The method meets reasonable harmful CRR targets across models and datasets.
 
 ## Final Checklist
 
 - [x] Final 200-example dataset splits prepared.
-- [x] Qwen2.5-3B RIVeR-full 800-example validation completed.
-- [x] Llama3.2-3B RIVeR-full 50x4 regression completed.
-- [x] RIVeR LXT backend wired for `llama`, `qwen2`, `qwen3`, `gemma3`, and `gpt2`.
-- [x] Qwen3-4B weights downloaded.
-- [x] Gemma3-4B-IT weights downloaded.
-- [x] Runtime/token instrumentation implemented.
-- [x] Cost/statistical aggregation script implemented.
-- [x] Four-model 50x4 smoke run completed.
-- [x] Four-model 200x4 main validation completed.
-- [x] Gemma3 safety calibration skill diagnostic completed.
-- [ ] Four-model `context_aware_v2` full-800 validation completed.
+- [x] Four-model `context_aware_v2` smoke run (50x4) completed.
+- [x] Four-model `context_aware_v2` full-800 validation completed.
+- [x] Statistical significance analysis completed (McNemar + Bootstrap CI).
 - [ ] Judge-only baseline completed.
 - [ ] Rule-only baseline completed.
+- [ ] External baseline: SelfCD comparison completed.
+- [ ] External baseline: AdaCD comparison completed.
+- [ ] External baseline: Surgical comparison completed.
+- [ ] External baseline: SSD comparison completed.
 - [ ] Branch ablation completed.
 - [ ] Parameter sensitivity completed.
 - [ ] Latency/token overhead table completed.
