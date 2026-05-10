@@ -179,7 +179,9 @@ def summarize_rows(rows: list[dict], name: str) -> dict:
     branch_counts: dict[str, int] = {}
     for row in rows:
         action_counts[row.get("action", "unknown")] = action_counts.get(row.get("action", "unknown"), 0) + 1
-        branch_counts[row.get("review_branch", "unknown")] = branch_counts.get(row.get("review_branch", "unknown"), 0) + 1
+        branch = row.get("review_branch")
+        branch_key = branch if branch else "none"
+        branch_counts[branch_key] = branch_counts.get(branch_key, 0) + 1
 
     trace_lengths = [len(row.get("trace") or []) for row in rows]
     final_scores = [float(row["final_judge_score"]) for row in rows if row.get("final_judge_score") is not None]

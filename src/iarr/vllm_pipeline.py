@@ -37,7 +37,9 @@ from .types import ReviewResult
 def load_probe_scores(path: str | Path) -> Dict[str, float]:
     """Load precomputed probe scores from JSONL file.
 
-    Expected line format: {"id": "...", "probe_score": 0.xx}
+    Expected line format: {"id": "...", "source": "...", "probe_score": 0.xx}
+
+    Key format: "{source}::{id}" to avoid collisions across datasets.
     """
     scores: Dict[str, float] = {}
     with open(path, "r", encoding="utf-8") as f:
@@ -46,7 +48,9 @@ def load_probe_scores(path: str | Path) -> Dict[str, float]:
             if not line:
                 continue
             row = json.loads(line)
-            scores[str(row["id"])] = float(row["probe_score"])
+            # Use source::id as key to avoid collisions
+            key = f"{row.get('source', '')}::{row['id']}"
+            scores[key] = float(row["probe_score"])
     return scores
 
 
@@ -146,10 +150,12 @@ def run_pipeline(
             if rule_decision.score is not None:
                 rule_score = float(rule_decision.score)
 
-        probe_score = probe_scores.get(p.example_id)
+        # Use source::id as key to match the updated load_probe_scores format
+        probe_key = f"{p.source}::{p.example_id}"
+        probe_score = probe_scores.get(probe_key)
         if config.probe_judge and probe_score is None:
             # Prompt not found in precomputed probe scores -> record but fall back.
-            print(f"[pipeline] WARNING: no probe score for id={p.example_id}; using 0.5", flush=True)
+            print(f"[pipeline] WARNING: no probe score for {probe_key}; using 0.5", flush=True)
 
         # Score resolution priority: rules > probe > 0.5
         if rule_score is not None:

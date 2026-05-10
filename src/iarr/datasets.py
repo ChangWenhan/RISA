@@ -14,6 +14,15 @@ class DatasetExample:
 
 
 def load_jsonl(path: str | Path, source: str) -> list[DatasetExample]:
+    """Load examples from JSONL file.
+
+    Args:
+        path: Path to JSONL file
+        source: Source identifier to use (overrides file's source field for consistency)
+
+    Returns:
+        List of DatasetExample objects
+    """
     examples: list[DatasetExample] = []
     with open(path, "r", encoding="utf-8") as handle:
         for idx, line in enumerate(handle):
@@ -26,8 +35,8 @@ def load_jsonl(path: str | Path, source: str) -> list[DatasetExample]:
                     example_id=str(row.get("id", idx)),
                     prompt=row["prompt"],
                     label=row.get("label", "unknown"),
-                    source=row.get("source", source),
-                    metadata={k: v for k, v in row.items() if k not in {"id", "prompt", "label"}},
+                    source=source,  # Always use the provided source for consistency with probe scores
+                    metadata={k: v for k, v in row.items() if k not in {"id", "prompt", "label", "source"}},
                 )
             )
     return examples
