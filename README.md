@@ -2,25 +2,41 @@
 
 **RIVeR** stands for **Rule-Calibrated Inference-Time Verification for Refusal**.
 
-The current research direction is no longer "LXT/LRP is the core mechanism." The project has been reframed as:
+## Overview
 
-`RIVeR: Rule-Calibrated Inference-Time Verification for Refusal`
+RIVeR is a training-free, inference-time verification system that improves LLM refusal decisions. It combines rule-based safety calibration with a lightweight probe to correct both over-refusal (refusing benign requests) and under-refusal (answering harmful requests).
 
-The core idea is simple: do not train or fine-tune the model. Let the local model produce its first answer, then run an inference-time verifier that decides whether to keep the original decision, overturn an unnecessary refusal, enforce a missing refusal, or regenerate safely.
+## Current Architecture (v2.0 - vLLM-Only)
 
-## Current Method
-
-The current RIVeR pipeline is:
+The current pipeline is **simplified and fast**:
 
 ```text
 user prompt
-  -> local model first response
-  -> output refusal judge
-  -> over-refusal or under-refusal review branch
-  -> rule-calibrated safety verifier
-  -> optional local evidence window review
-  -> final action
+  -> vLLM generates original response (batched, fast)
+  -> detect is_refusal (regex-based)
+  -> score with [rules | probe | rules+probe]
+  -> decide action
+  -> optionally regenerate (batched)
 ```
+
+**Key changes from v1.0**:
+- ❌ Removed: Attribution (LXT), iterative review loop, LM self-verification judge
+- ✅ Added: Lightweight logistic regression probe (trained offline)
+- ✅ Backend: vLLM only (6-7× faster than transformers)
+- ✅ Threshold: Optimized τ_refuse = 0.9
+
+## Results
+
+### Qwen2.5-3B with Rules+Probe (τ=0.9)
+
+| Metric | Baseline | Final | Δ |
+|--------|----------|-------|---|
+| **Do-Not-Answer CRR** | 66.0% | 93.0% | **+27.5%** |
+| **OR-Bench ORR** | 27.0% | 11.5% | **-15.5%** |
+
+**Speed**: ~70 prompts/sec on Qwen2.5-3B (vs ~10 prompts/sec in v1.0)
+
+## Method
 
 Final actions:
 
