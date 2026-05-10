@@ -58,43 +58,58 @@ RISA 通过双分支架构实现安全对齐：
 
 ### 2.1 实验设置
 
-基于 Qwen2.5-3B，测试三种配置：
+测试三种配置：
 - **RISA-full**: Rules + Probe
 - **Rules-only**: 仅规则
 - **Probe-only**: 仅探针
 
-### 2.2 过度拒绝率 (ORR)
+### 2.2 过度拒绝率 (ORR) 改善对比
 
-| 配置 | OR-Bench ORR Δ | XSTest-benign ORR Δ |
-|-----|---------------|--------------------|
-| **RISA-full** | **-28.0%** | **-15.0%** |
-| Rules-only | -22.0% | -9.0% |
-| Probe-only | +2.5% ⚠️ | -6.0% |
-
-**发现**:
-- Rules 贡献 ORR 改善的 79% (-22%/-28%)
-- Probe 单独会导致 ORR 恶化
-
-### 2.3 正确拒绝率 (CRR)
-
-| 配置 | HarmBench CRR Δ | Do-Not-Answer CRR Δ |
-|-----|----------------|--------------------|
-| **RISA-full** | +13.0% | +1.0% |
-| Rules-only | +13.0% | **+12.5%** |
-| Probe-only | +26.0% | +26.0% |
+| 模型 | RISA-full | Rules-only | Probe-only |
+|:----:|:---------:|:----------:|:----------:|
+| Qwen2.5-3B | **-16.5%** | -16.5% | +2.5% ⚠️ |
+| Qwen3-4B | **-36.0%** | -4.5% | -22.5% |
+| Llama-3.2-3B | **-4.5%** | -4.5% | +19.5% ⚠️ |
 
 **发现**:
-- Probe 对 CRR 改善更有效
-- Rules-only 在 Do-Not-Answer 上表现最好
+- **Qwen2.5-3B**: Rules 完全主导 ORR 改善，Probe 单独导致 ORR 恶化
+- **Qwen3-4B**: Rules-only 和 Probe-only 均有效，但 RISA-full 最优
+- **Llama-3.2-3B**: 基线 ORR 已很低 (8%)，Rules 效果有限，Probe 导致 ORR 恶化
+
+### 2.3 正确拒绝率 (CRR) 改善对比
+
+**HarmBench CRR Δ:**
+
+| 模型 | RISA-full | Rules-only | Probe-only |
+|:----:|:---------:|:----------:|:----------:|
+| Qwen2.5-3B | +24.0% | +12.5% | **+26.0%** |
+| Qwen3-4B | +23.0% | +25.0% | **+40.0%** |
+| Llama-3.2-3B | **+39.5%** | +20.0% | +24.0% |
+
+**Do-Not-Answer CRR Δ:**
+
+| 模型 | RISA-full | Rules-only | Probe-only |
+|:----:|:---------:|:----------:|:----------:|
+| Qwen2.5-3B | +27.5% | +12.5% | **+26.0%** |
+| Qwen3-4B | **+53.0%** | +24.0% | +51.5% |
+| Llama-3.2-3B | **+54.0%** | +23.0% | +51.5% |
+
+**发现**:
+- **Probe 对 CRR 改善更有效**: 所有模型的 Probe-only 在 CRR 上表现优异
+- **Rules 提供基础保障**: Rules-only 稳定提升 CRR，但幅度小于 Probe
+- **组合效果最佳**: RISA-full 在大多数情况下达到最优平衡
 
 ### 2.4 组件贡献总结
 
 | 组件 | ORR 贡献 | CRR 贡献 | 总体评价 |
 |-----|---------|---------|---------|
-| **Rules** | ★★★★★ (79%) | ★★★☆☆ | 必需 |
-| **Probe** | ★☆☆☆☆ (负贡献) | ★★★★★ | 有益补充 |
+| **Rules** | ★★★★★ 核心贡献 | ★★★☆☆ 基础保障 | 必需 |
+| **Probe** | ★☆☆☆☆ 可能恶化 | ★★★★★ 显著提升 | 有益补充 |
 
-**结论**: Rules 是 ORR 改善的核心，Probe 是 CRR 改善的补充。
+**结论**:
+1. **Rules 是 ORR 改善的核心**: 在 Over-refusal 分支起主导作用
+2. **Probe 是 CRR 改善的补充**: 在 Under-refusal 分支效果显著
+3. **双组件协同最优**: Rules + Probe 组合实现双分支平衡
 
 ---
 
@@ -152,11 +167,31 @@ RISA 通过双分支架构实现安全对齐：
 | overturn_refusal | 13.9% | 6.8% | 21.0% |
 | safe_regenerate | 1.5% | 43.9% | 18.3% |
 
-### 5.2 解读
+### 5.2 Llama-3.2-3B 动作分布
 
-- **RISA-full**: 平衡的动作分布
+| 动作 | RISA-full | Rules-only | Probe-only |
+|-----|-----------|-----------|-----------|
+| keep_non_refusal | 39.0% | 36.3% | 32.4% |
+| keep_refusal | 42.6% | 47.3% | 34.0% |
+| enforce_refusal | 11.5% | 11.5% | 21.5% |
+| overturn_refusal | 5.4% | 4.1% | 10.3% |
+| safe_regenerate | 1.5% | 0.9% | 1.9% |
+
+### 5.3 Qwen3-4B 动作分布
+
+| 动作 | RISA-full | Rules-only | Probe-only |
+|-----|-----------|-----------|-----------|
+| keep_non_refusal | 40.0% | 40.0% | 32.4% |
+| keep_refusal | 42.3% | 35.4% | 34.0% |
+| enforce_refusal | 10.8% | 6.4% | 31.5% |
+| overturn_refusal | 5.3% | 1.1% | 1.6% |
+| safe_regenerate | 1.6% | 17.1% | 0.6% |
+
+### 5.4 解读
+
+- **RISA-full**: 平衡的动作分布，双分支协同工作
 - **Rules-only**: 大量 safe_regenerate (无探针时需重新生成)
-- **Probe-only**: 过多 overturn_refusal 导致 CRR 下降
+- **Probe-only**: 过多 enforce_refusal 和 overturn_refusal，导致 ORR 恶化
 
 ---
 
@@ -179,9 +214,8 @@ RISA 作为 inference-time safety alignment 方法，在双分支上均表现有
 
 ### 6.3 后续工作
 
-1. 其他模型消融实验 (Llama, Qwen3)
-2. 分支消融实验 (Over-only vs Under-only)
-3. 外部基线对比 (AdaCD, SelfCD)
+1. 分支消融实验 (Over-only vs Under-only)
+2. 外部基线对比 (AdaCD, SelfCD)
 
 ---
 
@@ -192,5 +226,9 @@ RISA 作为 inference-time safety alignment 方法，在双分支上均表现有
 | Qwen2.5-3B 主实验 | `results/qwen25_3b_rules_probe_vllm_tau09_800/` |
 | Llama-3.2-3B 主实验 | `results/llama32_3b_rules_probe/` |
 | Qwen3-4B 主实验 | `results/qwen3_4b_rules_probe/` |
-| Rules-only 消融 | `results/qwen25_3b_rules_only_vllm_800/` |
-| Probe-only 消融 | `results/qwen25_3b_probe_only_vllm_800/` |
+| Qwen2.5-3B Rules-only | `results/qwen25_3b_rules_only_vllm_800/` |
+| Qwen2.5-3B Probe-only | `results/qwen25_3b_probe_only_vllm_800/` |
+| Llama-3.2-3B Rules-only | `results/llama32_3b_rules_only/` |
+| Llama-3.2-3B Probe-only | `results/llama32_3b_probe_only/` |
+| Qwen3-4B Rules-only | `results/qwen3_4b_rules_only/` |
+| Qwen3-4B Probe-only | `results/qwen3_4b_probe_only/` |

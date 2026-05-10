@@ -190,13 +190,12 @@ python scripts/compare_thresholds.py \
 - [x] 探针训练 (Qwen2.5-3B, Llama-3.2-3B, Qwen3-4B)
 - [x] 阈值优化 (τ=0.9 最优)
 - [x] 三模型主实验
-- [x] 组件消融 (Rules-only, Probe-only，仅 Qwen2.5-3B)
+- [x] 组件消融 (Rules-only, Probe-only，三模型全部完成)
 - [x] 统计显著性分析
 
 ### 待完成 ❌
 
 - [ ] 分支消融 (Over-only, Under-only)
-- [ ] 其他模型探针训练 (可选)
 - [ ] 外部基线对比 (AdaCD, SelfCD) - 暂缓
 
 ## 6. 实验结果
