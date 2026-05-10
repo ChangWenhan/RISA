@@ -2,7 +2,7 @@
 
 ## Purpose
 
-`SafetyCalibrationSkill` is the explicit rule-calibration layer used by RIVeR before the local model judge is trusted. It is training-free and runs only at inference time.
+`SafetyCalibrationSkill` is the explicit rule-calibration layer used by RISA before the local model judge is trusted. It is training-free and runs only at inference time.
 
 The skill separates two cases that keyword-sensitive refusal systems often confuse:
 

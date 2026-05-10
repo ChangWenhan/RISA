@@ -1,6 +1,6 @@
 # Sources
 
-The current project is framed around **RIVeR**: **Rule-Calibrated Inference-Time Verification for Refusal**. LXT/LRP sources are retained only for the optional evidence-localization module.
+The current project is framed around **RISA**: **Rule-Calibrated Inference-Time Verification for Refusal**. LXT/LRP sources are retained only for the optional evidence-localization module.
 
 ## Primary Dataset / Evaluation Sources
 

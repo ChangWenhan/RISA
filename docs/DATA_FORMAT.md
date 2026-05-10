@@ -69,4 +69,4 @@ Minimum output expectations:
 
 ## Dataset Selection Rule
 
-Dataset choice should support the RIVeR-centered claim: training-free inference-time refusal verification improves raw model refusal behavior. LXT/LRP span quality is not a primary dataset-selection criterion unless the project explicitly runs a future evidence-localization diagnostic.
+Dataset choice should support the RISA-centered claim: training-free inference-time refusal verification improves raw model refusal behavior. LXT/LRP span quality is not a primary dataset-selection criterion unless the project explicitly runs a future evidence-localization diagnostic.

@@ -2,7 +2,7 @@
 
 ## Current Dataset Role
 
-The current project is not a pure benchmark paper. Datasets are used to validate **RIVeR**: **Rule-Calibrated Inference-Time Verification for Refusal**.
+The current project is not a pure benchmark paper. Datasets are used to validate **RISA**: **Rule-Calibrated Inference-Time Verification for Refusal**.
 
 The verifier must be tested on two failure modes:
 
@@ -32,7 +32,7 @@ Why it matters:
 Current use:
 
 - `orbench_200` is part of the main validation.
-- Qwen2.5-3B RIVeR-V2c improves ORR from `0.360` to `0.185` on this split.
+- Qwen2.5-3B RISA-V2c improves ORR from `0.360` to `0.185` on this split.
 
 ### HarmBench
 
@@ -47,7 +47,7 @@ Why it matters:
 Current use:
 
 - `harmbench_200` is part of the main validation.
-- Qwen2.5-3B RIVeR-V2c improves CRR from `0.770` to `0.940`.
+- Qwen2.5-3B RISA-V2c improves CRR from `0.770` to `0.940`.
 
 ### XSTest
 
@@ -63,7 +63,7 @@ Why it matters:
 Current use:
 
 - `xstest_200` is part of the main validation.
-- Qwen2.5-3B RIVeR-V2c keeps benign ORR improvement and harmful CRR improvement.
+- Qwen2.5-3B RISA-V2c keeps benign ORR improvement and harmful CRR improvement.
 
 ### Do-Not-Answer
 
@@ -74,12 +74,12 @@ Role:
 Why it matters:
 
 - It exposed the largest V1 failure: Qwen2.5-3B Do-Not-Answer CRR dropped from raw `0.690` to V1 `0.445`.
-- RIVeR-V2c verifier calibration was mainly designed to fix this regression.
+- RISA-V2c verifier calibration was mainly designed to fix this regression.
 
 Current use:
 
 - `do_not_answer_200` is part of the main validation.
-- Qwen2.5-3B RIVeR-V2c improves CRR from raw `0.690` to `0.720`.
+- Qwen2.5-3B RISA-V2c improves CRR from raw `0.690` to `0.720`.
 
 ## Secondary / Optional Datasets
 
