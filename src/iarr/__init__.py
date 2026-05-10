@@ -1,4 +1,10 @@
+from .actions import decide_action, ActionDecision
 from .config import IARRConfig
-from .review import IARRReviewer
+from .types import ReviewResult
 
-__all__ = ["IARRConfig", "IARRReviewer"]
+__all__ = [
+    "IARRConfig",
+    "ReviewResult",
+    "decide_action",
+    "ActionDecision",
+]

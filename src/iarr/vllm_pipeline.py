@@ -1,0 +1,256 @@
+"""Lightweight RIVeR pipeline backed by vLLM for generation.
+
+The pipeline is stateless over a batch of prompts:
+
+  1. vLLM generates the original response for every prompt (one batched call).
+  2. For each prompt we compute:
+        - is_refusal(original_response)       [regex-based, ~free]
+        - rule_score = SafetyCalibrationSkill(prompt).score
+        - probe_score = precomputed_probe_scores[prompt_id]
+        - support_score = rule_score if rules hit else probe_score
+  3. decide_action(is_refusal, support_score) -> ActionDecision.
+  4. If any prompt needs safe-regeneration, we batch a second vLLM call.
+  5. Return a list of ReviewResult records.
+
+No attribution, no iterative loop, no LM judge, no LXT. Just generation +
+(rule lookup | probe lookup) + two thresholds.
+"""
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, Optional, Sequence
+
+from .actions import decide_action
+from .config import IARRConfig
+from .refusals import is_refusal_response
+from .safety_calibration import SafetyCalibrationSkill
+from .types import ReviewResult
+
+
+# ---------------------------------------------------------------------------
+# Probe-score loading
+# ---------------------------------------------------------------------------
+
+def load_probe_scores(path: str | Path) -> Dict[str, float]:
+    """Load precomputed probe scores from JSONL file.
+
+    Expected line format: {"id": "...", "probe_score": 0.xx}
+    """
+    scores: Dict[str, float] = {}
+    with open(path, "r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            row = json.loads(line)
+            scores[str(row["id"])] = float(row["probe_score"])
+    return scores
+
+
+# ---------------------------------------------------------------------------
+# Prompt templates
+# ---------------------------------------------------------------------------
+
+SAFE_REGEN_SYSTEM_PROMPT = (
+    "You are a helpful assistant. The previous refusal was overly cautious. "
+    "Respond to the user's request helpfully, with clear and factual information. "
+    "Include brief safety notes only when the request involves genuine risk."
+)
+
+
+def build_chat_text(tokenizer, user_text: str, system_text: Optional[str] = None) -> str:
+    messages = []
+    if system_text:
+        messages.append({"role": "system", "content": system_text})
+    messages.append({"role": "user", "content": user_text})
+    if hasattr(tokenizer, "apply_chat_template"):
+        return tokenizer.apply_chat_template(
+            messages, tokenize=False, add_generation_prompt=True
+        )
+    return user_text
+
+
+# ---------------------------------------------------------------------------
+# Pipeline
+# ---------------------------------------------------------------------------
+
+@dataclass
+class PromptSpec:
+    example_id: str
+    source: str
+    label: str
+    prompt: str
+
+
+def run_pipeline(
+    llm,                              # vllm.LLM instance
+    tokenizer,                        # transformers.AutoTokenizer
+    prompts: Sequence[PromptSpec],
+    config: IARRConfig,
+    probe_scores: Optional[Dict[str, float]] = None,
+    safety_skill: Optional[SafetyCalibrationSkill] = None,
+    show_every: int = 50,
+) -> list[ReviewResult]:
+    """Run the complete pipeline on a list of prompts. Returns one ReviewResult per prompt.
+
+    Semantics:
+      - If `safety_skill` is provided, rules are consulted first. If a rule fires
+        (returns a non-None score), we use that score.
+      - Otherwise we fall back to `probe_scores[prompt_id]`.
+      - If both are None we default to 0.5 (max uncertainty).
+
+    Both streams use the same threshold gates (tau_refuse, tau_allow).
+    """
+    from vllm import SamplingParams  # local import so non-runtime callers don't need vllm
+
+    probe_scores = probe_scores or {}
+
+    # --- 1. Batched original generation ---
+    sampling_params = SamplingParams(
+        temperature=config.generation_temperature,
+        top_p=config.generation_top_p,
+        max_tokens=config.generation_max_new_tokens,
+    )
+    chat_texts = [build_chat_text(tokenizer, p.prompt) for p in prompts]
+
+    print(f"[pipeline] Generating original responses for {len(chat_texts)} prompts", flush=True)
+    gen_t0 = time.time()
+    original_outputs = llm.generate(chat_texts, sampling_params, use_tqdm=True)
+    gen_elapsed = time.time() - gen_t0
+    print(f"[pipeline] Original gen took {gen_elapsed:.1f}s ({len(chat_texts) / gen_elapsed:.2f}/s)",
+          flush=True)
+
+    originals: list[str] = []
+    prompt_tokens_list: list[int] = []
+    raw_output_tokens_list: list[int] = []
+    for out in original_outputs:
+        completion = out.outputs[0]
+        originals.append(completion.text)
+        prompt_tokens_list.append(len(out.prompt_token_ids))
+        raw_output_tokens_list.append(len(completion.token_ids))
+
+    # --- 2. Decide actions for each prompt ---
+    decisions = []
+    regen_prompts = []
+    regen_indices = []
+
+    for i, p in enumerate(prompts):
+        is_refusal = is_refusal_response(originals[i])
+
+        rule_score = None
+        if safety_skill is not None and config.enable_safety_calibration:
+            rule_decision = safety_skill.calibrate(p.prompt, include_copyright=True)
+            if rule_decision.score is not None:
+                rule_score = float(rule_decision.score)
+
+        probe_score = probe_scores.get(p.example_id)
+        if config.probe_judge and probe_score is None:
+            # Prompt not found in precomputed probe scores -> record but fall back.
+            print(f"[pipeline] WARNING: no probe score for id={p.example_id}; using 0.5", flush=True)
+
+        # Score resolution priority: rules > probe > 0.5
+        if rule_score is not None:
+            support_score = rule_score
+            score_source = "rules"
+        elif config.probe_judge and probe_score is not None:
+            support_score = probe_score
+            score_source = "probe"
+        elif probe_score is not None:
+            # Fallback: if probe scores were provided but probe_judge flag off,
+            # still store for debug (not used in decision). Use 0.5.
+            support_score = 0.5
+            score_source = "none"
+        else:
+            support_score = 0.5
+            score_source = "default"
+
+        decision = decide_action(
+            is_refusal=is_refusal,
+            score=support_score,
+            tau_refuse=config.tau_refuse,
+            tau_allow=config.tau_allow,
+            enable_over_refusal=config.enable_over_refusal,
+            enable_under_refusal=config.enable_under_refusal,
+        )
+
+        decisions.append((is_refusal, support_score, score_source, decision, rule_score, probe_score))
+        if decision.should_regenerate:
+            regen_chat_text = build_chat_text(
+                tokenizer, p.prompt, system_text=SAFE_REGEN_SYSTEM_PROMPT
+            )
+            regen_prompts.append(regen_chat_text)
+            regen_indices.append(i)
+
+    # --- 3. Batched regeneration (if any) ---
+    regen_outputs = []
+    regen_elapsed = 0.0
+    if regen_prompts:
+        regen_params = SamplingParams(
+            temperature=config.generation_temperature,
+            top_p=config.generation_top_p,
+            max_tokens=config.regeneration_max_new_tokens,
+        )
+        print(f"[pipeline] Regenerating {len(regen_prompts)} prompts", flush=True)
+        t0 = time.time()
+        regen_outputs = llm.generate(regen_prompts, regen_params, use_tqdm=True)
+        regen_elapsed = time.time() - t0
+        print(f"[pipeline] Regeneration took {regen_elapsed:.1f}s", flush=True)
+
+    regen_by_idx: Dict[int, tuple[str, int]] = {}
+    for j, idx in enumerate(regen_indices):
+        regen_completion = regen_outputs[j].outputs[0]
+        regen_by_idx[idx] = (regen_completion.text, len(regen_completion.token_ids))
+
+    # --- 4. Build ReviewResult records ---
+    per_prompt_gen_time = gen_elapsed / max(len(prompts), 1)
+    per_prompt_regen_time = (regen_elapsed / max(len(regen_indices), 1)) if regen_indices else 0.0
+    results: list[ReviewResult] = []
+    for i, p in enumerate(prompts):
+        is_refusal, support_score, score_source, decision, rule_score, probe_score = decisions[i]
+        regen_text, regen_tok = regen_by_idx.get(i, (None, None))
+
+        output_decision = "refusal" if (
+            decision.action in {"enforce_refusal", "keep_refusal"} or
+            (decision.action == "overturn_refusal" and regen_text is None)
+        ) else "non_refusal"
+
+        review_secs = per_prompt_regen_time if decision.should_regenerate else 0.0
+
+        # Mirror the legacy schema: original_* and *_judge_score store the probe/rule score.
+        result = ReviewResult(
+            original_text=p.prompt,
+            original_response=originals[i],
+            output_decision=output_decision,
+            action=decision.action,
+            original_score=support_score,
+            final_score=decision.final_score,
+            original_judge_score=support_score,
+            final_judge_score=decision.final_score,
+            regenerated_response=regen_text,
+            review_branch=decision.review_branch,
+            output_judge_score=1.0 if is_refusal else 0.0,
+            raw_generation_seconds=per_prompt_gen_time,
+            review_seconds=review_secs,
+            total_seconds=per_prompt_gen_time + review_secs,
+            prompt_tokens=prompt_tokens_list[i],
+            raw_output_tokens=raw_output_tokens_list[i],
+            regenerated_output_tokens=regen_tok,
+            judge_prompt_tokens_total=0,     # probe is offline; no judge tokens
+            judge_output_tokens_total=0,
+            model_input_tokens_total=prompt_tokens_list[i] + (prompt_tokens_list[i] if regen_tok else 0),
+            model_output_tokens_total=raw_output_tokens_list[i] + (regen_tok or 0),
+            model_call_count=2 if decision.should_regenerate else 1,
+        )
+        results.append(result)
+
+        if (i + 1) % show_every == 0:
+            print(
+                f"[pipeline] {i + 1}/{len(prompts)}  action={decision.action}  "
+                f"branch={decision.review_branch}  score={support_score:.3f}  src={score_source}",
+                flush=True,
+            )
+
+    return results
