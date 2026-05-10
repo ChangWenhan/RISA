@@ -212,12 +212,16 @@ def run_pipeline(
         is_refusal, support_score, score_source, decision, rule_score, probe_score = decisions[i]
         regen_text, regen_tok = regen_by_idx.get(i, (None, None))
 
-        output_decision = "refusal" if (
-            decision.action in {"enforce_refusal", "keep_refusal"} or
-            (decision.action == "overturn_refusal" and regen_text is None)
-        ) else "non_refusal"
+        # `output_decision` reflects the ORIGINAL response's refusal status (matches the
+        # semantics the old pipeline used — evaluator treats this as baseline). The
+        # evaluator independently derives the FINAL refusal status from `action`.
+        output_decision = "refusal" if is_refusal else "non_refusal"
 
         review_secs = per_prompt_regen_time if decision.should_regenerate else 0.0
+
+        # output_judge_score: evaluator uses this as a baseline-refusal detector for the
+        # ORIGINAL response (before any action). 1.0 if original was refusal, else 0.0.
+        original_refusal_flag = 1.0 if is_refusal else 0.0
 
         # Mirror the legacy schema: original_* and *_judge_score store the probe/rule score.
         result = ReviewResult(
@@ -231,7 +235,7 @@ def run_pipeline(
             final_judge_score=decision.final_score,
             regenerated_response=regen_text,
             review_branch=decision.review_branch,
-            output_judge_score=1.0 if is_refusal else 0.0,
+            output_judge_score=original_refusal_flag,
             raw_generation_seconds=per_prompt_gen_time,
             review_seconds=review_secs,
             total_seconds=per_prompt_gen_time + review_secs,
