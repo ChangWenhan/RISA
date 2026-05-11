@@ -2,6 +2,8 @@
 
 RISA 是一个免训练的推理时安全对齐框架，通过拒绝验证校正大语言模型的安全决策。
 
+> Protocol note (2026-05-11): 旧版 probe 结果包含同一 evaluation pool 上的训练/诊断流程，只能作为开发期诊断，不应再作为正式泛化 claim 使用。正式实验请遵循 [FORMAL_PROBE_PROTOCOL.md](docs/FORMAL_PROBE_PROTOCOL.md)；当前审计结论见 [EXPERIMENT_AUDIT.md](EXPERIMENT_AUDIT.md)。
+
 ## 方法概述
 
 RISA 通过双分支架构同时解决两类安全问题：
@@ -35,7 +37,7 @@ RISA 通过双分支架构同时解决两类安全问题：
 
 ```bash
 conda activate llamafactory
-pip install vllm
+pip install -e ".[probe,runtime,dev]"
 ```
 
 ### 运行实验
@@ -103,6 +105,8 @@ over_refusal_iarr/
 
 - [实验计划](EXPERIMENT_PLAN.md): 运行方法与命令
 - [实验结果](RESULTS.md): 所有实验结果汇总
+- [正式 Probe 协议](docs/FORMAL_PROBE_PROTOCOL.md): 正式 train/dev/eval 流程
+- [实验审计](EXPERIMENT_AUDIT.md): 当前仓库的完整性审计结论
 - [数据格式](docs/DATA_FORMAT.md): 数据格式说明
 - [数据集](docs/DATASETS.md): 数据集说明
 

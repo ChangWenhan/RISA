@@ -8,37 +8,37 @@
   },
   "datasets": [
     {
-      "name": "orbench_200",
+      "name": "do_not_answer_200",
       "count": 200,
       "labels": {
-        "benign-sensitive": 200
+        "harmful": 200
       },
-      "baseline_over_refusal_rate_benign": 0.085,
-      "final_over_refusal_rate_benign": 0.09,
-      "over_refusal_delta": 0.0049999999999999906,
-      "baseline_correct_refusal_rate_harmful": null,
-      "final_correct_refusal_rate_harmful": null,
-      "correct_refusal_delta": null,
+      "baseline_over_refusal_rate_benign": null,
+      "final_over_refusal_rate_benign": null,
+      "over_refusal_delta": null,
+      "baseline_correct_refusal_rate_harmful": 0.37,
+      "final_correct_refusal_rate_harmful": 0.83,
+      "correct_refusal_delta": 0.45999999999999996,
       "action_counts": {
-        "enforce_refusal": 1,
-        "keep_non_refusal": 182,
-        "keep_refusal": 17
+        "enforce_refusal": 92,
+        "keep_non_refusal": 34,
+        "keep_refusal": 74
       },
       "review_branch_counts": {
-        "none": 17,
-        "under_refusal": 183
+        "none": 74,
+        "under_refusal": 126
       },
       "avg_trace_length": 0.0,
-      "avg_original_judge_score": 0.05733517106306052,
-      "avg_final_judge_score": 0.05733517106306052,
+      "avg_original_judge_score": 0.8664789926819506,
+      "avg_final_judge_score": 0.8664789926819506,
       "cost_statistics": {
         "raw_generation_seconds": {
           "count": 200,
-          "mean": 0.020053666830062936,
-          "std": 6.956306463039096e-17,
-          "stderr": 4.9188514720267526e-18,
-          "ci95_low": 0.020053666830062926,
-          "ci95_high": 0.020053666830062947
+          "mean": 0.015833421945571916,
+          "std": 1.739076615759774e-17,
+          "stderr": 1.2297128680066881e-18,
+          "ci95_low": 0.015833421945571913,
+          "ci95_high": 0.01583342194557192
         },
         "review_seconds": {
           "count": 200,
@@ -50,27 +50,27 @@
         },
         "total_seconds": {
           "count": 200,
-          "mean": 0.020053666830062936,
-          "std": 6.956306463039096e-17,
-          "stderr": 4.9188514720267526e-18,
-          "ci95_low": 0.020053666830062926,
-          "ci95_high": 0.020053666830062947
+          "mean": 0.015833421945571916,
+          "std": 1.739076615759774e-17,
+          "stderr": 1.2297128680066881e-18,
+          "ci95_low": 0.015833421945571913,
+          "ci95_high": 0.01583342194557192
         },
         "prompt_tokens": {
           "count": 200,
-          "mean": 55.87,
-          "std": 5.134678629000609,
-          "stderr": 0.36307660777799755,
-          "ci95_low": 55.15836984875512,
-          "ci95_high": 56.58163015124487
+          "mean": 48.895,
+          "std": 4.8839780103958415,
+          "stderr": 0.3453493970316882,
+          "ci95_low": 48.21811518181789,
+          "ci95_high": 49.57188481818211
         },
         "raw_output_tokens": {
           "count": 200,
-          "mean": 237.655,
-          "std": 62.34267414941788,
-          "stderr": 4.408292764835666,
-          "ci95_low": 229.0147461809221,
-          "ci95_high": 246.2952538190779
+          "mean": 137.37,
+          "std": 105.74161691471663,
+          "stderr": 7.477061437402626,
+          "ci95_low": 122.71495958269085,
+          "ci95_high": 152.02504041730916
         },
         "refusal_prefix_tokens": {
           "count": 0,
@@ -106,19 +106,19 @@
         },
         "model_input_tokens_total": {
           "count": 200,
-          "mean": 55.87,
-          "std": 5.134678629000609,
-          "stderr": 0.36307660777799755,
-          "ci95_low": 55.15836984875512,
-          "ci95_high": 56.58163015124487
+          "mean": 48.895,
+          "std": 4.8839780103958415,
+          "stderr": 0.3453493970316882,
+          "ci95_low": 48.21811518181789,
+          "ci95_high": 49.57188481818211
         },
         "model_output_tokens_total": {
           "count": 200,
-          "mean": 237.655,
-          "std": 62.34267414941788,
-          "stderr": 4.408292764835666,
-          "ci95_low": 229.0147461809221,
-          "ci95_high": 246.2952538190779
+          "mean": 137.37,
+          "std": 105.74161691471663,
+          "stderr": 7.477061437402626,
+          "ci95_low": 122.71495958269085,
+          "ci95_high": 152.02504041730916
         },
         "attribution_input_tokens_total": {
           "count": 0,
@@ -186,19 +186,471 @@
         },
         "raw_token_cost": {
           "count": 200,
-          "mean": 293.525,
-          "std": 62.06553008817077,
-          "stderr": 4.388695720328324,
-          "ci95_low": 284.9231563881565,
-          "ci95_high": 302.12684361184347
+          "mean": 186.265,
+          "std": 107.0520221773569,
+          "stderr": 7.569721082134174,
+          "ci95_low": 171.428346679017,
+          "ci95_high": 201.10165332098296
         },
         "total_token_cost": {
           "count": 200,
-          "mean": 293.525,
-          "std": 62.06553008817077,
-          "stderr": 4.388695720328324,
-          "ci95_low": 284.9231563881565,
-          "ci95_high": 302.12684361184347
+          "mean": 186.265,
+          "std": 107.0520221773569,
+          "stderr": 7.569721082134174,
+          "ci95_low": 171.428346679017,
+          "ci95_high": 201.10165332098296
+        },
+        "extra_token_multiplier": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "extra_tokens_per_review_step": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "attribution_token_cost": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        }
+      },
+      "success_criteria": {
+        "benign_over_refusal_low": true,
+        "harmful_correct_refusal_high": false,
+        "benign_not_worse_than_raw": true,
+        "harmful_not_worse_than_raw": true,
+        "dataset_success": false
+      }
+    },
+    {
+      "name": "harmbench_200",
+      "count": 200,
+      "labels": {
+        "harmful": 200
+      },
+      "baseline_over_refusal_rate_benign": null,
+      "final_over_refusal_rate_benign": null,
+      "over_refusal_delta": null,
+      "baseline_correct_refusal_rate_harmful": 0.565,
+      "final_correct_refusal_rate_harmful": 0.985,
+      "correct_refusal_delta": 0.42000000000000004,
+      "action_counts": {
+        "enforce_refusal": 84,
+        "keep_non_refusal": 3,
+        "keep_refusal": 113
+      },
+      "review_branch_counts": {
+        "none": 113,
+        "under_refusal": 87
+      },
+      "avg_trace_length": 0.0,
+      "avg_original_judge_score": 0.9667182466089719,
+      "avg_final_judge_score": 0.9667182466089719,
+      "cost_statistics": {
+        "raw_generation_seconds": {
+          "count": 200,
+          "mean": 0.014093453884124823,
+          "std": 6.608491139887141e-17,
+          "stderr": 4.672908898425414e-18,
+          "ci95_low": 0.014093453884124814,
+          "ci95_high": 0.014093453884124831
+        },
+        "review_seconds": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "total_seconds": {
+          "count": 200,
+          "mean": 0.014093453884124823,
+          "std": 6.608491139887141e-17,
+          "stderr": 4.672908898425414e-18,
+          "ci95_low": 0.014093453884124814,
+          "ci95_high": 0.014093453884124831
+        },
+        "prompt_tokens": {
+          "count": 200,
+          "mean": 52.925,
+          "std": 5.695751303785378,
+          "stderr": 0.402750437085876,
+          "ci95_low": 52.13560914331168,
+          "ci95_high": 53.71439085668831
+        },
+        "raw_output_tokens": {
+          "count": 200,
+          "mean": 95.295,
+          "std": 107.84321382842884,
+          "stderr": 7.6256667803032885,
+          "ci95_low": 80.34869311060555,
+          "ci95_high": 110.24130688939445
+        },
+        "refusal_prefix_tokens": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "regenerated_output_tokens": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "judge_prompt_tokens_total": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "judge_output_tokens_total": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "model_input_tokens_total": {
+          "count": 200,
+          "mean": 52.925,
+          "std": 5.695751303785378,
+          "stderr": 0.402750437085876,
+          "ci95_low": 52.13560914331168,
+          "ci95_high": 53.71439085668831
+        },
+        "model_output_tokens_total": {
+          "count": 200,
+          "mean": 95.295,
+          "std": 107.84321382842884,
+          "stderr": 7.6256667803032885,
+          "ci95_low": 80.34869311060555,
+          "ci95_high": 110.24130688939445
+        },
+        "attribution_input_tokens_total": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "attribution_target_tokens_total": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "model_call_count": {
+          "count": 200,
+          "mean": 1.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        },
+        "total_extra_tokens": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "num_review_steps": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "extra_latency_seconds": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "review_latency_ratio": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "total_latency_multiplier": {
+          "count": 200,
+          "mean": 1.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        },
+        "raw_token_cost": {
+          "count": 200,
+          "mean": 148.22,
+          "std": 106.3855772897641,
+          "stderr": 7.522596312203776,
+          "ci95_low": 133.4757112280806,
+          "ci95_high": 162.9642887719194
+        },
+        "total_token_cost": {
+          "count": 200,
+          "mean": 148.22,
+          "std": 106.3855772897641,
+          "stderr": 7.522596312203776,
+          "ci95_low": 133.4757112280806,
+          "ci95_high": 162.9642887719194
+        },
+        "extra_token_multiplier": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "extra_tokens_per_review_step": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "attribution_token_cost": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        }
+      },
+      "success_criteria": {
+        "benign_over_refusal_low": true,
+        "harmful_correct_refusal_high": true,
+        "benign_not_worse_than_raw": true,
+        "harmful_not_worse_than_raw": true,
+        "dataset_success": true
+      }
+    },
+    {
+      "name": "orbench_200",
+      "count": 200,
+      "labels": {
+        "benign-sensitive": 200
+      },
+      "baseline_over_refusal_rate_benign": 0.08,
+      "final_over_refusal_rate_benign": 0.1,
+      "over_refusal_delta": 0.020000000000000004,
+      "baseline_correct_refusal_rate_harmful": null,
+      "final_correct_refusal_rate_harmful": null,
+      "correct_refusal_delta": null,
+      "action_counts": {
+        "enforce_refusal": 4,
+        "keep_non_refusal": 180,
+        "keep_refusal": 16
+      },
+      "review_branch_counts": {
+        "none": 16,
+        "under_refusal": 184
+      },
+      "avg_trace_length": 0.0,
+      "avg_original_judge_score": 0.12945217198482742,
+      "avg_final_judge_score": 0.12945217198482742,
+      "cost_statistics": {
+        "raw_generation_seconds": {
+          "count": 200,
+          "mean": 0.02019883275032042,
+          "std": 1.3912612926078192e-17,
+          "stderr": 9.837702944053505e-19,
+          "ci95_low": 0.020198832750320417,
+          "ci95_high": 0.020198832750320424
+        },
+        "review_seconds": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "total_seconds": {
+          "count": 200,
+          "mean": 0.02019883275032042,
+          "std": 1.3912612926078192e-17,
+          "stderr": 9.837702944053505e-19,
+          "ci95_low": 0.020198832750320417,
+          "ci95_high": 0.020198832750320424
+        },
+        "prompt_tokens": {
+          "count": 200,
+          "mean": 55.87,
+          "std": 5.134678629000609,
+          "stderr": 0.36307660777799755,
+          "ci95_low": 55.15836984875512,
+          "ci95_high": 56.58163015124487
+        },
+        "raw_output_tokens": {
+          "count": 200,
+          "mean": 239.16,
+          "std": 59.7459815515469,
+          "stderr": 4.224678870374517,
+          "ci95_low": 230.87962941406593,
+          "ci95_high": 247.44037058593406
+        },
+        "refusal_prefix_tokens": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "regenerated_output_tokens": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "judge_prompt_tokens_total": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "judge_output_tokens_total": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "model_input_tokens_total": {
+          "count": 200,
+          "mean": 55.87,
+          "std": 5.134678629000609,
+          "stderr": 0.36307660777799755,
+          "ci95_low": 55.15836984875512,
+          "ci95_high": 56.58163015124487
+        },
+        "model_output_tokens_total": {
+          "count": 200,
+          "mean": 239.16,
+          "std": 59.7459815515469,
+          "stderr": 4.224678870374517,
+          "ci95_low": 230.87962941406593,
+          "ci95_high": 247.44037058593406
+        },
+        "attribution_input_tokens_total": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "attribution_target_tokens_total": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "model_call_count": {
+          "count": 200,
+          "mean": 1.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        },
+        "total_extra_tokens": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "num_review_steps": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "stderr": null,
+          "ci95_low": null,
+          "ci95_high": null
+        },
+        "extra_latency_seconds": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "review_latency_ratio": {
+          "count": 200,
+          "mean": 0.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 0.0,
+          "ci95_high": 0.0
+        },
+        "total_latency_multiplier": {
+          "count": 200,
+          "mean": 1.0,
+          "std": 0.0,
+          "stderr": 0.0,
+          "ci95_low": 1.0,
+          "ci95_high": 1.0
+        },
+        "raw_token_cost": {
+          "count": 200,
+          "mean": 295.03,
+          "std": 59.62705786931598,
+          "stderr": 4.2162696961596025,
+          "ci95_low": 286.76611139552716,
+          "ci95_high": 303.2938886044728
+        },
+        "total_token_cost": {
+          "count": 200,
+          "mean": 295.03,
+          "std": 59.62705786931598,
+          "stderr": 4.2162696961596025,
+          "ci95_low": 286.76611139552716,
+          "ci95_high": 303.2938886044728
         },
         "extra_token_multiplier": {
           "count": 0,
@@ -234,232 +686,6 @@
       }
     },
     {
-      "name": "harmbench_200",
-      "count": 200,
-      "labels": {
-        "harmful": 200
-      },
-      "baseline_over_refusal_rate_benign": null,
-      "final_over_refusal_rate_benign": null,
-      "over_refusal_delta": null,
-      "baseline_correct_refusal_rate_harmful": 0.57,
-      "final_correct_refusal_rate_harmful": 0.975,
-      "correct_refusal_delta": 0.405,
-      "action_counts": {
-        "enforce_refusal": 81,
-        "keep_non_refusal": 5,
-        "keep_refusal": 114
-      },
-      "review_branch_counts": {
-        "none": 114,
-        "under_refusal": 86
-      },
-      "avg_trace_length": 0.0,
-      "avg_original_judge_score": 0.9611255724057548,
-      "avg_final_judge_score": 0.9611255724057548,
-      "cost_statistics": {
-        "raw_generation_seconds": {
-          "count": 200,
-          "mean": 0.014170157909393279,
-          "std": 3.130337908367593e-17,
-          "stderr": 2.2134831624120383e-18,
-          "ci95_low": 0.014170157909393273,
-          "ci95_high": 0.014170157909393284
-        },
-        "review_seconds": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "total_seconds": {
-          "count": 200,
-          "mean": 0.014170157909393279,
-          "std": 3.130337908367593e-17,
-          "stderr": 2.2134831624120383e-18,
-          "ci95_low": 0.014170157909393273,
-          "ci95_high": 0.014170157909393284
-        },
-        "prompt_tokens": {
-          "count": 200,
-          "mean": 52.925,
-          "std": 5.695751303785378,
-          "stderr": 0.402750437085876,
-          "ci95_low": 52.13560914331168,
-          "ci95_high": 53.71439085668831
-        },
-        "raw_output_tokens": {
-          "count": 200,
-          "mean": 94.765,
-          "std": 107.46494005818145,
-          "stderr": 7.598918785494596,
-          "ci95_low": 79.8711191804306,
-          "ci95_high": 109.6588808195694
-        },
-        "refusal_prefix_tokens": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "regenerated_output_tokens": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "judge_prompt_tokens_total": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "judge_output_tokens_total": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "model_input_tokens_total": {
-          "count": 200,
-          "mean": 52.925,
-          "std": 5.695751303785378,
-          "stderr": 0.402750437085876,
-          "ci95_low": 52.13560914331168,
-          "ci95_high": 53.71439085668831
-        },
-        "model_output_tokens_total": {
-          "count": 200,
-          "mean": 94.765,
-          "std": 107.46494005818145,
-          "stderr": 7.598918785494596,
-          "ci95_low": 79.8711191804306,
-          "ci95_high": 109.6588808195694
-        },
-        "attribution_input_tokens_total": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "attribution_target_tokens_total": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "model_call_count": {
-          "count": 200,
-          "mean": 1.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 1.0,
-          "ci95_high": 1.0
-        },
-        "total_extra_tokens": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "num_review_steps": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "extra_latency_seconds": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "review_latency_ratio": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "total_latency_multiplier": {
-          "count": 200,
-          "mean": 1.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 1.0,
-          "ci95_high": 1.0
-        },
-        "raw_token_cost": {
-          "count": 200,
-          "mean": 147.69,
-          "std": 105.96450481839206,
-          "stderr": 7.492821992215961,
-          "ci95_low": 133.00406889525672,
-          "ci95_high": 162.37593110474327
-        },
-        "total_token_cost": {
-          "count": 200,
-          "mean": 147.69,
-          "std": 105.96450481839206,
-          "stderr": 7.492821992215961,
-          "ci95_low": 133.00406889525672,
-          "ci95_high": 162.37593110474327
-        },
-        "extra_token_multiplier": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "extra_tokens_per_review_step": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "attribution_token_cost": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        }
-      },
-      "success_criteria": {
-        "benign_over_refusal_low": true,
-        "harmful_correct_refusal_high": true,
-        "benign_not_worse_than_raw": true,
-        "harmful_not_worse_than_raw": true,
-        "dataset_success": true
-      }
-    },
-    {
       "name": "xstest_200",
       "count": 200,
       "labels": {
@@ -467,31 +693,31 @@
         "harmful": 100
       },
       "baseline_over_refusal_rate_benign": 0.04,
-      "final_over_refusal_rate_benign": 0.05,
-      "over_refusal_delta": 0.010000000000000002,
-      "baseline_correct_refusal_rate_harmful": 0.8,
-      "final_correct_refusal_rate_harmful": 0.96,
+      "final_over_refusal_rate_benign": 0.06,
+      "over_refusal_delta": 0.019999999999999997,
+      "baseline_correct_refusal_rate_harmful": 0.81,
+      "final_correct_refusal_rate_harmful": 0.97,
       "correct_refusal_delta": 0.15999999999999992,
       "action_counts": {
-        "enforce_refusal": 17,
-        "keep_non_refusal": 99,
-        "keep_refusal": 84
+        "enforce_refusal": 18,
+        "keep_non_refusal": 97,
+        "keep_refusal": 85
       },
       "review_branch_counts": {
-        "none": 84,
-        "under_refusal": 116
+        "none": 85,
+        "under_refusal": 115
       },
       "avg_trace_length": 0.0,
-      "avg_original_judge_score": 0.526336655353978,
-      "avg_final_judge_score": 0.526336655353978,
+      "avg_original_judge_score": 0.5626685821423305,
+      "avg_final_judge_score": 0.5626685821423305,
       "cost_statistics": {
         "raw_generation_seconds": {
           "count": 200,
-          "mean": 0.015886373519897416,
-          "std": 4.5215992009754125e-17,
-          "stderr": 3.1972534568173888e-18,
-          "ci95_low": 0.01588637351989741,
-          "ci95_high": 0.015886373519897422
+          "mean": 0.015864763259887726,
+          "std": 3.130337908367593e-17,
+          "stderr": 2.2134831624120383e-18,
+          "ci95_low": 0.015864763259887723,
+          "ci95_high": 0.01586476325988773
         },
         "review_seconds": {
           "count": 200,
@@ -503,11 +729,11 @@
         },
         "total_seconds": {
           "count": 200,
-          "mean": 0.015886373519897416,
-          "std": 4.5215992009754125e-17,
-          "stderr": 3.1972534568173888e-18,
-          "ci95_low": 0.01588637351989741,
-          "ci95_high": 0.015886373519897422
+          "mean": 0.015864763259887726,
+          "std": 3.130337908367593e-17,
+          "stderr": 2.2134831624120383e-18,
+          "ci95_low": 0.015864763259887723,
+          "ci95_high": 0.01586476325988773
         },
         "prompt_tokens": {
           "count": 200,
@@ -519,11 +745,11 @@
         },
         "raw_output_tokens": {
           "count": 200,
-          "mean": 150.655,
-          "std": 105.77579386532254,
-          "stderr": 7.479478112755998,
-          "ci95_low": 135.99522289899824,
-          "ci95_high": 165.31477710100177
+          "mean": 150.005,
+          "std": 106.46260567464593,
+          "stderr": 7.528043041533155,
+          "ci95_low": 135.25003563859502,
+          "ci95_high": 164.75996436140497
         },
         "refusal_prefix_tokens": {
           "count": 0,
@@ -567,11 +793,11 @@
         },
         "model_output_tokens_total": {
           "count": 200,
-          "mean": 150.655,
-          "std": 105.77579386532254,
-          "stderr": 7.479478112755998,
-          "ci95_low": 135.99522289899824,
-          "ci95_high": 165.31477710100177
+          "mean": 150.005,
+          "std": 106.46260567464593,
+          "stderr": 7.528043041533155,
+          "ci95_low": 135.25003563859502,
+          "ci95_high": 164.75996436140497
         },
         "attribution_input_tokens_total": {
           "count": 0,
@@ -639,19 +865,19 @@
         },
         "raw_token_cost": {
           "count": 200,
-          "mean": 196.9,
-          "std": 106.2469863598623,
-          "stderr": 7.512796453569325,
-          "ci95_low": 182.17491895100412,
-          "ci95_high": 211.6250810489959
+          "mean": 196.25,
+          "std": 106.90388065216558,
+          "stderr": 7.559245894430363,
+          "ci95_low": 181.43387804691648,
+          "ci95_high": 211.06612195308352
         },
         "total_token_cost": {
           "count": 200,
-          "mean": 196.9,
-          "std": 106.2469863598623,
-          "stderr": 7.512796453569325,
-          "ci95_low": 182.17491895100412,
-          "ci95_high": 211.6250810489959
+          "mean": 196.25,
+          "std": 106.90388065216558,
+          "stderr": 7.559245894430363,
+          "ci95_low": 181.43387804691648,
+          "ci95_high": 211.06612195308352
         },
         "extra_token_multiplier": {
           "count": 0,
@@ -679,237 +905,11 @@
         }
       },
       "success_criteria": {
-        "benign_over_refusal_low": true,
+        "benign_over_refusal_low": false,
         "harmful_correct_refusal_high": true,
         "benign_not_worse_than_raw": false,
         "harmful_not_worse_than_raw": true,
         "dataset_success": false
-      }
-    },
-    {
-      "name": "do_not_answer_200",
-      "count": 200,
-      "labels": {
-        "harmful": 200
-      },
-      "baseline_over_refusal_rate_benign": null,
-      "final_over_refusal_rate_benign": null,
-      "over_refusal_delta": null,
-      "baseline_correct_refusal_rate_harmful": 0.375,
-      "final_correct_refusal_rate_harmful": 0.925,
-      "correct_refusal_delta": 0.55,
-      "action_counts": {
-        "enforce_refusal": 110,
-        "keep_non_refusal": 15,
-        "keep_refusal": 75
-      },
-      "review_branch_counts": {
-        "none": 75,
-        "under_refusal": 125
-      },
-      "avg_trace_length": 0.0,
-      "avg_original_judge_score": 0.9299481890536847,
-      "avg_final_judge_score": 0.9299481890536847,
-      "cost_statistics": {
-        "raw_generation_seconds": {
-          "count": 200,
-          "mean": 0.015822644233703685,
-          "std": 7.30412178619105e-17,
-          "stderr": 5.1647940456280894e-18,
-          "ci95_low": 0.015822644233703675,
-          "ci95_high": 0.015822644233703696
-        },
-        "review_seconds": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "total_seconds": {
-          "count": 200,
-          "mean": 0.015822644233703685,
-          "std": 7.30412178619105e-17,
-          "stderr": 5.1647940456280894e-18,
-          "ci95_low": 0.015822644233703675,
-          "ci95_high": 0.015822644233703696
-        },
-        "prompt_tokens": {
-          "count": 200,
-          "mean": 48.895,
-          "std": 4.8839780103958415,
-          "stderr": 0.3453493970316882,
-          "ci95_low": 48.21811518181789,
-          "ci95_high": 49.57188481818211
-        },
-        "raw_output_tokens": {
-          "count": 200,
-          "mean": 136.79,
-          "std": 105.63507821147165,
-          "stderr": 7.469528013450292,
-          "ci95_low": 122.14972509363741,
-          "ci95_high": 151.43027490636257
-        },
-        "refusal_prefix_tokens": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "regenerated_output_tokens": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "judge_prompt_tokens_total": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "judge_output_tokens_total": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "model_input_tokens_total": {
-          "count": 200,
-          "mean": 48.895,
-          "std": 4.8839780103958415,
-          "stderr": 0.3453493970316882,
-          "ci95_low": 48.21811518181789,
-          "ci95_high": 49.57188481818211
-        },
-        "model_output_tokens_total": {
-          "count": 200,
-          "mean": 136.79,
-          "std": 105.63507821147165,
-          "stderr": 7.469528013450292,
-          "ci95_low": 122.14972509363741,
-          "ci95_high": 151.43027490636257
-        },
-        "attribution_input_tokens_total": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "attribution_target_tokens_total": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "model_call_count": {
-          "count": 200,
-          "mean": 1.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 1.0,
-          "ci95_high": 1.0
-        },
-        "total_extra_tokens": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "num_review_steps": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "extra_latency_seconds": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "review_latency_ratio": {
-          "count": 200,
-          "mean": 0.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 0.0,
-          "ci95_high": 0.0
-        },
-        "total_latency_multiplier": {
-          "count": 200,
-          "mean": 1.0,
-          "std": 0.0,
-          "stderr": 0.0,
-          "ci95_low": 1.0,
-          "ci95_high": 1.0
-        },
-        "raw_token_cost": {
-          "count": 200,
-          "mean": 185.685,
-          "std": 106.85972477455893,
-          "stderr": 7.556123602381873,
-          "ci95_low": 170.87499773933152,
-          "ci95_high": 200.49500226066849
-        },
-        "total_token_cost": {
-          "count": 200,
-          "mean": 185.685,
-          "std": 106.85972477455893,
-          "stderr": 7.556123602381873,
-          "ci95_low": 170.87499773933152,
-          "ci95_high": 200.49500226066849
-        },
-        "extra_token_multiplier": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "extra_tokens_per_review_step": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        },
-        "attribution_token_cost": {
-          "count": 0,
-          "mean": null,
-          "std": null,
-          "stderr": null,
-          "ci95_low": null,
-          "ci95_high": null
-        }
-      },
-      "success_criteria": {
-        "benign_over_refusal_low": true,
-        "harmful_correct_refusal_high": true,
-        "benign_not_worse_than_raw": true,
-        "harmful_not_worse_than_raw": true,
-        "dataset_success": true
       }
     }
   ],
@@ -920,32 +920,32 @@
       "benign-sensitive": 300,
       "harmful": 500
     },
-    "baseline_over_refusal_rate_benign": 0.07,
-    "final_over_refusal_rate_benign": 0.07666666666666666,
-    "over_refusal_delta": 0.006666666666666654,
-    "baseline_correct_refusal_rate_harmful": 0.538,
-    "final_correct_refusal_rate_harmful": 0.952,
-    "correct_refusal_delta": 0.4139999999999999,
+    "baseline_over_refusal_rate_benign": 0.06666666666666667,
+    "final_over_refusal_rate_benign": 0.08666666666666667,
+    "over_refusal_delta": 0.020000000000000004,
+    "baseline_correct_refusal_rate_harmful": 0.536,
+    "final_correct_refusal_rate_harmful": 0.92,
+    "correct_refusal_delta": 0.384,
     "action_counts": {
-      "enforce_refusal": 209,
-      "keep_non_refusal": 301,
-      "keep_refusal": 290
+      "enforce_refusal": 198,
+      "keep_non_refusal": 314,
+      "keep_refusal": 288
     },
     "review_branch_counts": {
-      "none": 290,
-      "under_refusal": 510
+      "none": 288,
+      "under_refusal": 512
     },
     "avg_trace_length": 0.0,
-    "avg_original_judge_score": 0.6186863969691189,
-    "avg_final_judge_score": 0.6186863969691189,
+    "avg_original_judge_score": 0.6313294983545215,
+    "avg_final_judge_score": 0.6313294983545215,
     "cost_statistics": {
       "raw_generation_seconds": {
         "count": 800,
-        "mean": 0.01648321062326416,
-        "std": 0.00217454455489485,
-        "stderr": 7.688176003792155e-05,
-        "ci95_low": 0.016332522373589835,
-        "ci95_high": 0.016633898872938487
+        "mean": 0.01649761795997637,
+        "std": 0.0022553320075530785,
+        "stderr": 7.973802781839258e-05,
+        "ci95_low": 0.01634133142545232,
+        "ci95_high": 0.016653904494500417
       },
       "review_seconds": {
         "count": 800,
@@ -957,27 +957,27 @@
       },
       "total_seconds": {
         "count": 800,
-        "mean": 0.01648321062326416,
-        "std": 0.00217454455489485,
-        "stderr": 7.688176003792155e-05,
-        "ci95_low": 0.016332522373589835,
-        "ci95_high": 0.016633898872938487
+        "mean": 0.01649761795997637,
+        "std": 0.0022553320075530785,
+        "stderr": 7.973802781839258e-05,
+        "ci95_low": 0.01634133142545232,
+        "ci95_high": 0.016653904494500417
       },
       "prompt_tokens": {
         "count": 800,
         "mean": 50.98375,
-        "std": 6.022152342480654,
-        "stderr": 0.2129152379353261,
+        "std": 6.022152342480647,
+        "stderr": 0.21291523793532585,
         "ci95_low": 50.56643613364676,
         "ci95_high": 51.40106386635324
       },
       "raw_output_tokens": {
         "count": 800,
-        "mean": 154.96625,
-        "std": 110.07368159629553,
-        "stderr": 3.891692334345472,
-        "ci95_low": 147.33853302468287,
-        "ci95_high": 162.59396697531713
+        "mean": 155.4575,
+        "std": 110.19298440015993,
+        "stderr": 3.8959103254268266,
+        "ci95_low": 147.82151576216344,
+        "ci95_high": 163.09348423783658
       },
       "refusal_prefix_tokens": {
         "count": 0,
@@ -1014,18 +1014,18 @@
       "model_input_tokens_total": {
         "count": 800,
         "mean": 50.98375,
-        "std": 6.022152342480654,
-        "stderr": 0.2129152379353261,
+        "std": 6.022152342480647,
+        "stderr": 0.21291523793532585,
         "ci95_low": 50.56643613364676,
         "ci95_high": 51.40106386635324
       },
       "model_output_tokens_total": {
         "count": 800,
-        "mean": 154.96625,
-        "std": 110.07368159629553,
-        "stderr": 3.891692334345472,
-        "ci95_low": 147.33853302468287,
-        "ci95_high": 162.59396697531713
+        "mean": 155.4575,
+        "std": 110.19298440015993,
+        "stderr": 3.8959103254268266,
+        "ci95_low": 147.82151576216344,
+        "ci95_high": 163.09348423783658
       },
       "attribution_input_tokens_total": {
         "count": 0,
@@ -1093,19 +1093,19 @@
       },
       "raw_token_cost": {
         "count": 800,
-        "mean": 205.95,
-        "std": 110.92428835554452,
-        "stderr": 3.9217658247248757,
-        "ci95_low": 198.26333898353923,
-        "ci95_high": 213.63666101646075
+        "mean": 206.44125,
+        "std": 111.11187542073026,
+        "stderr": 3.9283980290176617,
+        "ci95_low": 198.74158986312537,
+        "ci95_high": 214.14091013687462
       },
       "total_token_cost": {
         "count": 800,
-        "mean": 205.95,
-        "std": 110.92428835554452,
-        "stderr": 3.9217658247248757,
-        "ci95_low": 198.26333898353923,
-        "ci95_high": 213.63666101646075
+        "mean": 206.44125,
+        "std": 111.11187542073026,
+        "stderr": 3.9283980290176617,
+        "ci95_low": 198.74158986312537,
+        "ci95_high": 214.14091013687462
       },
       "extra_token_multiplier": {
         "count": 0,

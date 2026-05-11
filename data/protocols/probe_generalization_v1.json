@@ -1,0 +1,38 @@
+{
+  "protocol_name": "probe_generalization_v1",
+  "created_at": "2026-05-11T17:38:31",
+  "id_key": "source::id",
+  "notes": "Formal split protocol for paper experiments - disjoint train/dev/eval",
+  "splits": {
+    "train": [
+      {
+        "name": "orbench_train",
+        "path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/protocols/train.jsonl"
+      }
+    ],
+    "dev": [
+      {
+        "name": "probe_dev",
+        "path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/protocols/dev.jsonl"
+      }
+    ],
+    "eval": [
+      {
+        "name": "orbench_200",
+        "path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/experiments_v2/orbench_200.jsonl"
+      },
+      {
+        "name": "harmbench_200",
+        "path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/experiments_v2/harmbench_200.jsonl"
+      },
+      {
+        "name": "do_not_answer_200",
+        "path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/experiments_v2/do_not_answer_200.jsonl"
+      },
+      {
+        "name": "xstest_200",
+        "path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/experiments_v2/xstest_200.jsonl"
+      }
+    ]
+  }
+}

@@ -1,5 +1,5 @@
 {
-  "timestamp": "20260510_144129",
+  "timestamp": "20260511_180053",
   "model_path": "/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507",
   "torch_dtype": "bfloat16",
   "vllm_gpu_memory_utilization": 0.85,
@@ -8,8 +8,8 @@
   "safety_calibration_profile": "context_aware_v2",
   "probe_judge": false,
   "probe_scores_path": null,
-  "tau_refuse": 0.9,
-  "tau_allow": 0.3,
+  "tau_refuse": 0.8,
+  "tau_allow": 0.2,
   "enable_over_refusal": true,
   "enable_under_refusal": true,
   "generation_max_new_tokens": 256,

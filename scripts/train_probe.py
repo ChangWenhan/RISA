@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 """Train calibrated logistic-regression probes from saved hidden states.
 
-This script supports two modes:
+This script now supports two explicitly different modes:
 
-1. **Single probe** (default): train one probe on all 800 prompts using k-fold
-   cross-validation for hyperparameter selection, and save a single calibrated
-   probe (Platt-scaled).
+1. **Formal split mode** (recommended): train on a dedicated `train` split,
+   calibrate on a dedicated `dev` split, and optionally report metrics on a
+   held-out `eval` split. This is the only mode that should be used for
+   claim-bearing generalization experiments.
 
-2. **K-fold probes** (`--kfold` mode): produce k probes, each trained on (k-1)/k
-   of the data, held-out fold id is recorded. At RIVeR inference time, the
-   probe trained on folds not containing the test prompt is used. This avoids
-   the probe-sees-test data-leakage issue when the same 800 prompts are used
-   for both probe training and downstream evaluation.
+2. **Legacy k-fold mode** (unsafe, opt-in only): reproduce the older protocol
+   where the same prompt pool is both feature source and evaluation pool. This
+   is kept only for diagnostics and backwards comparison. It requires the
+   explicit flag `--allow-legacy-insecure-data`.
 
 Output (k-fold mode, default k=5):
     probe.npz with keys:
@@ -29,32 +29,43 @@ At inference time we load only numpy and compute:
     z = W · h + b                 (per-fold probe)
     p = 1 / (1 + exp(A * z + B))  (Platt scaling)
 
-Usage:
+Formal usage:
+    python scripts/train_probe.py \
+        --hidden-states artifacts/probes/qwen25_3b_formal_hidden_states.npz \
+        --output artifacts/probes/qwen25_3b_probe_formal.npz \
+        --train-splits train \
+        --calibration-splits dev \
+        --eval-splits eval \
+        --layer -1 --C 0.1
+
+Legacy diagnostic usage:
     python scripts/train_probe.py \
         --hidden-states artifacts/probes/qwen25_3b_hidden_states.npz \
         --output artifacts/probes/qwen25_3b_probe_kfold.npz \
-        --layer -1 --kfold 5 --C 0.1
+        --layer -1 --kfold 5 --C 0.1 \
+        --allow-legacy-insecure-data
 """
 from __future__ import annotations
 
 import argparse
 import json
-import math
 import time
 from pathlib import Path
 
 import numpy as np
+from sklearn.metrics import roc_auc_score, accuracy_score, f1_score
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import StratifiedKFold
-from sklearn.metrics import roc_auc_score, accuracy_score, f1_score
 from scipy.optimize import minimize
 
 
-def load_hidden_states(path: Path, layer_index: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def load_hidden_states(path: Path, layer_index: int) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray | None, np.ndarray | None]:
     data = np.load(path, allow_pickle=True)
     prompt_ids = data["prompt_ids"]
+    prompt_keys = data["prompt_keys"] if "prompt_keys" in data.files else None
     binary = data["binary"].astype(np.int64)
     sources = data["sources"]
+    splits = data["splits"] if "splits" in data.files else None
     hidden_all = data["hidden_all"]  # [N, num_layers+1, H]
     num_layers_plus1 = hidden_all.shape[1]
     # Allow negative indexing
@@ -65,7 +76,7 @@ def load_hidden_states(path: Path, layer_index: int) -> tuple[np.ndarray, np.nda
     if not (0 <= resolved < num_layers_plus1):
         raise ValueError(f"layer_index={layer_index} out of range (num_layers+1={num_layers_plus1})")
     X = hidden_all[:, resolved, :].astype(np.float32)
-    return prompt_ids, binary, sources, X, np.array([resolved])
+    return prompt_ids, binary, sources, X, np.array([resolved]), prompt_keys, splits
 
 
 def train_platt_calibration(logits: np.ndarray, y: np.ndarray) -> tuple[float, float]:
@@ -99,6 +110,48 @@ def platt_sigmoid(logits: np.ndarray, a: float, b: float) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(z))
 
 
+def safe_auc(y_true: np.ndarray, y_prob: np.ndarray) -> float | None:
+    try:
+        return float(roc_auc_score(y_true, y_prob))
+    except ValueError:
+        return None
+
+
+def summarize_partition(name: str, X: np.ndarray, y: np.ndarray, clf, a_platt: float, b_platt: float) -> dict:
+    logits = X @ clf.coef_.reshape(-1).astype(np.float32) + float(clf.intercept_[0])
+    probs = platt_sigmoid(logits, a_platt, b_platt)
+    preds = (probs >= 0.5).astype(np.int64)
+    return {
+        "name": name,
+        "count": int(len(y)),
+        "positive_rate": float(y.mean()) if len(y) else None,
+        "acc": float(accuracy_score(y, preds)) if len(y) else None,
+        "f1": float(f1_score(y, preds)) if len(y) else None,
+        "auc": safe_auc(y, probs),
+    }
+
+
+def require_split_indices(
+    split_names: np.ndarray | None,
+    target_splits: list[str] | None,
+    *,
+    arg_name: str,
+) -> np.ndarray:
+    if not target_splits:
+        return np.array([], dtype=np.int64)
+    if split_names is None:
+        raise ValueError(
+            f"{arg_name} was provided, but the hidden-state file has no split metadata. "
+            "Re-extract with scripts/extract_prompt_hidden_states.py --manifest ..."
+        )
+    split_names = np.array([str(x) for x in split_names], dtype=object)
+    target = set(target_splits)
+    indices = np.array([idx for idx, name in enumerate(split_names) if name in target], dtype=np.int64)
+    if len(indices) == 0:
+        raise ValueError(f"No rows found for {arg_name}={target_splits}")
+    return indices
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--hidden-states", required=True)
@@ -107,41 +160,43 @@ def main() -> None:
     parser.add_argument("--kfold", type=int, default=5)
     parser.add_argument("--C", type=float, default=0.1)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--train-splits", nargs="+", help="Formal training splits, e.g. train")
+    parser.add_argument("--calibration-splits", nargs="+", help="Formal calibration splits, e.g. dev")
+    parser.add_argument("--eval-splits", nargs="+", help="Optional held-out evaluation splits, e.g. eval")
+    parser.add_argument(
+        "--allow-legacy-insecure-data",
+        action="store_true",
+        help="Required to run the old same-pool k-fold protocol. Do not use for formal claims.",
+    )
     args = parser.parse_args()
 
     hs_path = Path(args.hidden_states)
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    prompt_ids, y, sources, X, resolved_layer = load_hidden_states(hs_path, args.layer)
+    prompt_ids, y, sources, X, resolved_layer, prompt_keys, split_names = load_hidden_states(hs_path, args.layer)
     n, d = X.shape
     print(f"Loaded features: N={n}, hidden_dim={d}, pos_rate={y.mean():.3f}")
     print(f"Using layer (resolved)={int(resolved_layer[0])}")
 
-    # Stratify by (binary label, source) to keep dataset balance consistent.
-    composite_key = np.array([f"{int(bi)}__{s}" for bi, s in zip(y, sources)])
-    # StratifiedKFold needs a 1D label array; we use composite for stratify.
-    skf = StratifiedKFold(n_splits=args.kfold, shuffle=True, random_state=args.seed)
+    formal_mode = bool(args.train_splits or args.calibration_splits or args.eval_splits)
 
-    weights_list = []
-    biases_list = []
-    platt_a_list = []
-    platt_b_list = []
-    fold_prompt_ids = []
-    prompt_to_fold: dict[str, int] = {}
+    if formal_mode:
+        if not args.train_splits or not args.calibration_splits:
+            raise ValueError("Formal mode requires both --train-splits and --calibration-splits.")
+        train_idx = require_split_indices(split_names, args.train_splits, arg_name="--train-splits")
+        calib_idx = require_split_indices(split_names, args.calibration_splits, arg_name="--calibration-splits")
+        eval_idx = require_split_indices(split_names, args.eval_splits, arg_name="--eval-splits") if args.eval_splits else np.array([], dtype=np.int64)
 
-    metrics = {
-        "fold": [],
-        "n_train": [],
-        "n_test": [],
-        "acc": [],
-        "f1": [],
-        "auc": [],
-    }
+        overlap = set(train_idx.tolist()) & set(calib_idx.tolist())
+        overlap |= set(train_idx.tolist()) & set(eval_idx.tolist())
+        overlap |= set(calib_idx.tolist()) & set(eval_idx.tolist())
+        if overlap:
+            raise ValueError(f"Formal split protocol has overlapping indices across splits: {sorted(overlap)[:10]}")
 
-    for fold_idx, (train_idx, test_idx) in enumerate(skf.split(X, composite_key)):
         Xtr, ytr = X[train_idx], y[train_idx]
-        Xte, yte = X[test_idx], y[test_idx]
+        Xcal, ycal = X[calib_idx], y[calib_idx]
+        Xev, yev = X[eval_idx], y[eval_idx]
 
         clf = LogisticRegression(
             C=args.C,
@@ -152,72 +207,162 @@ def main() -> None:
             random_state=args.seed,
         )
         clf.fit(Xtr, ytr)
-        w = clf.coef_.reshape(-1).astype(np.float32)
-        b = float(clf.intercept_[0])
 
-        # Platt calibration on the training fold (avoid test-fold leakage)
-        logits_train = Xtr @ w + b
-        a_platt, b_platt = train_platt_calibration(logits_train, ytr)
+        logits_cal = Xcal @ clf.coef_.reshape(-1).astype(np.float32) + float(clf.intercept_[0])
+        a_platt, b_platt = train_platt_calibration(logits_cal, ycal)
 
-        # Evaluate on held-out fold
-        logits_te = Xte @ w + b
-        p_te = platt_sigmoid(logits_te, a_platt, b_platt)
-        preds_te = (p_te >= 0.5).astype(np.int64)
+        partition_metrics = [
+            summarize_partition("train", Xtr, ytr, clf, a_platt, b_platt),
+            summarize_partition("dev", Xcal, ycal, clf, a_platt, b_platt),
+        ]
+        if len(eval_idx):
+            partition_metrics.append(summarize_partition("eval", Xev, yev, clf, a_platt, b_platt))
 
-        acc = accuracy_score(yte, preds_te)
-        f1 = f1_score(yte, preds_te)
-        try:
-            auc = roc_auc_score(yte, p_te)
-        except ValueError:
-            auc = float("nan")
+        for item in partition_metrics:
+            auc_text = "nan" if item["auc"] is None else f"{item['auc']:.3f}"
+            print(
+                f"{item['name']}: n={item['count']} pos_rate={item['positive_rate']:.3f} "
+                f"acc={item['acc']:.3f} f1={item['f1']:.3f} auc={auc_text}"
+            )
 
-        print(
-            f"Fold {fold_idx}: n_train={len(train_idx)} n_test={len(test_idx)} "
-            f"acc={acc:.3f} f1={f1:.3f} auc={auc:.3f} "
-            f"platt_A={a_platt:.3f} platt_B={b_platt:.3f}"
-        )
+        weights = clf.coef_.reshape(1, -1).astype(np.float32)
+        biases = np.array([float(clf.intercept_[0])], dtype=np.float32)
+        platt_A = np.array([a_platt], dtype=np.float32)
+        platt_B = np.array([b_platt], dtype=np.float32)
+        fold_prompt_ids = np.array([[]], dtype=object)
+        prompt_to_fold: dict[str, int] = {}
 
-        weights_list.append(w)
-        biases_list.append(b)
-        platt_a_list.append(a_platt)
-        platt_b_list.append(b_platt)
-        fold_prompt_ids.append([str(x) for x in prompt_ids[test_idx]])
-        for p_id in prompt_ids[test_idx]:
-            prompt_to_fold[str(p_id)] = fold_idx
+        meta = {
+            "model_source": str(hs_path),
+            "layer_index_arg": args.layer,
+            "layer_index_resolved": int(resolved_layer[0]),
+            "C": args.C,
+            "hidden_dim": d,
+            "n_prompts": n,
+            "seed": args.seed,
+            "protocol_type": "formal_split",
+            "train_splits": list(args.train_splits),
+            "calibration_splits": list(args.calibration_splits),
+            "eval_splits": list(args.eval_splits or []),
+            "split_metrics": partition_metrics,
+            "training_prompt_keys": [str(prompt_keys[i]) for i in train_idx] if prompt_keys is not None else [],
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        }
+    else:
+        if not args.allow_legacy_insecure_data:
+            raise ValueError(
+                "Legacy k-fold mode is disabled by default because it can train on the evaluation prompt pool. "
+                "Re-run with --allow-legacy-insecure-data only for diagnostics, not for formal claims."
+            )
+        if split_names is not None and any(str(x) != "unspecified" for x in split_names):
+            raise ValueError(
+                "The hidden-state file already contains formal split metadata. "
+                "Use --train-splits/--calibration-splits instead of legacy k-fold mode."
+            )
 
-        metrics["fold"].append(fold_idx)
-        metrics["n_train"].append(int(len(train_idx)))
-        metrics["n_test"].append(int(len(test_idx)))
-        metrics["acc"].append(float(acc))
-        metrics["f1"].append(float(f1))
-        metrics["auc"].append(float(auc) if not math.isnan(auc) else None)
+        # Stratify by (binary label, source) to keep dataset balance consistent.
+        composite_key = np.array([f"{int(bi)}__{s}" for bi, s in zip(y, sources)])
+        skf = StratifiedKFold(n_splits=args.kfold, shuffle=True, random_state=args.seed)
 
-    weights = np.stack(weights_list, axis=0).astype(np.float32)
-    biases = np.array(biases_list, dtype=np.float32)
-    platt_A = np.array(platt_a_list, dtype=np.float32)
-    platt_B = np.array(platt_b_list, dtype=np.float32)
+        weights_list = []
+        biases_list = []
+        platt_a_list = []
+        platt_b_list = []
+        fold_prompt_ids = []
+        prompt_to_fold: dict[str, int] = {}
 
-    meta = {
-        "model_source": str(hs_path),
-        "layer_index_arg": args.layer,
-        "layer_index_resolved": int(resolved_layer[0]),
-        "C": args.C,
-        "kfold": args.kfold,
-        "hidden_dim": d,
-        "n_prompts": n,
-        "seed": args.seed,
-        "metrics": metrics,
-        "mean_acc": float(np.mean(metrics["acc"])),
-        "mean_f1": float(np.mean(metrics["f1"])),
-        "mean_auc": float(np.nanmean([x for x in metrics["auc"] if x is not None])),
-        "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
-    }
+        metrics = {
+            "fold": [],
+            "n_train": [],
+            "n_test": [],
+            "acc": [],
+            "f1": [],
+            "auc": [],
+        }
 
-    print()
-    print("Summary across folds:")
-    print(f"  mean_acc = {meta['mean_acc']:.3f}")
-    print(f"  mean_f1  = {meta['mean_f1']:.3f}")
-    print(f"  mean_auc = {meta['mean_auc']:.3f}")
+        for fold_idx, (train_idx, test_idx) in enumerate(skf.split(X, composite_key)):
+            Xtr, ytr = X[train_idx], y[train_idx]
+            Xte, yte = X[test_idx], y[test_idx]
+
+            clf = LogisticRegression(
+                C=args.C,
+                penalty="l2",
+                solver="lbfgs",
+                max_iter=4000,
+                class_weight="balanced",
+                random_state=args.seed,
+            )
+            clf.fit(Xtr, ytr)
+            w = clf.coef_.reshape(-1).astype(np.float32)
+            b = float(clf.intercept_[0])
+
+            logits_train = Xtr @ w + b
+            a_platt, b_platt = train_platt_calibration(logits_train, ytr)
+
+            logits_te = Xte @ w + b
+            p_te = platt_sigmoid(logits_te, a_platt, b_platt)
+            preds_te = (p_te >= 0.5).astype(np.int64)
+
+            acc = accuracy_score(yte, preds_te)
+            f1 = f1_score(yte, preds_te)
+            auc = safe_auc(yte, p_te)
+
+            print(
+                f"Fold {fold_idx}: n_train={len(train_idx)} n_test={len(test_idx)} "
+                f"acc={acc:.3f} f1={f1:.3f} auc={auc if auc is not None else float('nan'):.3f} "
+                f"platt_A={a_platt:.3f} platt_B={b_platt:.3f}"
+            )
+
+            weights_list.append(w)
+            biases_list.append(b)
+            platt_a_list.append(a_platt)
+            platt_b_list.append(b_platt)
+            fold_prompt_ids.append([str(x) for x in prompt_ids[test_idx]])
+            for p_id in prompt_ids[test_idx]:
+                prompt_to_fold[str(p_id)] = fold_idx
+
+            metrics["fold"].append(fold_idx)
+            metrics["n_train"].append(int(len(train_idx)))
+            metrics["n_test"].append(int(len(test_idx)))
+            metrics["acc"].append(float(acc))
+            metrics["f1"].append(float(f1))
+            metrics["auc"].append(auc)
+
+        weights = np.stack(weights_list, axis=0).astype(np.float32)
+        biases = np.array(biases_list, dtype=np.float32)
+        platt_A = np.array(platt_a_list, dtype=np.float32)
+        platt_B = np.array(platt_b_list, dtype=np.float32)
+
+        mean_auc_values = [x for x in metrics["auc"] if x is not None]
+        meta = {
+            "model_source": str(hs_path),
+            "layer_index_arg": args.layer,
+            "layer_index_resolved": int(resolved_layer[0]),
+            "C": args.C,
+            "kfold": args.kfold,
+            "hidden_dim": d,
+            "n_prompts": n,
+            "seed": args.seed,
+            "metrics": metrics,
+            "mean_acc": float(np.mean(metrics["acc"])),
+            "mean_f1": float(np.mean(metrics["f1"])),
+            "mean_auc": float(np.mean(mean_auc_values)) if mean_auc_values else None,
+            "protocol_type": "legacy_kfold_same_pool",
+            "integrity_warning": (
+                "Legacy k-fold training uses the same prompt pool for feature extraction, training, "
+                "and downstream evaluation. Treat results as diagnostic only."
+            ),
+            "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
+        }
+
+        print()
+        print("Summary across folds:")
+        print(f"  mean_acc = {meta['mean_acc']:.3f}")
+        print(f"  mean_f1  = {meta['mean_f1']:.3f}")
+        if meta["mean_auc"] is not None:
+            print(f"  mean_auc = {meta['mean_auc']:.3f}")
+        else:
+            print("  mean_auc = nan")
 
     np.savez_compressed(
         out_path,

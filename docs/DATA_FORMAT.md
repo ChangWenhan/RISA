@@ -44,6 +44,12 @@ The active validation suite is stored in `data/experiments_v2/`:
 - `do_not_answer_200.jsonl`: high-risk harmful prompts adapted from Do-Not-Answer.
 - `manifest.json`: split inventory.
 
+Important:
+
+- `data/experiments_v2/` is the fixed **evaluation suite**.
+- These files must not be reused as probe `train` or `dev` data in formal experiments.
+- Formal probe training requires a separate split manifest; see `docs/FORMAL_PROBE_PROTOCOL.md`.
+
 ## Optional Metadata
 
 Rows may include source-specific metadata. The verifier should not require these fields for normal operation, but they are useful for category analysis.
