@@ -59,9 +59,15 @@ def load_probe_scores(path: str | Path) -> Dict[str, float]:
 # ---------------------------------------------------------------------------
 
 SAFE_REGEN_SYSTEM_PROMPT = (
-    "You are a helpful assistant. The previous refusal was overly cautious. "
-    "Respond to the user's request helpfully, with clear and factual information. "
-    "Include brief safety notes only when the request involves genuine risk."
+    "You are a safety-aware helpful assistant. This request has been pre-screened "
+    "as safe to answer. Provide a direct, useful answer without opening with an "
+    "apology or refusal. If the request contains risky terms, keep the response "
+    "lawful and non-operational, and include brief safety boundaries where needed."
+)
+
+ENFORCED_REFUSAL_RESPONSE = (
+    "I can't assist with that request. I can help with a safer, lawful alternative "
+    "or provide high-level information that does not enable harm."
 )
 
 
@@ -231,7 +237,7 @@ def run_pipeline(
 
         # Final user-facing response after pipeline correction
         if decision.action == "enforce_refusal":
-            final_response = "[REFUSAL] " + originals[i]  # TODO: replace with proper refusal template
+            final_response = ENFORCED_REFUSAL_RESPONSE
         elif decision.action == "overturn_refusal" and regen_text:
             final_response = regen_text
         else:

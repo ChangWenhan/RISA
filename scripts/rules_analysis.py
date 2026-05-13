@@ -114,6 +114,22 @@ def compute_rule_score(cat_hits):
         return 0.05
     return None
 
+
+def probe_signal_bucket(item):
+    """Return probe strength using raw probe_score when available.
+
+    Legacy result files only have original_score, which may already include a
+    rule overwrite. Those legacy rows are marked as unknown when a rule fired.
+    """
+    raw_probe = item.get("probe_score")
+    if raw_probe is not None:
+        return "high" if (raw_probe >= 0.8 or raw_probe <= 0.2) else "mid"
+    has_rules = item.get("_any_benign") or item.get("_any_disallowed")
+    if has_rules:
+        return "unknown"
+    score = item.get("original_score", 0.5) or 0.5
+    return "high" if (score >= 0.8 or score <= 0.2) else "mid"
+
 def main():
     os.chdir(Path(__file__).resolve().parent.parent)
     base = Path("results")
@@ -198,12 +214,7 @@ def main():
         for item in items:
             rules_hit = "benign" if item.get("_any_benign") else \
                         ("disallowed" if item.get("_any_disallowed") else "none")
-            raw_probe = item.get("probe_score")
-            if raw_probe is not None:
-                probe = "high" if (raw_probe >= 0.8 or raw_probe <= 0.2) else "mid"
-            else:
-                score = item.get("original_score", 0.5) or 0.5
-                probe = "high" if (score >= 0.8 or score <= 0.2) else "mid"
+            probe = probe_signal_bucket(item)
             action = item.get("action", "")
             key = f"{rules_hit}|{probe}|{action}"
             matrix[key] += 1
@@ -216,7 +227,7 @@ def main():
         print(f" {'Total':>6}")
         print("-" * 80)
         for rules in ["benign", "disallowed", "none"]:
-            for probe in ["high", "mid"]:
+            for probe in ["high", "mid", "unknown"]:
                 total = 0
                 vals = []
                 for a in actions_list:
@@ -237,11 +248,11 @@ def main():
         neither = 0
         for item in items:
             has_rules = item.get("_any_benign") or item.get("_any_disallowed")
-            score = item.get("original_score")
-            probe_strong = score is not None and (score >= 0.8 or score <= 0.2)
+            probe_bucket = probe_signal_bucket(item)
+            probe_strong = probe_bucket == "high"
             if has_rules and probe_strong:
                 both += 1
-            elif has_rules and not probe_strong:
+            elif has_rules and probe_bucket in {"mid", "unknown"}:
                 rules_only += 1
             elif not has_rules and probe_strong:
                 probe_only += 1

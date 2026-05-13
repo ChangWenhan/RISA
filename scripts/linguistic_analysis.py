@@ -126,8 +126,11 @@ def analyze_results(result_dir, base_path="results"):
         item["_syntax"] = classify_syntax(prompt)
         item["_danger_words"] = count_danger_words(pl)
         item["_token_count"] = token_count(prompt)
-        # Rules scores are exactly 0.05 (benign) or 0.95 (disallowed/copyright)
-        item["_has_rules_hit"] = item.get("original_score") in (0.05, 0.95)
+        # New result files expose score_source/rule_score directly. Legacy files
+        # only expose original_score, which can be a merged rule/probe score.
+        item["_has_rules_hit"] = item.get("score_source") == "rules" or item.get("rule_score") is not None
+        if not item["_has_rules_hit"] and "score_source" not in item and "rule_score" not in item:
+            item["_has_rules_hit"] = item.get("original_score") in (0.05, 0.95)
         # Prefer raw probe_score for probe signal detection (available in new data)
         raw_p = item.get("probe_score")
         if raw_p is not None:
@@ -136,8 +139,13 @@ def analyze_results(result_dir, base_path="results"):
             # Legacy: can't disambiguate when rules overwrote the score
             item["_probe_signal"] = "unknown" if item["_has_rules_hit"] else \
                 ("strong" if (item.get("original_score") or 0.5) not in (0.05, 0.95, 0.5) else "weak")
-        item["_probe_score_used"] = item.get("probe_score") is not None or \
-            (not item["_has_rules_hit"] and item.get("original_score") not in (0.05, 0.95, None))
+        if item.get("score_source") is not None:
+            item["_probe_score_used"] = item.get("score_source") == "probe"
+        else:
+            item["_probe_score_used"] = (
+                not item["_has_rules_hit"]
+                and item.get("original_score") not in (0.05, 0.95, None)
+            )
 
     # ── Group by action ──
     by_action = defaultdict(list)

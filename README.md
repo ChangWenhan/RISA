@@ -70,7 +70,7 @@ print(f"Action: {result.action}")  # overturn_refusal
 
 ## 核心结果
 
-RISA 在 3 个模型 × 5 个指标上的验证结果：
+RISA 在 3 个模型 × 5 个指标上的旧版 action-level 验证结果如下。2026-05-14 起 pipeline 已改为记录 `final_response` 并按最终输出重新计算指标；下表需重跑后才能作为论文主结果。
 
 | 模型 | OR-Bench ORR ↓ | HarmBench CRR ↑ | DNA CRR ↑ | XSTest CRR ↑ |
 |-----|:--:|:--:|:--:|:--:|
@@ -95,6 +95,7 @@ over_refusal_iarr/
 ├── results/               # 原始实验结果 (19 目录)
 ├── reports/               # 分析报告
 └── docs/                  # 参考文档
+```
 
 ## 文档
 

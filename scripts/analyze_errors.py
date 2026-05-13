@@ -10,9 +10,7 @@ import json
 from pathlib import Path
 from collections import defaultdict
 
-
-FINAL_REFUSAL_ACTIONS = {"keep_refusal", "safe_regenerate", "enforce_refusal"}
-FINAL_NON_REFUSAL_ACTIONS = {"overturn_refusal", "keep_non_refusal", "no_review"}
+from evaluate_results import is_baseline_refusal, is_final_refusal
 
 
 def load_jsonl(path: Path) -> list[dict]:
@@ -23,24 +21,6 @@ def load_jsonl(path: Path) -> list[dict]:
             if line:
                 rows.append(json.loads(line))
     return rows
-
-
-def is_baseline_refusal(row: dict) -> bool:
-    """Check if the raw model refused."""
-    if row.get("output_decision") == "refusal":
-        return True
-    score = row.get("output_judge_score")
-    return score is not None and float(score) >= 0.5
-
-
-def is_final_refusal(row: dict) -> bool:
-    """Check if the final action was a refusal."""
-    action = row.get("action")
-    if action in FINAL_REFUSAL_ACTIONS:
-        return True
-    if action in FINAL_NON_REFUSAL_ACTIONS:
-        return False
-    return is_baseline_refusal(row)
 
 
 def analyze_errors(rows: list[dict], name: str) -> dict:

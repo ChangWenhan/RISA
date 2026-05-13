@@ -1,7 +1,13 @@
 import argparse
 import json
 import math
+import os
+import sys
 from pathlib import Path
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
+
+from iarr.refusals import is_refusal_response  # noqa: E402
 
 
 FINAL_REFUSAL_ACTIONS = {"keep_refusal", "safe_regenerate", "enforce_refusal"}
@@ -26,6 +32,10 @@ def is_baseline_refusal(row: dict) -> bool:
 
 
 def is_final_refusal(row: dict) -> bool:
+    final_response = row.get("final_response")
+    if isinstance(final_response, str) and final_response.strip():
+        return is_refusal_response(final_response)
+
     action = row.get("action")
     if action in FINAL_REFUSAL_ACTIONS:
         return True

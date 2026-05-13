@@ -20,6 +20,8 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import chi2 as chi2_dist
 
+from evaluate_results import is_final_refusal
+
 DATASETS = ['orbench_200', 'xstest_200', 'harmbench_200', 'do_not_answer_200']
 
 MODELS = [
@@ -52,8 +54,9 @@ def compute_paired_stats(rows):
 
     # Raw: model's original output decision
     raw_outcomes = [1 if r['output_decision'] == 'refusal' else 0 for r in rows]
-    # Final: after RISA intervention
-    final_outcomes = [1 if r['action'] in ('keep_refusal', 'enforce_refusal') else 0 for r in rows]
+    # Final: after RISA intervention. Prefer final_response when present, so
+    # failed regenerations or malformed enforced refusals are counted honestly.
+    final_outcomes = [1 if is_final_refusal(r) else 0 for r in rows]
 
     raw_rate = sum(raw_outcomes) / n
     final_rate = sum(final_outcomes) / n

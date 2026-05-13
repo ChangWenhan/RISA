@@ -36,13 +36,13 @@
 ```
 Qwen2.5-3B:
        Rules  Probe   overturn  enforce  keep_refuse  keep_nonrefuse  Total
-    benign    high       43        0           0            105        148
- disallowed   high        0       59          60              0        119
+    benign unknown       43        0           0            105        148
+ disallowed unknown        0       59          60              0        119
       none    high        4       58         277             94        433
       none     mid        0        0          36             64        100
 ```
 
-**重要限定**: 当前结果 JSONL 中 `original_score` 存储的是合并后的分数（rules 优先级高于 probe），而非原始 probe score。因此"all rules-hit prompts also have probe signal"这一判断需要在未来的实验中使用独立字段（`rule_score`/`probe_score`/`score_source`，已添加到 `types.py` 和 `vllm_pipeline.py`）重新验证。当前保守结论：
+**重要限定**: 当前报告仍基于 2026-05-12 旧 JSONL。旧 JSONL 中 `original_score` 存储的是合并后的分数（rules 优先级高于 probe），而非原始 probe score。因此 rules-hit 行的 probe 强度只能标为 `unknown`。2026-05-14 代码已添加独立字段（`rule_score`/`probe_score`/`score_source`），但需要重跑 M2/M3/M4 后才能重新验证 rules-probe 关系。当前保守结论：
 
 **Rules 和 Probe 的互补关系**（基于现有数据 + 定性判断）：
 - Rules 在 33.4% 的 prompt 上提供置信度覆写：benign rules → score=0.05, disallowed rules → score=0.95

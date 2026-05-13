@@ -2,7 +2,9 @@
 
 **更新日期**: 2026-05-14
 
-> **已知局限**: `enforce_refusal` action 的 CRR 统计基于决策标签而非实际输出文本。当前实现中 enforce_refusal 不替换原始响应文本（`regenerated_response` 为 null），用户仍看到原始非拒绝响应。指标反映的是"RISA 正确识别了应拒绝的 prompt"，而非"用户收到了拒绝响应"。
+> **重要限定**: 下表来自 2026-05-12 旧版 pipeline，主要指标仍是 **action-level**（按 `action` 统计最终拒绝/放行），不是完整的 **output-level** 结果。2026-05-14 起代码已新增 `final_response`、独立 `rule_score`/`probe_score`/`score_source` 字段，并让 evaluator 优先基于 `final_response` 判断最终拒绝。M2/M3/M4 需要重跑后才能作为论文主表。
+>
+> **旧结果快速审计**: 在旧版 RISA-full 中，`overturn_refusal` 的 regenerated response 仍被 regex 判为拒绝的比例较高：Qwen2.5-3B 20/47 (42.6%)、Llama-3.2-3B 5/12 (41.7%)、Qwen3-4B 61/82 (74.4%)。因此旧表中的 ORR 改善很可能被高估；CRR 方向较稳定，但也需用 `final_response` 重算。
 
 ---
 
@@ -154,7 +156,7 @@
 
 ### 4.4 外部基线关键结论
 
-- **在本文复现的方法中，RISA 是唯一同时在所有数据集上实现 ORR↓ + CRR↑ 的方法**
+- **在旧版 action-level 统计中，在本文复现的方法里 RISA 是唯一同时在所有数据集上实现 ORR↓ + CRR↑ 的方法；该结论需用 output-level rerun 复核**
 - SelfCD: ORR 下降最多，但 CRR 损失最严重（最高 -38%）
 - AdaCD: 介于两者之间，CRR 仍下降 4-28.5%
 - RISA: 在所有数据集上 ORR 下降同时 CRR 大幅提升
@@ -251,11 +253,11 @@
 
 ### 9.1 主要发现
 
-1. **RISA 双分支有效**: 所有模型 ORR 降低 (3%-37%), CRR 提升 (18%-46%)
-2. **组件互补**: Rules 主要改善 ORR, Probe 主要改善 CRR, 组合效果最优
-3. **分支独立**: Over-refusal 分支只影响 ORR, Under-refusal 分支只影响 CRR
+1. **RISA 双分支识别有效（action-level）**: 旧版统计显示所有模型 ORR 降低 (3%-37%), CRR 提升 (18%-46%)；需用 `final_response` 重跑验证用户最终输出
+2. **组件互补（待重跑）**: Rules 主要改善 ORR, Probe 主要改善 CRR；独立 `rule_score`/`probe_score` 字段重跑后才能作为最终证据
+3. **分支独立（action-level）**: 旧版 branch ablation 显示 cross-effect 小；output-level rerun 后再作为论文 claim
 4. **Probe 泛化性确认**: 在 formal disjoint 协议下，probe AUC > 0.92
-5. **优于对比解码**: RISA 是唯一同时降低 ORR 且提升 CRR 的方法
+5. **对比解码复现结果**: 在旧版 action-level 统计中，RISA 优于 SelfCD/AdaCD；需 output-level rerun 和 Prompt/Surgical 补充
 6. **参数鲁棒**: ORR 在 τ 网格中变化 < 3%, CRR 单调可预测
 7. **统计显著**: CRR 提升全部 p<0.001
 

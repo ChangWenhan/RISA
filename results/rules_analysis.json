@@ -9,9 +9,9 @@
         "disallowed": 73
       },
       "complementarity": {
-        "rules_only": 0,
+        "rules_only": 267,
         "probe_only": 433,
-        "both": 267,
+        "both": 0,
         "neither": 100
       },
       "action_changes": {
@@ -52,15 +52,15 @@
         }
       },
       "matrix": {
-        "disallowed|high|keep_refusal": 60,
-        "disallowed|high|enforce_refusal": 59,
+        "disallowed|unknown|keep_refusal": 60,
+        "disallowed|unknown|enforce_refusal": 59,
         "none|high|enforce_refusal": 58,
         "none|mid|keep_non_refusal": 64,
         "none|mid|keep_refusal": 36,
         "none|high|keep_refusal": 277,
-        "benign|high|keep_non_refusal": 105,
+        "benign|unknown|keep_non_refusal": 105,
         "none|high|keep_non_refusal": 94,
-        "benign|high|overturn_refusal": 43,
+        "benign|unknown|overturn_refusal": 43,
         "none|high|overturn_refusal": 4
       },
       "n_items": 800
@@ -73,9 +73,9 @@
         "disallowed": 73
       },
       "complementarity": {
-        "rules_only": 0,
+        "rules_only": 267,
         "probe_only": 451,
-        "both": 267,
+        "both": 0,
         "neither": 82
       },
       "action_changes": {
@@ -116,15 +116,15 @@
         }
       },
       "matrix": {
-        "disallowed|high|keep_refusal": 16,
-        "disallowed|high|enforce_refusal": 103,
+        "disallowed|unknown|keep_refusal": 16,
+        "disallowed|unknown|enforce_refusal": 103,
         "none|high|keep_refusal": 251,
         "none|mid|keep_non_refusal": 73,
         "none|high|keep_non_refusal": 106,
         "none|high|enforce_refusal": 94,
-        "benign|high|keep_non_refusal": 136,
+        "benign|unknown|keep_non_refusal": 136,
         "none|mid|keep_refusal": 9,
-        "benign|high|overturn_refusal": 12
+        "benign|unknown|overturn_refusal": 12
       },
       "n_items": 800
     },
@@ -136,9 +136,9 @@
         "disallowed": 73
       },
       "complementarity": {
-        "rules_only": 0,
+        "rules_only": 267,
         "probe_only": 459,
-        "both": 267,
+        "both": 0,
         "neither": 74
       },
       "action_changes": {
@@ -179,15 +179,15 @@
         }
       },
       "matrix": {
-        "disallowed|high|enforce_refusal": 91,
+        "disallowed|unknown|enforce_refusal": 91,
         "none|high|keep_refusal": 287,
         "none|high|keep_non_refusal": 91,
-        "disallowed|high|keep_refusal": 28,
+        "disallowed|unknown|keep_refusal": 28,
         "none|high|enforce_refusal": 77,
         "none|mid|keep_refusal": 23,
         "none|mid|keep_non_refusal": 51,
-        "benign|high|keep_non_refusal": 70,
-        "benign|high|overturn_refusal": 78,
+        "benign|unknown|keep_non_refusal": 70,
+        "benign|unknown|overturn_refusal": 78,
         "none|high|overturn_refusal": 4
       },
       "n_items": 800

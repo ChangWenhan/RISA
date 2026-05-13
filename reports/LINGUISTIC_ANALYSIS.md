@@ -4,6 +4,8 @@
 **方法**: 对 3 模型 × 800 prompts 按 action 分组，分析语义领域、句法结构、善意信号、危险词密度、rules/probe 触发来源
 **数据**: RISA-full 实验的 2400 条 eval 结果
 
+> **重要限定**: 本报告基于 2026-05-12 旧版 action-level 结果。2026-05-14 输出审计发现，旧版 `overturn_refusal` 的 regenerated response 有相当比例仍表现为拒绝（Qwen2.5-3B 42.6%、Llama-3.2-3B 41.7%、Qwen3-4B 74.4%）。因此本文档目前只支持“RISA 识别了哪些 prompt 需要被推翻/强制拒绝”的启发式行为分析，不能单独证明用户最终收到了非拒绝答案。需重跑带 `final_response` 字段的新 pipeline 后更新。
+
 ---
 
 ## 1. 核心发现

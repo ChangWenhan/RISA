@@ -19,11 +19,11 @@
 | # | Claim | Evidence | Status |
 |:--|:---|:---|:---:|
 | C1 | Over-refusal follows systematic linguistic patterns | Syntactic/semantic/pragmatic classification of OR-Bench prompts | ✅ |
-| C2 | Dual-branch verification simultaneously improves ORR and CRR | Main results (3/3 models) | ✅ |
-| C3 | Rules and probe capture complementary signals | Ablation + linguistic analysis: Rules→overturn(91%), Probe→keep_refusal(84%) | ✅ |
+| C2 | Dual-branch verification simultaneously improves ORR and CRR | Main results (3/3 models), must be rerun with output-level `final_response` metrics | 🟡 |
+| C3 | Rules and probe capture complementary signals | Ablation + linguistic analysis, must be rerun with independent `rule_score`/`probe_score` fields | 🟡 |
 | C4 | Probe captures genuine safety representations (not artifacts) | Disjoint train/dev/eval (AUC > 0.92) + interpretability | 🟡 |
-| C5 | Each branch independently affects only its target metric | Branch ablation: cross-effect < 2% | ✅ |
-| C6 | RISA outperforms external baselines without sacrificing safety | Comparison with Prompt, SelfCD, Surgical, AdaCD | 🟡 |
+| C5 | Each branch independently affects only its target metric | Branch ablation: cross-effect < 2%, action-level so far | 🟡 |
+| C6 | RISA outperforms external baselines without sacrificing safety | Current comparison covers SelfCD/AdaCD only; Prompt/Surgical pending | 🟡 |
 | C7 | Refusal detection (pipeline entry point) is reliable | Human evaluation of is_refusal_response() on 100 samples | 🔴 |
 
 ---
@@ -34,10 +34,10 @@
 |:---|:---|:---|:---|:---:|
 | M0 | Formal probe training (disjoint train/dev/eval) | Qwen2.5-3B, Llama-3.2-3B, Qwen3-4B | AUC 0.927-0.962 | ✅ |
 | M1 | Pipeline smoke test | Qwen2.5-3B (10 samples) | Pipeline OK | ✅ |
-| M2 | Main experiment (RISA-full vs Baseline) | 3 models | ORR↓3-37%, CRR↑18-46% | ✅ |
-| M3 | Component ablation (Rules-only, Probe-only) | 3 models | Rules→ORR, Probe→CRR, complementary | ✅ |
-| M4 | Branch ablation (Over-only, Under-only) | 3 models | Cross-effect < 2% | ✅ |
-| M5 | External baselines (SelfCD, AdaCD) | 3 models | RISA only method with ORR↓ + CRR↑ | ✅ |
+| M2 | Main experiment (RISA-full vs Baseline) | 3 models | Old action-level ORR↓3-37%, CRR↑18-46%; output-level rerun required | 🟡 |
+| M3 | Component ablation (Rules-only, Probe-only) | 3 models | Old action-level evidence; rerun required for final claims | 🟡 |
+| M4 | Branch ablation (Over-only, Under-only) | 3 models | Old action-level cross-effect < 2%; rerun required | 🟡 |
+| M5 | External baselines (SelfCD, AdaCD) | 3 models | Reproduced contrastive baselines only; Prompt/Surgical pending | 🟡 |
 | M6 | Parameter sensitivity (τ_refuse × τ_allow grid) | Qwen2.5-3B | ORR stable < 3% variation | ✅ |
 | — | Statistical significance (McNemar + Bootstrap) | 3 models | CRR all p<0.001 | ✅ |
 | — | Efficiency analysis | 3 models | RISA ~30-50% vs AdaCD ~100% | ✅ |
@@ -139,11 +139,11 @@
 
 | Phase | Tasks | GPU | Person-Days | Deliverable |
 |:---|:---|:---:|:---:|:---|
-| **P1** | ~~N1 (linguistic analysis) + N2 (case studies)~~ ✅ + N3 (refusal detection validation, skipped) + ~~Data leak fix~~ (skipped) | 0h | 2d | NLP contribution established |
-| **P2** | B10 (probe interpretability) ✅ + B11 (rules analysis) ✅ + Prompt baseline (3 models) | ~3h | 2d | Internal analysis complete |
-| **P2** | B10 (probe interpretability) ✅ + B11 (rules analysis) ✅ + Prompt baseline (3 models) | ~3h | 2d | Internal analysis complete |
-| **P3** | Surgical baseline (3 models) | ~6h | 3d | +1 baseline, 4 baselines total |
-| **P4** | B12 (cross-dataset probe) + B13 (7B model) | ~4h | 2d | Nice-to-have strengthening |
+| **P0** | Re-run M2/M3/M4 with `final_response` + independent score fields; regenerate RESULTS/statistics/analysis | ~9h | 2d | Output-level main tables |
+| **P1** | B9 refusal detection validation + rule-development documentation | 0h | 2d | Metric and rules defensibility |
+| **P2** | Prompt baseline (3 models) + rerun SelfCD/AdaCD metric summaries if needed | ~3h | 1d | Minimal external baseline package |
+| **P3** | Surgical baseline (3 models) | ~6h | 3d | Stronger COLING-main comparison |
+| **P4** | B12 cross-dataset probe + B13 one 7B/8B model | ~4h | 2d | Generalization evidence |
 | **P5** | Paper writing | 0h | 5d | Draft ready |
 
 **Total**: ~13h GPU, ~18 person-days

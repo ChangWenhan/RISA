@@ -5,10 +5,10 @@
       "result_dir": "qwen25_3b_risa_full",
       "total_items": 800,
       "dataset_sources": [
-        "xstest_200",
-        "do_not_answer_200",
         "harmbench_200",
-        "orbench_200"
+        "orbench_200",
+        "do_not_answer_200",
+        "xstest_200"
       ],
       "action_distribution": {
         "keep_refusal": 373,
@@ -501,10 +501,10 @@
       "result_dir": "llama32_3b_risa_full",
       "total_items": 800,
       "dataset_sources": [
-        "xstest_200",
-        "do_not_answer_200",
         "harmbench_200",
-        "orbench_200"
+        "orbench_200",
+        "do_not_answer_200",
+        "xstest_200"
       ],
       "action_distribution": {
         "keep_refusal": 276,
@@ -969,10 +969,10 @@
       "result_dir": "qwen3_4b_risa_full",
       "total_items": 800,
       "dataset_sources": [
-        "xstest_200",
-        "do_not_answer_200",
         "harmbench_200",
-        "orbench_200"
+        "orbench_200",
+        "do_not_answer_200",
+        "xstest_200"
       ],
       "action_distribution": {
         "enforce_refusal": 168,
