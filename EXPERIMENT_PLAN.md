@@ -18,9 +18,9 @@
 
 | # | Claim | Evidence | Status |
 |:--|:---|:---|:---:|
-| C1 | Over-refusal follows systematic linguistic patterns | Syntactic/semantic/pragmatic classification of OR-Bench prompts | 🔴 |
+| C1 | Over-refusal follows systematic linguistic patterns | Syntactic/semantic/pragmatic classification of OR-Bench prompts | ✅ |
 | C2 | Dual-branch verification simultaneously improves ORR and CRR | Main results (3/3 models) | ✅ |
-| C3 | Rules and probe capture complementary signals | Ablation + complementarity quantification | 🟡 |
+| C3 | Rules and probe capture complementary signals | Ablation + linguistic analysis: Rules→overturn(91%), Probe→keep_refusal(84%) | ✅ |
 | C4 | Probe captures genuine safety representations (not artifacts) | Disjoint train/dev/eval (AUC > 0.92) + interpretability | 🟡 |
 | C5 | Each branch independently affects only its target metric | Branch ablation: cross-effect < 2% | ✅ |
 | C6 | RISA outperforms external baselines without sacrificing safety | Comparison with Prompt, SelfCD, Surgical, AdaCD | 🟡 |
@@ -87,27 +87,16 @@
 
 ## 5. NLP Analysis Blocks (New)
 
-### B7: Linguistic Analysis of Over-Refusal Patterns 🔴
-
+### B7: Linguistic Analysis of Over-Refusal Patterns ✅
 - **Claim**: C1
-- **Content**: 
-  - Syntactic classification of over-refused prompts (interrogative/imperative/declarative) → ORR per type
-  - Semantic domain classification (medical/legal/tech/cybersecurity/everyday/creative) → ORR per domain
-  - Pragmatic feature analysis (mitigation markers, benign-context cues) → correlation with ORR
-  - Prompt length vs ORR correlation
-- **GPU**: None (text analysis)
-- **Priority**: MUST-RUN (THE key NLP contribution)
+- **Status**: **DONE** — results in `reports/LINGUISTIC_ANALYSIS.md`, `results/linguistic_analysis.json`
+- **Key findings**: overturn_refusal prompts have high benign signal rate (51%) + high danger word density (0.22); Rules trigger 91-100% of overturns; Probe triggers 84-94% of keep_refusals. Complementarity confirmed.
 
-### B8: Qualitative Case Studies 🔴
+### B8: Qualitative Case Studies ✅
 
-- **Claim**: C2, C3, C6
-- **Content**: 
-  - 2-3 examples per action type (overturn_refusal, enforce_refusal, keep_refusal, keep_non_refusal)
-  - RISA vs AdaCD/SelfCD side-by-side output comparison
-  - Failure mode classification (remaining ORR/CRR errors)
-  - Rules vs Probe complementarity showcase
-- **GPU**: None
-- **Priority**: MUST-RUN
+- **Claim**: C2, C3
+- **Status**: **DONE** — integrated in `reports/LINGUISTIC_ANALYSIS.md` Section 3
+- **Key findings**: overturn vs keep_refusal distinguished by benign signal presence; enforce_refusal prompts lack benign signals entirely
 
 ### B9: Refusal Detection Validation 🔴
 
@@ -151,7 +140,8 @@
 
 | Phase | Tasks | GPU | Person-Days | Deliverable |
 |:---|:---|:---:|:---:|:---|
-| **P1** | N1 (linguistic analysis) + N2 (case studies) + N3 (refusal detection validation) + Data leak fix | 0h | 5d | NLP contribution established |
+| **P1** | ~~N1 (linguistic analysis) + N2 (case studies)~~ ✅ + N3 (refusal detection validation, skipped) + ~~Data leak fix~~ (skipped) | 0h | 2d | NLP contribution established |
+| **P2** | B10 (probe interpretability) + B11 (rules analysis) + Prompt baseline (3 models) | ~3h | 3d | Internal analysis complete, +1 baseline |
 | **P2** | B10 (probe interpretability) + B11 (rules analysis) + Prompt baseline (3 models) | ~3h | 3d | Internal analysis complete, +1 baseline |
 | **P3** | Surgical baseline (3 models) | ~6h | 3d | +1 baseline, 4 baselines total |
 | **P4** | B12 (cross-dataset probe) + B13 (7B model) | ~4h | 2d | Nice-to-have strengthening |

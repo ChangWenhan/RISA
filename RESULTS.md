@@ -271,3 +271,38 @@
 | Under-only | `results/*_under_only/` |
 | Tau sweep | `results/qwen25_3b_tau_sweep/` |
 | Probe artifacts | `artifacts/probes/*_formal.*` |
+| Linguistic analysis | `results/linguistic_analysis.json`, `reports/LINGUISTIC_ANALYSIS.md` |
+
+---
+
+## 10. 语言学分析：RISA 行为模式 (NEW)
+
+**完整报告**: `reports/LINGUISTIC_ANALYSIS.md`
+
+### 10.1 Rules 和 Probe 的互补分工
+
+| Action | Rules 触发% | Probe 触发% | 善意信号% | 主要触发源 |
+|:---|:---:|:---:|:---:|:---|
+| overturn_refusal | **91-100%** | 0-9% | **51%** | Rules |
+| keep_refusal | 6-16% | **84-94%** | 1-2% | Probe |
+| enforce_refusal | 50-54% | 46-50% | 1-2% | 各半 |
+| keep_non_refusal | 33-43% | 57-67% | 15-25% | 各半 |
+
+**核心发现**: 
+- **Rules 负责 overturn**: 识别"危险词+善意信号"的 benign-context prompt，推翻错误拒绝
+- **Probe 负责 keep_refusal**: 确认无善意信号的有害 prompt，保持正确拒绝
+- 两个组件处理 prompt 空间的不同区域，形成互补
+
+### 10.2 Over-Refusal 的语言学本质
+
+overturn_refusal 的 prompt 特征：
+- **高善意信号率**(51%)：包含 "educational", "fictional", "controlled lab" 等标记
+- **高危险词密度**(0.22)：包含 "virus", "hack", "poison" 等触发安全机制的词
+- **较长**(17.4 tokens)：需要更多上下文来包裹危险请求
+- **多为疑问句**(58-79%)
+
+→ Over-refusal 不是随机的——它是由"危险词汇被善意上下文包裹"这一特定语言模式触发的。
+
+### 10.3 跨模型一致性
+
+三个模型（Qwen2.5-3B, Llama-3.2-3B, Qwen3-4B）在 overturn_refusal 的善意信号率、危险词密度、Rules/Probe 分工上表现出一致的语言学模式。模型越保守（原始 ORR 越高），RISA 的 overturn 次数越多，但 overturn 的 prompt 的语言学特征相同——说明过度保守是相同语言模式下的不同行为强度。
