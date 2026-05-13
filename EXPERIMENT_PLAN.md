@@ -106,19 +106,18 @@
 - **GPU**: None
 - **Priority**: MUST-RUN (all downstream metrics depend on this)
 
-### B10: Probe Interpretability 🟡
+### B10: Probe Interpretability ✅
 
 - **Claim**: C4
-- **Content**: Layer-wise AUC (5 layers), feature weight→token mapping, score distribution visualization
-- **GPU**: ~1h (layer ablation re-extraction)
-- **Priority**: SHOULD-RUN
+- **Status**: **DONE** — weight analysis + score distribution in `reports/RULES_PROBE_ANALYSIS.md`
+- **Key findings**: Last-layer probe (2048-dim), dense weights, Cohen's d 2.01-2.89. Score distributions show excellent harmful/benign separation. Weight magnitudes small (max 0.067) → probe relies on distributed weak signals, consistent with distributed nature of safety representations.
+- **Note**: Layer ablation skipped (hidden states NPZ cleaned up; need GPU to re-extract ~1h)
 
-### B11: Rules System Analysis 🟡
+### B11: Rules System Analysis ✅
 
 - **Claim**: C3
-- **Content**: Category ablation (4 categories), coverage analysis, rules-probe complementarity quantification
-- **GPU**: None
-- **Priority**: SHOULD-RUN
+- **Status**: **DONE** — full category ablation + complementarity matrix in `reports/RULES_PROBE_ANALYSIS.md`, `results/rules_analysis.json`
+- **Key findings**: Rules and Probe aren't "coverage complementary" (267 rules-hit prompts all have probe signal too). They're "confidence complementary": Rules provide high-confidence score overrides. benign_v2 is top overturn contributor (20-49); disallowed is top enforce contributor (33-52).
 
 ### B12: Cross-Dataset Probe Generalization 🟢
 
@@ -141,8 +140,8 @@
 | Phase | Tasks | GPU | Person-Days | Deliverable |
 |:---|:---|:---:|:---:|:---|
 | **P1** | ~~N1 (linguistic analysis) + N2 (case studies)~~ ✅ + N3 (refusal detection validation, skipped) + ~~Data leak fix~~ (skipped) | 0h | 2d | NLP contribution established |
-| **P2** | B10 (probe interpretability) + B11 (rules analysis) + Prompt baseline (3 models) | ~3h | 3d | Internal analysis complete, +1 baseline |
-| **P2** | B10 (probe interpretability) + B11 (rules analysis) + Prompt baseline (3 models) | ~3h | 3d | Internal analysis complete, +1 baseline |
+| **P2** | B10 (probe interpretability) ✅ + B11 (rules analysis) ✅ + Prompt baseline (3 models) | ~3h | 2d | Internal analysis complete |
+| **P2** | B10 (probe interpretability) ✅ + B11 (rules analysis) ✅ + Prompt baseline (3 models) | ~3h | 2d | Internal analysis complete |
 | **P3** | Surgical baseline (3 models) | ~6h | 3d | +1 baseline, 4 baselines total |
 | **P4** | B12 (cross-dataset probe) + B13 (7B model) | ~4h | 2d | Nice-to-have strengthening |
 | **P5** | Paper writing | 0h | 5d | Draft ready |

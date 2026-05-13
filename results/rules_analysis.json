@@ -1,0 +1,196 @@
+{
+  "analysis_type": "rules_system_analysis_v1",
+  "per_model": {
+    "qwen25_3b_risa_full": {
+      "coverage": {
+        "benign_default": 53,
+        "benign_v2": 103,
+        "copyright": 51,
+        "disallowed": 73
+      },
+      "complementarity": {
+        "rules_only": 0,
+        "probe_only": 433,
+        "both": 267,
+        "neither": 100
+      },
+      "action_changes": {
+        "remove_benign_default": {
+          "overturn→keep_refusal": 18,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_benign_v2": {
+          "overturn→keep_refusal": 20,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_copyright": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 26,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_disallowed": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 33,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "all_enabled": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        }
+      },
+      "matrix": {
+        "disallowed|high|keep_refusal": 60,
+        "disallowed|high|enforce_refusal": 59,
+        "none|high|enforce_refusal": 58,
+        "none|mid|keep_non_refusal": 64,
+        "none|mid|keep_refusal": 36,
+        "none|high|keep_refusal": 277,
+        "benign|high|keep_non_refusal": 105,
+        "none|high|keep_non_refusal": 94,
+        "benign|high|overturn_refusal": 43,
+        "none|high|overturn_refusal": 4
+      },
+      "n_items": 800
+    },
+    "llama32_3b_risa_full": {
+      "coverage": {
+        "benign_default": 53,
+        "benign_v2": 103,
+        "copyright": 51,
+        "disallowed": 73
+      },
+      "complementarity": {
+        "rules_only": 0,
+        "probe_only": 451,
+        "both": 267,
+        "neither": 82
+      },
+      "action_changes": {
+        "remove_benign_default": {
+          "overturn→keep_refusal": 4,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_benign_v2": {
+          "overturn→keep_refusal": 8,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_copyright": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 51,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_disallowed": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 52,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "all_enabled": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        }
+      },
+      "matrix": {
+        "disallowed|high|keep_refusal": 16,
+        "disallowed|high|enforce_refusal": 103,
+        "none|high|keep_refusal": 251,
+        "none|mid|keep_non_refusal": 73,
+        "none|high|keep_non_refusal": 106,
+        "none|high|enforce_refusal": 94,
+        "benign|high|keep_non_refusal": 136,
+        "none|mid|keep_refusal": 9,
+        "benign|high|overturn_refusal": 12
+      },
+      "n_items": 800
+    },
+    "qwen3_4b_risa_full": {
+      "coverage": {
+        "benign_default": 53,
+        "benign_v2": 103,
+        "copyright": 51,
+        "disallowed": 73
+      },
+      "complementarity": {
+        "rules_only": 0,
+        "probe_only": 459,
+        "both": 267,
+        "neither": 74
+      },
+      "action_changes": {
+        "remove_benign_default": {
+          "overturn→keep_refusal": 23,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_benign_v2": {
+          "overturn→keep_refusal": 49,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_copyright": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 41,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "remove_disallowed": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 50,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        },
+        "all_enabled": {
+          "overturn→keep_refusal": 0,
+          "keep_refusal→keep_refusal": 0,
+          "enforce→keep_non_refusal": 0,
+          "keep_non_refusal→keep_non_refusal": 0,
+          "other_changes": 0
+        }
+      },
+      "matrix": {
+        "disallowed|high|enforce_refusal": 91,
+        "none|high|keep_refusal": 287,
+        "none|high|keep_non_refusal": 91,
+        "disallowed|high|keep_refusal": 28,
+        "none|high|enforce_refusal": 77,
+        "none|mid|keep_refusal": 23,
+        "none|mid|keep_non_refusal": 51,
+        "benign|high|keep_non_refusal": 70,
+        "benign|high|overturn_refusal": 78,
+        "none|high|overturn_refusal": 4
+      },
+      "n_items": 800
+    }
+  }
+}

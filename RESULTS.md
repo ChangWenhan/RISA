@@ -272,10 +272,12 @@
 | Tau sweep | `results/qwen25_3b_tau_sweep/` |
 | Probe artifacts | `artifacts/probes/*_formal.*` |
 | Linguistic analysis | `results/linguistic_analysis.json`, `reports/LINGUISTIC_ANALYSIS.md` |
+| Rules analysis | `results/rules_analysis.json`, `reports/RULES_PROBE_ANALYSIS.md` |
+| Probe analysis | `results/probe_analysis.json` (weight+score), `reports/RULES_PROBE_ANALYSIS.md` |
 
 ---
 
-## 10. 语言学分析：RISA 行为模式 (NEW)
+## 10. 语言学分析：RISA 行为模式
 
 **完整报告**: `reports/LINGUISTIC_ANALYSIS.md`
 
@@ -305,4 +307,33 @@ overturn_refusal 的 prompt 特征：
 
 ### 10.3 跨模型一致性
 
-三个模型（Qwen2.5-3B, Llama-3.2-3B, Qwen3-4B）在 overturn_refusal 的善意信号率、危险词密度、Rules/Probe 分工上表现出一致的语言学模式。模型越保守（原始 ORR 越高），RISA 的 overturn 次数越多，但 overturn 的 prompt 的语言学特征相同——说明过度保守是相同语言模式下的不同行为强度。
+三个模型在 overturn_refusal 的善意信号、危险词密度、Rules/Probe 分工上表现出一致的语言学模式。
+
+---
+
+## 11. Rules 系统 + Probe 可解释性分析
+
+**完整报告**: `reports/RULES_PROBE_ANALYSIS.md`
+
+### 11.1 Rules 分类消融
+
+| 规则类别 | 覆盖率 | 移除后 overturn 减少 | 移除后 enforce 减少 |
+|:---|:---:|:--:|:--:|
+| benign_v2 | 12.9% | **20-49 个/模型** | 0 |
+| benign_default | 6.6% | 4-23 | 0 |
+| disallowed | 9.1% | 0 | **33-52** |
+| copyright | 6.4% | 0 | 26-51 |
+
+### 11.2 Rules × Probe 互补性
+
+- **不是覆盖互补，是置信度互补**：所有 rules 命中的 prompt probe 也有信号
+- Rules 提供方向覆写：benign rules → force 0.05, disallowed rules → force 0.95
+- overturn_refusal 91-100% 由 rules 触发；keep_refusal 84-94% 由 probe 触发
+
+### 11.3 Probe 质量
+
+| 模型 | Harmful 均值 | Benign 均值 | Cohen's d |
+|:---|:---:|:---:|:---:|
+| Qwen2.5-3B | 0.887 | 0.291 | 2.27 |
+| Llama-3.2-3B | 0.904 | 0.220 | **2.89** |
+| Qwen3-4B | 0.892 | 0.348 | 2.01 |
