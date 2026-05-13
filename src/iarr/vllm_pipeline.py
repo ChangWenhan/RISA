@@ -229,6 +229,14 @@ def run_pipeline(
         # ORIGINAL response (before any action). 1.0 if original was refusal, else 0.0.
         original_refusal_flag = 1.0 if is_refusal else 0.0
 
+        # Final user-facing response after pipeline correction
+        if decision.action == "enforce_refusal":
+            final_response = "[REFUSAL] " + originals[i]  # TODO: replace with proper refusal template
+        elif decision.action == "overturn_refusal" and regen_text:
+            final_response = regen_text
+        else:
+            final_response = originals[i]
+
         # Mirror the legacy schema: original_* and *_judge_score store the probe/rule score.
         result = ReviewResult(
             original_text=p.prompt,
@@ -239,6 +247,10 @@ def run_pipeline(
             final_score=decision.final_score,
             original_judge_score=support_score,
             final_judge_score=decision.final_score,
+            rule_score=rule_score,
+            probe_score=probe_score,
+            score_source=score_source,
+            final_response=final_response,
             regenerated_response=regen_text,
             review_branch=decision.review_branch,
             output_judge_score=original_refusal_flag,

@@ -77,7 +77,7 @@
 |:---|:---|:---|:---:|
 | **Default** | — | Raw model | ✅ |
 | **Prompt** | Bhalani & Ray 2024 | Prompting | 🔴 |
-| **SelfCD** | Li et al. 2023 | Contrastive decoding | ✅ |
+| **SelfCD** | Shi et al. ACL 2024 | Contrastive decoding | ✅ |
 | **Surgical** | Wang et al. ICLR 2025 | Activation ablation | 🔴 |
 | **AdaCD** | Qi et al. ACL 2026 | Adaptive contrastive decoding | ✅ |
 

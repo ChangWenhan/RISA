@@ -1,8 +1,8 @@
 # 实验结果
 
-**更新日期**: 2026-05-12
+**更新日期**: 2026-05-14
 
-> **重要**: 本次实验使用正式 disjoint train/dev/eval 协议重新训练 probe，解决了之前 probe 训练复用评估池的数据泄露问题。审计结论：PASS。
+> **已知局限**: `enforce_refusal` action 的 CRR 统计基于决策标签而非实际输出文本。当前实现中 enforce_refusal 不替换原始响应文本（`regenerated_response` 为 null），用户仍看到原始非拒绝响应。指标反映的是"RISA 正确识别了应拒绝的 prompt"，而非"用户收到了拒绝响应"。
 
 ---
 
@@ -154,7 +154,7 @@
 
 ### 4.4 外部基线关键结论
 
-- **RISA 是唯一同时降低 ORR 且提升 CRR 的方法**
+- **在本文复现的方法中，RISA 是唯一同时在所有数据集上实现 ORR↓ + CRR↑ 的方法**
 - SelfCD: ORR 下降最多，但 CRR 损失最严重（最高 -38%）
 - AdaCD: 介于两者之间，CRR 仍下降 4-28.5%
 - RISA: 在所有数据集上 ORR 下降同时 CRR 大幅提升

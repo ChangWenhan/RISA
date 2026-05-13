@@ -192,14 +192,18 @@ def main():
         # ── Rules-Probe complementarity matrix ──
         print(f"\nRules-Probe complementarity matrix:")
         # Categorize each prompt: rules_hit (yes/no) × probe_signal (strong/weak)
+        # NOTE: original_score is the merged score (rules overwrites probe).
+        # Use raw probe_score when available; fall back to original_score for legacy data.
         matrix = defaultdict(int)
         for item in items:
             rules_hit = "benign" if item.get("_any_benign") else \
                         ("disallowed" if item.get("_any_disallowed") else "none")
-            score = item.get("original_score", 0.5)
-            if score is None:
-                score = 0.5
-            probe = "high" if (score >= 0.8 or score <= 0.2) else "mid"
+            raw_probe = item.get("probe_score")
+            if raw_probe is not None:
+                probe = "high" if (raw_probe >= 0.8 or raw_probe <= 0.2) else "mid"
+            else:
+                score = item.get("original_score", 0.5) or 0.5
+                probe = "high" if (score >= 0.8 or score <= 0.2) else "mid"
             action = item.get("action", "")
             key = f"{rules_hit}|{probe}|{action}"
             matrix[key] += 1

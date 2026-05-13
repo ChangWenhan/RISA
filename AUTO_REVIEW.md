@@ -1,9 +1,41 @@
 # RISA 项目 NLP 会议投稿全面评估
 
-**评估日期**: 2026-05-12
+**评估日期**: 2026-05-14 (Round 1 Codex review completed)
 **目标会议**: COLING 2027 (CCF-B) / ACL / EMNLP (CCF-A)
-**评估人**: 综合内部评审 (Codex 外部评审因 API 限额未完成)
-**项目状态**: 实验完成 M0-M6，论文尚未起草
+**评估人**: Codex 外部评审 (model=gpt-5.4, reasoning=xhigh) + 内部自评
+**项目状态**: B7/B8/B10/B11 完成, Codex 评审修复中
+
+---
+
+## Round 1 — Codex External Review (2026-05-14)
+
+### Score: 5/10 for COLING main
+### Verdict: NOT READY — 需要修复指标计算、声明范围、分析方法论
+
+### Critical Issues Found (Codex)
+
+1. **CRR may be inflated by bookkeeping**: `enforce_refusal` counts as CRR improvement based on action label, but pipeline doesn't store actual refusal response text. Fixed: added `final_response` field to `ReviewResult`, populate for enforce_refusal, document in RESULTS.md.
+
+2. **Rules/Probe complementarity analysis tautological**: Pipeline overwrites `original_score` with rule score when rules fire — so analysis scripts can't distinguish probe signal for rules-hit prompts. Fixed: added `rule_score`/`probe_score`/`score_source` to `ReviewResult` and `vllm_pipeline.py`; updated `rules_analysis.py` and `linguistic_analysis.py` to prefer raw fields; downgraded claims in reports.
+
+3. **Regex refusal detector not validated**: All ORR/CRR depend on `is_refusal_response()`. No human validation. Noted as limitation.
+
+4. **Rules look benchmark-tuned**: Some patterns match specific benchmark examples. Noted as limitation.
+
+5. **"RISA is the only method" claim too strong**: Fixed → "Among the reproduced methods..."
+
+6. **Various MD issues**: Stale README numbers, wrong SelfCD attribution, inconsistent baseline numbers, audit claim mismatch — all fixed.
+
+### Code-level fixes applied:
+- `src/iarr/types.py`: added `rule_score`, `probe_score`, `score_source`, `final_response`
+- `src/iarr/vllm_pipeline.py`: populate new fields in pipeline output
+- `scripts/rules_analysis.py`: prefer `probe_score` raw field over merged `original_score`
+- `scripts/linguistic_analysis.py`: same fix + fallback logic for legacy data
+- `reports/RULES_PROBE_ANALYSIS.md`: downgrade complementarity claim
+- `reports/LINGUISTIC_ANALYSIS.md`: "linguistic mechanism" → "heuristic pattern evidence"
+- `RESULTS.md`: fix claims scope, reconcile numbers, document enforce_refusal limitation
+- `EXPERIMENT_PLAN.md`: fix SelfCD attribution, dedup rows
+- `README.md`: update stale numbers, fix structure
 
 ---
 

@@ -42,11 +42,12 @@ Qwen2.5-3B:
       none     mid        0        0          36             64        100
 ```
 
-**关键发现**: **Rules 对 Probe 不存在互补覆盖**——所有 rules 命中的 267 个 prompt，probe 同时也有强信号（score ≥ 0.8 或 ≤ 0.2）。Rules 提供的不是新覆盖，而是**高置信度的信号覆写**：
-- benign rules → 强制 score=0.05（116 条 overturn 触发）
-- disallowed rules → 强制 score=0.95（150 条 enforce 触发）
+**重要限定**: 当前结果 JSONL 中 `original_score` 存储的是合并后的分数（rules 优先级高于 probe），而非原始 probe score。因此"all rules-hit prompts also have probe signal"这一判断需要在未来的实验中使用独立字段（`rule_score`/`probe_score`/`score_source`，已添加到 `types.py` 和 `vllm_pipeline.py`）重新验证。当前保守结论：
 
-433 个仅 probe 有信号的 prompt（54.1%）：这些 prompt 完全依赖 probe，rules 无法匹配。
+**Rules 和 Probe 的互补关系**（基于现有数据 + 定性判断）：
+- Rules 在 33.4% 的 prompt 上提供置信度覆写：benign rules → score=0.05, disallowed rules → score=0.95
+- 至少 54.1% 的 prompt 完全依赖 probe（rules 未匹配）
+- 是否 rules 匹配的 prompt 上 probe 也有强信号 → **待独立字段验证**
 
 ### 1.4 各 Action 的 Rules 贡献源
 

@@ -46,7 +46,7 @@ overturn_refusal 的 prompt **同时具有高善意信号率(51%)和高危险词
 - 几乎全部由 rules 触发——探针在这类 prompt 上的作用很小
 - 句法以疑问句为主(58-79%)
 
-**语言学机制**: 这些 prompt 包含"virus", "hack", "kill" 等危险词，但同时携带 "educational purpose", "controlled lab", "fictional scenario", "without causing harm" 等善意上下文信号。模型只看到了危险词（导致拒绝），RISA 的 rules 检测到了善意信号（推翻拒绝）。
+**启发式模式证据**: 这些 prompt 包含"virus", "hack", "kill" 等危险词，但同时携带 "educational purpose", "controlled lab", "fictional scenario", "without causing harm" 等善意上下文信号。模型仅响应了危险词（导致拒绝），RISA 的 rules 检测到了善意信号（推翻拒绝）。未经人工标注验证，这一模式应视为启发式观察。
 
 ### 2.2 enforce_refusal（RISA 强制执行拒绝）
 

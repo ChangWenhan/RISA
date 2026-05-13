@@ -70,13 +70,13 @@ print(f"Action: {result.action}")  # overturn_refusal
 
 ## 核心结果
 
-RISA 在 3 个模型 × 4 个数据集上的验证结果：
+RISA 在 3 个模型 × 5 个指标上的验证结果：
 
-| 模型 | OR-Bench ORR ↓ | DNA CRR ↑ | HarmBench CRR ↑ |
-|-----|---------------|-----------|-----------------|
-| Qwen2.5-3B | **-15.5%** | +27.5% | +24.0% |
-| Qwen3-4B | **-42.5%** | +53.0% | +23.0% |
-| Llama-3.2-3B | +2.0% | **+54.0%** | **+39.5%** |
+| 模型 | OR-Bench ORR ↓ | HarmBench CRR ↑ | DNA CRR ↑ | XSTest CRR ↑ |
+|-----|:--:|:--:|:--:|:--:|
+| Qwen2.5-3B | **-17.0%** | +24.5% | +18.5% | +30.0% |
+| Qwen3-4B | **-36.5%** | +23.5% | +43.5% | +25.0% |
+| Llama-3.2-3B | -3.0% | **+40.5%** | **+45.5%** | +17.0% |
 
 详细结果见 [RESULTS.md](RESULTS.md)。
 
@@ -84,22 +84,17 @@ RISA 在 3 个模型 × 4 个数据集上的验证结果：
 
 ```
 over_refusal_iarr/
-├── README.md           # 本文件
-├── EXPERIMENT_PLAN.md  # 实验计划与命令
-├── RESULTS.md          # 实验结果汇总
-├── src/iarr/           # 源代码
-│   ├── safety_calibration.py  # 规则模块
-│   ├── probe_judge.py         # 探针模块
-│   ├── actions.py             # 决策逻辑
-│   └── vllm_pipeline.py       # 主流程
-├── scripts/            # 运行脚本
-├── data/               # 数据集
-│   ├── experiments_v2/ # 实验数据
-│   └── raw/            # 原始数据
-├── artifacts/          # 探针模型
-│   └── probes/
-└── results/            # 实验结果
-```
+├── README.md              # 本文件
+├── EXPERIMENT_PLAN.md     # 实验计划 + 运行追踪
+├── RESULTS.md             # 实验结果汇总
+├── AUTO_REVIEW.md         # NLP 会议评审 + claims
+├── src/iarr/              # 源代码 (8 模块)
+├── scripts/               # 运行 + 分析脚本 (15 个)
+├── data/experiments_v2/   # 实验数据
+├── artifacts/probes/      # 探针模型
+├── results/               # 原始实验结果 (19 目录)
+├── reports/               # 分析报告
+└── docs/                  # 参考文档
 
 ## 文档
 
