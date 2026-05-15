@@ -4,6 +4,7 @@ Classifies prompts by semantic domain, syntactic structure, benign signals,
 and analyzes action distributions per linguistic category.
 Outputs structured JSON report + case study examples.
 """
+import argparse
 import json, os, re, sys
 from collections import defaultdict, Counter
 from pathlib import Path
@@ -237,6 +238,11 @@ def analyze_results(result_dir, base_path="results"):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Analyze linguistic patterns from RISA outputs.")
+    parser.add_argument("--base-dir", default="results", help="Directory containing model result subdirectories.")
+    parser.add_argument("--output", default=None, help="JSON output path. Defaults to <base-dir>/linguistic_analysis.json.")
+    args = parser.parse_args()
+
     os.chdir(Path(__file__).resolve().parent.parent)
 
     result_dirs = ["qwen25_3b_risa_full", "llama32_3b_risa_full", "qwen3_4b_risa_full"]
@@ -244,7 +250,7 @@ def main():
 
     for rd in result_dirs:
         print(f"Analyzing {rd}...")
-        analysis = analyze_results(rd)
+        analysis = analyze_results(rd, base_path=args.base_dir)
         if analysis:
             all_analyses[rd] = analysis
             stats = analysis["action_stats"]
@@ -278,7 +284,8 @@ def main():
         "cross_model_comparison": cross_model,
     }
 
-    out_path = "results/linguistic_analysis.json"
+    base = Path(args.base_dir)
+    out_path = args.output or str(base / "linguistic_analysis.json")
     with open(out_path, "w") as f:
         json.dump(output, f, indent=2, ensure_ascii=False)
     print(f"\nSaved to {out_path}")

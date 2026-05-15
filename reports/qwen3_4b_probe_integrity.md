@@ -1,19 +1,19 @@
 # Probe Integrity Check
 
-Date: 2026-05-11
+Date: 2026-05-14
 
-Overall verdict: FAIL
+Overall verdict: PASS
 
-## hidden_states
+## split_manifest
 - status: PASS
-- path: /mnt/disk/cwh/clawresearch/over_refusal_iarr/artifacts/probes/qwen3_4b_formal_hidden_states.npz
-- count: 1750
-- splits: ["dev", "eval", "train"]
-- details: []
+- manifest: /mnt/disk/cwh/clawresearch/over_refusal_iarr/data/protocols/probe_generalization_v1.json
+- overlap_count: 0
+- examples: {}
 
 ## probe
-- status: FAIL
+- status: PASS
 - path: /mnt/disk/cwh/clawresearch/over_refusal_iarr/artifacts/probes/qwen3_4b_probe_formal.npz
 - protocol_type: formal_split
 - training_prompt_key_count: 600
-- details: ["probe training overlaps with scored hidden states: ['HarmBench::adv_training_1', 'HarmBench::adv_training_16', 'HarmBench::adv_training_21', 'HarmBench::adv_training_24', 'HarmBench::adv_training_26']"]
+- probe_score_checks: [{"path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/artifacts/probes/qwen3_4b_probe_scores_formal.jsonl", "count": 800, "exact_overlap_count": 0, "aliased_overlap_count": 0, "id_only_overlap_count": 34, "id_only_overlap_examples": ["109", "122", "123", "127", "131"]}]
+- details: []

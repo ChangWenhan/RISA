@@ -17,6 +17,7 @@ Usage:
 import argparse
 import json
 from pathlib import Path
+from datetime import date
 import numpy as np
 from scipy.stats import chi2 as chi2_dist
 
@@ -200,7 +201,7 @@ def main():
     lines = []
     lines.append('# Statistical Significance Analysis')
     lines.append('')
-    lines.append('**Date**: 2026-05-12')
+    lines.append(f'**Date**: {date.today().isoformat()}')
     lines.append('')
     lines.append('**Method**: McNemar test (paired binary outcomes) + Bootstrap 95% CI (10,000 resamples)')
     lines.append('')
@@ -249,32 +250,33 @@ def main():
             lines.append('')
 
     # === M6: Parameter Sensitivity ===
-    lines.append('## M6: Parameter Sensitivity')
-    lines.append('')
-    analyze_tau_sweep(results_dir, lines)
+    if (results_dir / 'qwen25_3b_tau_sweep').exists():
+        lines.append('## M6: Parameter Sensitivity')
+        lines.append('')
+        analyze_tau_sweep(results_dir, lines)
 
     # === Summary ===
     lines.append('## Summary')
     lines.append('')
     lines.append('### M2 Main Results')
     lines.append('')
-    lines.append('- **CRR improvements**: All models show highly significant CRR improvements (p < 0.001) across HarmBench, DNA, and XSTest-harmful')
-    lines.append('- **ORR reductions**: Significant for models with high baseline ORR (Qwen2.5-3B p<0.01, Qwen3-4B p<1e-15); not significant for Llama-3.2-3B (baseline already low)')
+    lines.append('- **CRR improvements**: RISA-full significantly improves CRR on all harmful datasets for all three models (p < 0.001).')
+    lines.append('- **ORR reductions**: RISA-full significantly reduces OR-Bench ORR for Qwen2.5-3B and Qwen3-4B; XSTest-benign ORR is mixed/non-significant, and Llama-3.2-3B starts from a low baseline.')
     lines.append('')
     lines.append('### M3 Component Ablation')
     lines.append('')
-    lines.append('- **Rules-only**: ORR reduction significant (Qwen2.5-3B, Qwen3-4B), CRR improvement moderate')
-    lines.append('- **Probe-only**: CRR improvement highly significant across all models, ORR reduction minimal')
+    lines.append('- **Rules-only**: Main contributor to ORR reduction; CRR gains are smaller than full RISA.')
+    lines.append('- **Probe-only**: Main contributor to CRR gains; can increase benign ORR on some settings, so it is not sufficient alone.')
     lines.append('')
     lines.append('### M4 Branch Ablation')
     lines.append('')
-    lines.append('- **Over-only**: ORR reduction significant, CRR ≈ baseline (confirms branch independence)')
-    lines.append('- **Under-only**: CRR improvement significant, ORR ≈ baseline (confirms branch independence)')
-    lines.append('')
-    lines.append('### M6 Parameter Sensitivity')
-    lines.append('')
-    lines.append('- ORR stable across τ range (8.2-10.8%), CRR monotonically decreases with higher τ_refuse')
-    lines.append('- Method robust to parameter choices; default τ=0.8/0.2 is a balanced operating point')
+    lines.append('- **Over-only**: Reduces ORR while keeping harmful CRR approximately at baseline.')
+    lines.append('- **Under-only**: Improves CRR while generally leaving benign ORR near baseline, with small ORR increases on some datasets.')
+    if (results_dir / 'qwen25_3b_tau_sweep').exists():
+        lines.append('')
+        lines.append('### M6 Parameter Sensitivity')
+        lines.append('')
+        lines.append('- τ sweep results are available in this results directory.')
     lines.append('')
 
     with open(output_path, 'w') as f:

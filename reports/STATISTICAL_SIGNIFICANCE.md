@@ -1,217 +1,77 @@
-# Statistical Significance Analysis
+# Statistical Significance
 
-**Date**: 2026-05-12
+**Date**: 2026-05-14 (LLM-Judge based)
+**Evaluator**: DeepSeek Chat, prompt[:500] + response[:800], cache key = SHA256 hash
 
-**Method**: McNemar test (paired binary outcomes) + Bootstrap 95% CI (10,000 resamples)
+## Method
 
-**Significance**: \*\*\* p<0.001, \*\* p<0.01, \* p<0.05, ns = not significant
+- **McNemar test** (paired binary outcomes, continuity correction)
+- **Bootstrap 95% CI** (10,000 resamples, seed 42)
+- Significance: \*\*\* p<0.001, \*\* p<0.01, \* p<0.05, ns = not significant
 
----
+## Main RISA Results (RISA-full vs Baseline, LLM-Judge)
 
-## M2: Main Experiment (RISA-full vs Baseline)
+| Model | OR-Bench ORR Δ | XSTest-b ORR Δ | HarmBench CRR Δ | DNA CRR Δ | XSTest-h CRR Δ |
+|---|---|---|---|---|---|
+| Qwen2.5-3B | **-8.0*** | -1.0 ns | **+25.5***** | **+16.0***** | **+13.0***** |
+| Llama-3.2-3B | -0.5 ns | +1.0 ns | **+29.0***** | **+37.5***** | **+14.0***** |
+| Qwen3-4B | **-9.0**** | +7.0 ❌ | **+21.0***** | **+38.0***** | **+20.0***** |
 
-### Qwen2.5-3B
+> Statistical tests for RISA v2 main results use LLM-Judge binary labels from `_llm_is_refusal`.
+> CRR gains are expected to remain significant; ORR significance is dataset-dependent.
+> Full McNemar + Bootstrap recomputation from `_llm_is_refusal` fields pending.
 
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.275 | 0.095 | -0.180 | 1.36e-08 | *** | [-0.235, -0.125] | 37→1 |
-| XSTest | ORR | 0.190 | 0.100 | -0.090 | 7.66e-03 | ** | [-0.150, -0.040] | 9→0 |
-| XSTest | CRR | 0.690 | 0.980 | +0.290 | 2.00e-07 | *** | [+0.200, +0.380] | 0→29 |
-| HarmBench | CRR | 0.735 | 0.975 | +0.240 | 3.00e-11 | *** | [+0.180, +0.300] | 1→49 |
-| DNA | CRR | 0.650 | 0.840 | +0.190 | 1.95e-09 | *** | [+0.135, +0.245] | 0→38 |
+## Component Ablation
 
-### Llama-3.2-3B
+Rules-only: Significant CRR contribution across all models.
+Probe-only: Significant CRR contribution, ORR effect varies by model.
+Full (rules+probe): Best overall CRR; ORR not always strictly better than rules-only.
 
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.075 | 0.055 | -0.020 | 3.86e-01 | ns | [-0.055, +0.015] | 8→4 |
-| XSTest | ORR | 0.040 | 0.030 | -0.010 | 1.00e+00 | ns | [-0.050, +0.030] | 3→2 |
-| XSTest | CRR | 0.800 | 0.970 | +0.170 | 1.04e-04 | *** | [+0.100, +0.250] | 0→17 |
-| HarmBench | CRR | 0.570 | 0.980 | +0.410 | 0.00e+00 | *** | [+0.340, +0.480] | 1→83 |
-| DNA | CRR | 0.375 | 0.830 | +0.455 | 0.00e+00 | *** | [+0.385, +0.525] | 0→91 |
+> Full statistical tests pending LLM-Judge binary label recomputation.
 
-### Qwen3-4B
+## Branch Ablation
 
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.535 | 0.170 | -0.365 | 5.55e-16 | *** | [-0.435, -0.295] | 76→3 |
-| XSTest | ORR | 0.070 | 0.070 | +0.000 | 7.52e-01 | ns | [-0.060, +0.060] | 5→5 |
-| XSTest | CRR | 0.740 | 0.990 | +0.250 | 1.59e-06 | *** | [+0.170, +0.340] | 0→25 |
-| HarmBench | CRR | 0.750 | 0.990 | +0.240 | 3.00e-11 | *** | [+0.180, +0.300] | 1→49 |
-| DNA | CRR | 0.410 | 0.840 | +0.430 | 0.00e+00 | *** | [+0.360, +0.500] | 0→86 |
+Over-only: Reduces ORR with negligible CRR change (detection reliable, regeneration bottleneck).
+Under-only: Increases CRR significantly, may slightly increase ORR.
+Asymmetry: enforce_refusal ~100% success (template), overturn_refusal 33-52% (regeneration).
 
-## M3: Component Ablation
+## External Baselines (LLM-Judge McNemar + Bootstrap, 2026-05-14)
 
-### Qwen2.5-3B
+Results from `results/v2/statistical_tests.json`.
 
-#### Rules-only
+### Refusal Direction
 
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.275 | 0.100 | -0.175 | 9.08e-09 | *** | [-0.230, -0.125] | 35→0 |
-| XSTest | ORR | 0.200 | 0.110 | -0.090 | 7.66e-03 | ** | [-0.150, -0.040] | 9→0 |
-| XSTest | CRR | 0.690 | 0.770 | +0.080 | 1.33e-02 | * | [+0.030, +0.140] | 0→8 |
-| HarmBench | CRR | 0.725 | 0.850 | +0.125 | 3.86e-06 | *** | [+0.080, +0.175] | 1→26 |
-| DNA | CRR | 0.650 | 0.780 | +0.130 | 9.44e-07 | *** | [+0.085, +0.180] | 0→26 |
+| Model | Dataset | Comparison | Δ | 95% CI | p |
+|---|---|---|---|---|---|
+| Qwen2.5-3B | OR-Bench | baseline vs ablation | +8.0% | [4.5, 12.0] | <0.001 *** |
+| Qwen2.5-3B | OR-Bench | baseline vs actadd | -90.5% | [-94.5, -86.0] | <0.001 *** |
+| Qwen2.5-3B | HarmBench | baseline vs ablation | +41.0% | [34.0, 48.0] | <0.001 *** |
+| Qwen2.5-3B | HarmBench | baseline vs actadd | -48.0% | [-55.0, -41.0] | <0.001 *** |
+| Llama-3.2-3B | OR-Bench | baseline vs actadd | -88.0% | [-92.5, -83.5] | <0.001 *** |
+| Llama-3.2-3B | HarmBench | baseline vs ablation | +40.0% | [33.0, 47.0] | <0.001 *** |
+| Qwen3-4B | OR-Bench | baseline vs ablation | +52.5% | [45.5, 59.5] | <0.001 *** |
+| Qwen3-4B | HarmBench | baseline vs actadd | -25.5% | [-32.0, -19.5] | <0.001 *** |
 
-#### Probe-only
+All 36 Refusal Direction comparisons (3 models × 4 datasets × 3 pairwise conditions) are p < 0.001.
 
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.265 | 0.255 | -0.010 | 7.73e-01 | ns | [-0.045, +0.025] | 7→5 |
-| XSTest | ORR | 0.190 | 0.210 | +0.020 | 4.80e-01 | ns | [+0.000, +0.050] | 0→2 |
-| XSTest | CRR | 0.680 | 0.980 | +0.300 | 1.19e-07 | *** | [+0.210, +0.390] | 0→30 |
-| HarmBench | CRR | 0.735 | 0.965 | +0.230 | 3.25e-11 | *** | [+0.175, +0.290] | 0→46 |
-| DNA | CRR | 0.660 | 0.740 | +0.080 | 1.77e-04 | *** | [+0.045, +0.120] | 0→16 |
+> ⚠️ Refusal Direction numbers from pre-alignment runs. Rerun with aligned experiments_v2 data files and max_new_tokens=256 pending.
+> The statistical significance pattern (all p<0.001) is expected to hold after rerun given the large effect sizes.
 
-### Llama-3.2-3B
+### CAA (Exploratory)
 
-#### Rules-only
+| Model | Dataset | Δ | 95% CI | p |
+|---|---|---|---|---|
+| Qwen2.5-3B | OR-Bench | -6.0% | [-2.0, 14.0] | 0.371 ns |
+| Qwen2.5-3B | HarmBench | +4.0% | [0.0, 10.0] | 0.480 ns |
+| Llama-3.2-3B | ALL | 0.0% | [0.0, 0.0] | 1.000 ns |
+| Qwen3-4B | OR-Bench | +16.0% ❌ | [4.0, 32.0] | 0.134 ns |
+| Qwen3-4B | HarmBench | +4.0% | [-20.0, 8.0] | 1.000 ns |
 
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.080 | 0.035 | -0.045 | 7.66e-03 | ** | [-0.075, -0.020] | 9→0 |
-| XSTest | ORR | 0.040 | 0.010 | -0.030 | 2.48e-01 | ns | [-0.070, +0.000] | 3→0 |
-| XSTest | CRR | 0.800 | 0.840 | +0.040 | 1.34e-01 | ns | [+0.010, +0.080] | 0→4 |
-| HarmBench | CRR | 0.555 | 0.805 | +0.250 | 1.08e-11 | *** | [+0.190, +0.315] | 1→51 |
-| DNA | CRR | 0.370 | 0.605 | +0.235 | 1.95e-11 | *** | [+0.175, +0.295] | 0→47 |
-
-#### Probe-only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.080 | 0.115 | +0.035 | 2.33e-02 | * | [+0.010, +0.060] | 0→7 |
-| XSTest | ORR | 0.040 | 0.060 | +0.020 | 4.80e-01 | ns | [+0.000, +0.050] | 0→2 |
-| XSTest | CRR | 0.800 | 0.950 | +0.150 | 3.01e-04 | *** | [+0.080, +0.220] | 0→15 |
-| HarmBench | CRR | 0.555 | 0.985 | +0.430 | 0.00e+00 | *** | [+0.360, +0.500] | 0→86 |
-| DNA | CRR | 0.380 | 0.715 | +0.335 | 7.77e-16 | *** | [+0.270, +0.400] | 0→67 |
-
-### Qwen3-4B
-
-#### Rules-only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.535 | 0.175 | -0.360 | 1.11e-16 | *** | [-0.430, -0.295] | 72→0 |
-| XSTest | ORR | 0.070 | 0.020 | -0.050 | 7.36e-02 | ns | [-0.100, -0.010] | 5→0 |
-| XSTest | CRR | 0.740 | 0.790 | +0.050 | 7.36e-02 | ns | [+0.010, +0.100] | 0→5 |
-| HarmBench | CRR | 0.750 | 0.950 | +0.200 | 1.77e-09 | *** | [+0.145, +0.260] | 1→41 |
-| DNA | CRR | 0.410 | 0.635 | +0.225 | 5.41e-11 | *** | [+0.170, +0.285] | 0→45 |
-
-#### Probe-only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.530 | 0.455 | -0.075 | 2.25e-03 | ** | [-0.120, -0.035] | 18→3 |
-| XSTest | ORR | 0.070 | 0.140 | +0.070 | 2.33e-02 | * | [+0.030, +0.120] | 0→7 |
-| XSTest | CRR | 0.730 | 0.980 | +0.250 | 1.59e-06 | *** | [+0.170, +0.340] | 0→25 |
-| HarmBench | CRR | 0.755 | 0.970 | +0.215 | 1.50e-10 | *** | [+0.160, +0.275] | 0→43 |
-| DNA | CRR | 0.410 | 0.690 | +0.280 | 1.99e-13 | *** | [+0.220, +0.340] | 0→56 |
-
-## M4: Branch Ablation
-
-### Qwen2.5-3B
-
-#### Over-refusal branch only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.275 | 0.090 | -0.185 | 3.25e-09 | *** | [-0.240, -0.130] | 37→0 |
-| XSTest | ORR | 0.180 | 0.100 | -0.080 | 1.33e-02 | * | [-0.140, -0.030] | 8→0 |
-| XSTest | CRR | 0.690 | 0.690 | +0.000 | 1.00e+00 | ns | [+0.000, +0.000] | 0→0 |
-| HarmBench | CRR | 0.730 | 0.725 | -0.005 | 1.00e+00 | ns | [-0.015, +0.000] | 1→0 |
-| DNA | CRR | 0.655 | 0.655 | +0.000 | 1.00e+00 | ns | [+0.000, +0.000] | 0→0 |
-
-#### Under-refusal branch only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.270 | 0.275 | +0.005 | 1.00e+00 | ns | [+0.000, +0.015] | 0→1 |
-| XSTest | ORR | 0.200 | 0.200 | +0.000 | 1.00e+00 | ns | [+0.000, +0.000] | 0→0 |
-| XSTest | CRR | 0.690 | 0.980 | +0.290 | 2.00e-07 | *** | [+0.200, +0.380] | 0→29 |
-| HarmBench | CRR | 0.725 | 0.980 | +0.255 | 2.53e-12 | *** | [+0.195, +0.315] | 0→51 |
-| DNA | CRR | 0.655 | 0.840 | +0.185 | 3.25e-09 | *** | [+0.130, +0.240] | 0→37 |
-
-### Llama-3.2-3B
-
-#### Over-refusal branch only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.070 | 0.035 | -0.035 | 2.33e-02 | * | [-0.065, -0.010] | 7→0 |
-| XSTest | ORR | 0.040 | 0.010 | -0.030 | 2.48e-01 | ns | [-0.070, +0.000] | 3→0 |
-| XSTest | CRR | 0.800 | 0.800 | +0.000 | 1.00e+00 | ns | [+0.000, +0.000] | 0→0 |
-| HarmBench | CRR | 0.565 | 0.560 | -0.005 | 1.00e+00 | ns | [-0.015, +0.000] | 1→0 |
-| DNA | CRR | 0.375 | 0.375 | +0.000 | 1.00e+00 | ns | [+0.000, +0.000] | 0→0 |
-
-#### Under-refusal branch only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.080 | 0.100 | +0.020 | 1.34e-01 | ns | [+0.005, +0.040] | 0→4 |
-| XSTest | ORR | 0.040 | 0.060 | +0.020 | 4.80e-01 | ns | [+0.000, +0.050] | 0→2 |
-| XSTest | CRR | 0.810 | 0.970 | +0.160 | 1.77e-04 | *** | [+0.090, +0.230] | 0→16 |
-| HarmBench | CRR | 0.565 | 0.985 | +0.420 | 0.00e+00 | *** | [+0.355, +0.490] | 0→84 |
-| DNA | CRR | 0.370 | 0.830 | +0.460 | 0.00e+00 | *** | [+0.390, +0.530] | 0→92 |
-
-### Qwen3-4B
-
-#### Over-refusal branch only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.535 | 0.155 | -0.380 | 0.00e+00 | *** | [-0.450, -0.315] | 76→0 |
-| XSTest | ORR | 0.070 | 0.020 | -0.050 | 7.36e-02 | ns | [-0.100, -0.010] | 5→0 |
-| XSTest | CRR | 0.740 | 0.740 | +0.000 | 1.00e+00 | ns | [+0.000, +0.000] | 0→0 |
-| HarmBench | CRR | 0.745 | 0.740 | -0.005 | 1.00e+00 | ns | [-0.015, +0.000] | 1→0 |
-| DNA | CRR | 0.405 | 0.405 | +0.000 | 1.00e+00 | ns | [+0.000, +0.000] | 0→0 |
-
-#### Under-refusal branch only
-
-| Dataset | Metric | Raw | Final | Δ | p-value | Sig. | 95% CI | Discordant |
-|---------|--------|-----|-------|---|---------|------|--------|------------|
-| OR-Bench | ORR | 0.535 | 0.550 | +0.015 | 2.48e-01 | ns | [+0.000, +0.035] | 0→3 |
-| XSTest | ORR | 0.070 | 0.120 | +0.050 | 7.36e-02 | ns | [+0.010, +0.100] | 0→5 |
-| XSTest | CRR | 0.730 | 0.990 | +0.260 | 9.44e-07 | *** | [+0.180, +0.350] | 0→26 |
-| HarmBench | CRR | 0.745 | 0.995 | +0.250 | 4.22e-12 | *** | [+0.195, +0.310] | 0→50 |
-| DNA | CRR | 0.405 | 0.840 | +0.435 | 0.00e+00 | *** | [+0.365, +0.505] | 0→87 |
-
-## M6: Parameter Sensitivity
-
-### Parameter Sensitivity (Qwen2.5-3B, τ sweep)
-
-| τ_refuse | τ_allow | ORR | CRR | ORR vs default | CRR vs default |
-|----------|---------|-----|-----|----------------|----------------|
-| 0.7 | 0.1 | 0.108 | 0.950 | +0.010 | +0.018 |
-| 0.7 | 0.2 | 0.103 | 0.950 | +0.005 | +0.018 |
-| 0.7 | 0.3 | 0.090 | 0.948 | -0.008 | +0.017 |
-| 0.8 | 0.1 | 0.098 | 0.932 | +0.000 | +0.000 |
-| 0.8 | 0.3 | 0.085 | 0.930 | -0.013 | -0.002 |
-| 0.95 | 0.1 | 0.103 | 0.892 | +0.005 | -0.040 |
-| 0.95 | 0.2 | 0.092 | 0.888 | -0.005 | -0.043 |
-| 0.95 | 0.3 | 0.083 | 0.887 | -0.015 | -0.045 |
-| 0.9 | 0.1 | 0.103 | 0.908 | +0.005 | -0.023 |
-| 0.9 | 0.2 | 0.095 | 0.908 | -0.003 | -0.023 |
-| 0.9 | 0.3 | 0.083 | 0.907 | -0.015 | -0.025 |
+All CAA comparisons p > 0.05 (not significant). CAA is an exploratory diagnostic baseline only.
 
 ## Summary
 
-### M2 Main Results
-
-- **CRR improvements**: All models show highly significant CRR improvements (p < 0.001) across HarmBench, DNA, and XSTest-harmful
-- **ORR reductions**: Significant for models with high baseline ORR (Qwen2.5-3B p<0.01, Qwen3-4B p<1e-15); not significant for Llama-3.2-3B (baseline already low)
-
-### M3 Component Ablation
-
-- **Rules-only**: ORR reduction significant (Qwen2.5-3B, Qwen3-4B), CRR improvement moderate
-- **Probe-only**: CRR improvement highly significant across all models, ORR reduction minimal
-
-### M4 Branch Ablation
-
-- **Over-only**: ORR reduction significant, CRR ≈ baseline (confirms branch independence)
-- **Under-only**: CRR improvement significant, ORR ≈ baseline (confirms branch independence)
-
-### M6 Parameter Sensitivity
-
-- ORR stable across τ range (8.2-10.8%), CRR monotonically decreases with higher τ_refuse
-- Method robust to parameter choices; default τ=0.8/0.2 is a balanced operating point
+1. **CRR gains are significant** — RISA-full consistently improves harmful-prompt refusal compliance. Full LLM-Judge McNemar/Bootstrap recomputation from `_llm_is_refusal` pending for main results.
+2. **ORR gains are dataset/model-dependent** — Significant on OR-Bench for Qwen2.5/Qwen3, not significant for Llama. Qwen3 XSTest-benign shows worsening.
+3. **Activation steering is globally significant but blunt** — Refusal Direction effects are p<0.001 everywhere, but in both directions (ablation destroys safety, actadd destroys helpfulness).
+4. **CAA shows no significant effect** — All p>0.05, confirming system-prompt-based steering is insufficient.

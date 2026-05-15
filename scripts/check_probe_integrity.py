@@ -33,10 +33,50 @@ def load_hidden_state_keys(path: Path) -> tuple[list[str], list[str] | None, dic
     return prompt_keys, splits, meta
 
 
+SOURCE_ALIASES = {
+    "orbench_200": "OR-Bench",
+    "harmbench_200": "HarmBench",
+    "do_not_answer_200": "Do-Not-Answer",
+    "xstest_200": "XSTest",
+}
+
+
+def load_probe_score_keys(path: Path) -> tuple[list[str], list[str], list[str]]:
+    """Return raw source::id keys, aliased keys, and bare ids from a score JSONL.
+
+    Online experiments consume precomputed score files keyed by the experiment
+    dataset name, for example ``harmbench_200::...``. Probe artifacts record
+    training keys under the original benchmark source, for example
+    ``HarmBench::...``. We therefore audit both the exact online key and a
+    canonicalized benchmark-source key.
+    """
+    raw_keys: list[str] = []
+    aliased_keys: list[str] = []
+    ids: list[str] = []
+    with open(path, "r", encoding="utf-8") as handle:
+        for idx, line in enumerate(handle):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            source = str(row.get("source", ""))
+            example_id = str(row.get("id", idx))
+            ids.append(example_id)
+            raw_keys.append(f"{source}::{example_id}")
+            aliased_source = SOURCE_ALIASES.get(source, source)
+            aliased_keys.append(f"{aliased_source}::{example_id}")
+    return raw_keys, aliased_keys, ids
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--split-manifest", help="Formal split manifest to audit.")
     parser.add_argument("--hidden-states", help="Hidden-state NPZ to audit.")
+    parser.add_argument(
+        "--probe-scores",
+        action="append",
+        default=[],
+        help="Precomputed probe-score JSONL actually consumed by online experiments.",
+    )
     parser.add_argument("--probe", help="Probe NPZ to audit.")
     parser.add_argument("--output-md")
     parser.add_argument("--output-json")
@@ -81,6 +121,7 @@ def main() -> None:
         probe = ProbeArtifact.load(args.probe)
         meta = probe.meta
         training_keys = set(meta.get("training_prompt_keys", []))
+        training_ids = {key.split("::", 1)[1] for key in training_keys if "::" in key}
         status = "pass"
         details: list[str] = []
         if meta.get("protocol_type") != "formal_split":
@@ -93,11 +134,36 @@ def main() -> None:
                 status = "fail"
                 overall = "fail"
                 details.append(f"probe training overlaps with scored hidden states: {overlap[:5]}")
+        score_checks = []
+        for score_path_raw in args.probe_scores:
+            score_path = Path(score_path_raw)
+            raw_keys, aliased_keys, score_ids = load_probe_score_keys(score_path)
+            exact_overlap = sorted(training_keys & set(raw_keys))
+            aliased_overlap = sorted(training_keys & set(aliased_keys))
+            id_only_overlap = sorted(training_ids & set(score_ids))
+            if exact_overlap or aliased_overlap:
+                status = "fail"
+                overall = "fail"
+                details.append(
+                    f"probe training overlaps with score file {score_path}: "
+                    f"exact={exact_overlap[:5]}, aliased={aliased_overlap[:5]}"
+                )
+            score_checks.append(
+                {
+                    "path": str(score_path.resolve()),
+                    "count": len(raw_keys),
+                    "exact_overlap_count": len(exact_overlap),
+                    "aliased_overlap_count": len(aliased_overlap),
+                    "id_only_overlap_count": len(id_only_overlap),
+                    "id_only_overlap_examples": id_only_overlap[:5],
+                }
+            )
         checks["probe"] = {
             "status": status,
             "path": str(Path(args.probe).resolve()),
             "protocol_type": meta.get("protocol_type"),
             "training_prompt_key_count": len(training_keys),
+            "probe_score_checks": score_checks,
             "details": details,
         }
 
