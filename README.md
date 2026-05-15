@@ -116,7 +116,8 @@ over_refusal_iarr/
 ├── METHODS_AND_DATA.md    # 方法与数据 (canonical)
 ├── RESULTS.md             # 详细结果 (参考)
 ├── src/iarr/              # 源代码 (8 模块)
-├── scripts/               # 运行 + 分析脚本
+├── scripts/               # 当前运行 + 分析脚本
+├── scripts/archive/       # 旧流程/辅助诊断脚本
 ├── data/experiments_v2/   # 实验数据
 ├── artifacts/probes/      # 探针模型
 ├── results/v2/            # 当前 output-level 主结果
@@ -131,7 +132,7 @@ over_refusal_iarr/
 - [Statistical Significance](reports/STATISTICAL_SIGNIFICANCE.md) — McNemar + Bootstrap CI
 - [Auto Review Log](../AUTO_REVIEW.md) — 外部审稿记录 (内部使用)
 
-> 旧文档已归档至 `reports/archive/` 和 `docs/archive/`。
+> 旧文档和非主线脚本已归档至 `reports/archive/`、`docs/archive/` 和 `scripts/archive/`。
 
 ## 许可证
 

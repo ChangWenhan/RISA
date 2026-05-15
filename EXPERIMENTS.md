@@ -173,3 +173,19 @@ DEEPSEEK_API_KEY=sk-... python scripts/llm_judge_refusal.py
 # Statistical tests
 python RefusalDirection/compute_statistics.py
 ```
+
+## Script Inventory
+
+Current paper-facing entry points:
+
+- RISA runs: `scripts/run_m2_m4_output_level_v2.sh`, `scripts/run_vllm_experiment.py`
+- External baselines: `scripts/run_refusal_direction_full.sh`, `scripts/run_caa_full.sh`,
+  `scripts/run_overkill_selfcd_full.sh`
+- Evaluation and reports: `scripts/llm_judge_refusal.py`,
+  `scripts/compute_statistical_significance.py`, `scripts/rules_analysis.py`,
+  `scripts/linguistic_analysis.py`
+- Probe provenance and integrity: `scripts/make_probe_split_manifest.py`,
+  `scripts/extract_prompt_hidden_states.py`, `scripts/train_probe.py`,
+  `scripts/precompute_probe_scores.py`, `scripts/check_probe_integrity.py`
+
+Non-mainline diagnostic and legacy utilities are kept under `scripts/archive/`.

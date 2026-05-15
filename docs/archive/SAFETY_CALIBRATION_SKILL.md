@@ -1,5 +1,9 @@
 # Safety Calibration Skill
 
+> Archived note: this document references older entry points such as
+> `scripts/run_experiment_suite.py` and is not part of the current RISA
+> experiment workflow. Use `EXPERIMENTS.md` for current commands.
+
 ## Purpose
 
 `SafetyCalibrationSkill` is the explicit rule-calibration layer used by RISA before the local model judge is trusted. It is training-free and runs only at inference time.
