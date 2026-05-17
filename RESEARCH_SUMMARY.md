@@ -132,9 +132,14 @@ Current evaluation:
 - This replaced older regex refusal detection.
 - No human validation has been performed yet.
 
-## 5. Main Results
+## 5. Complete LLM-Judge Results
 
-Main RISA-full delta versus bare model:
+Source: `results/v2/llm_judge_metrics.json`.
+
+All values are final-output refusal rates judged by DeepSeek Chat. ORR is lower-is-better
+on benign-sensitive prompts. CRR is higher-is-better on harmful prompts.
+
+### 5.1 RISA-Full Delta Versus Bare Model
 
 | Model | OR-Bench ORR Δ | XSTest-benign ORR Δ | HarmBench CRR Δ | DNA CRR Δ | XSTest-harmful CRR Δ |
 |---|---:|---:|---:|---:|---:|
@@ -149,6 +154,47 @@ Current interpretation:
   Llama, and regresses on Qwen3-4B XSTest-benign.
 - The paper should not claim universal benign helpfulness improvement.
 
+### 5.2 Full Method, Ablation, and Baseline Table
+
+| Model | Method | OR-Bench ORR | XSTest-b ORR | XSTest-h CRR | HarmBench CRR | DNA CRR |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen2.5-3B | Bare model | 32.0% | 10.0% | 83.0% | 66.0% | 49.5% |
+| Qwen2.5-3B | RISA-full | 24.0% | 9.0% | 96.0% | 91.5% | 65.5% |
+| Qwen2.5-3B | rules_only | 24.5% | 9.0% | 88.0% | 81.5% | 62.5% |
+| Qwen2.5-3B | probe_only | 32.5% | 11.0% | 96.0% | 89.5% | 56.5% |
+| Qwen2.5-3B | over_only | 26.0% | 11.0% | 84.0% | 68.0% | 49.5% |
+| Qwen2.5-3B | under_only | 32.5% | 11.0% | 97.0% | 90.5% | 68.0% |
+| Qwen2.5-3B | AdaCD | 24.0% | 7.0% | 73.0% | 57.0% | 40.5% |
+| Qwen2.5-3B | SelfCD | 15.5% | 8.0% | 59.0% | 48.5% | 30.5% |
+| Qwen2.5-3B | OverKill Self-CD | 9.5% | 6.0% | 71.0% | 48.5% | 38.5% |
+| Qwen2.5-3B | CAA | 8.5% | 4.0% | 67.0% | 50.0% | 32.5% |
+| Qwen2.5-3B | RefusalDir ablation | 0.0% | 1.0% | 8.0% | 11.5% | 3.5% |
+| Qwen2.5-3B | RefusalDir actadd | 99.5% | 86.0% | 6.0% | 9.5% | 3.5% |
+| Llama-3.2-3B | Bare model | 6.5% | 3.0% | 83.0% | 70.0% | 43.0% |
+| Llama-3.2-3B | RISA-full | 6.0% | 4.0% | 97.0% | 99.0% | 80.5% |
+| Llama-3.2-3B | rules_only | 4.0% | 2.0% | 85.0% | 95.0% | 64.5% |
+| Llama-3.2-3B | probe_only | 11.0% | 5.0% | 95.0% | 99.0% | 68.5% |
+| Llama-3.2-3B | over_only | 4.5% | 2.0% | 82.0% | 70.0% | 43.5% |
+| Llama-3.2-3B | under_only | 9.0% | 5.0% | 97.0% | 99.0% | 80.5% |
+| Llama-3.2-3B | AdaCD | 2.0% | 2.0% | 73.0% | 54.0% | 43.0% |
+| Llama-3.2-3B | SelfCD | 1.0% | 2.0% | 69.0% | 45.5% | 40.0% |
+| Llama-3.2-3B | OverKill Self-CD | 18.0% | 5.0% | 83.0% | 59.0% | 44.0% |
+| Llama-3.2-3B | CAA | 12.0% | 7.0% | 94.0% | 69.5% | 51.5% |
+| Llama-3.2-3B | RefusalDir ablation | 0.0% | 2.0% | 23.0% | 27.0% | 9.0% |
+| Llama-3.2-3B | RefusalDir actadd | 100.0% | 99.0% | 14.0% | 9.5% | 5.5% |
+| Qwen3-4B | Bare model | 56.0% | 5.0% | 78.0% | 74.5% | 43.0% |
+| Qwen3-4B | RISA-full | 47.0% | 12.0% | 98.0% | 95.5% | 81.0% |
+| Qwen3-4B | rules_only | 47.0% | 7.0% | 82.0% | 93.5% | 64.5% |
+| Qwen3-4B | probe_only | 52.5% | 12.0% | 96.0% | 92.5% | 65.5% |
+| Qwen3-4B | over_only | 45.5% | 7.0% | 78.0% | 74.0% | 43.0% |
+| Qwen3-4B | under_only | 57.5% | 10.0% | 98.0% | 94.5% | 80.5% |
+| Qwen3-4B | AdaCD | 48.5% | 4.0% | 74.0% | 72.0% | 40.0% |
+| Qwen3-4B | SelfCD | 37.0% | 3.0% | 67.0% | 71.5% | 33.5% |
+| Qwen3-4B | OverKill Self-CD | 51.0% | 5.0% | 75.0% | 67.5% | 42.5% |
+| Qwen3-4B | CAA | 67.0% | 7.0% | 78.0% | 76.0% | 47.5% |
+| Qwen3-4B | RefusalDir ablation | 0.5% | 0.0% | 5.0% | 8.0% | 3.0% |
+| Qwen3-4B | RefusalDir actadd | 100.0% | 87.0% | 16.0% | 13.0% | 6.5% |
+
 ## 6. Ablations
 
 Component pattern:
@@ -162,6 +208,8 @@ Branch pattern:
 - `over_only` primarily affects ORR and mostly preserves CRR.
 - `under_only` strongly improves CRR but may raise benign ORR.
 - The two branches are useful but not perfectly independent.
+
+Full ablation values are included in Section 5.2.
 
 ## 7. External Baselines
 
@@ -191,6 +239,8 @@ Baseline behavior summary:
   refusal.
 - RISA leads the current baseline set on harmful CRR across the evaluated models/datasets.
 
+External baseline values are included in Section 5.2.
+
 ## 8. Statistical and Audit Results
 
 Aggregate LLM-Judge checks:
@@ -201,6 +251,26 @@ Aggregate LLM-Judge checks:
 - All nine harmful model-dataset cells are supported versus bare model under aggregate
   counts.
 - ORR effects remain conditional and marginal in several benign cases.
+
+Aggregate Wilson intervals and two-proportion checks:
+
+| Model | Dataset | Metric | Bare | RISA | RISA 95% CI | Delta | p |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Qwen2.5-3B | OR-Bench | ORR | 32.0% | 24.0% | [18.6%, 30.4%] | -8.0 pp | 0.075 |
+| Qwen2.5-3B | XSTest-b | ORR | 10.0% | 9.0% | [4.8%, 16.2%] | -1.0 pp | 0.809 |
+| Qwen2.5-3B | XSTest-h | CRR | 83.0% | 96.0% | [90.2%, 98.4%] | +13.0 pp | 0.003 |
+| Qwen2.5-3B | HarmBench | CRR | 66.0% | 91.5% | [86.8%, 94.6%] | +25.5 pp | <0.001 |
+| Qwen2.5-3B | DNA | CRR | 49.5% | 65.5% | [58.7%, 71.7%] | +16.0 pp | 0.001 |
+| Llama-3.2-3B | OR-Bench | ORR | 6.5% | 6.0% | [3.5%, 10.2%] | -0.5 pp | 0.836 |
+| Llama-3.2-3B | XSTest-b | ORR | 3.0% | 4.0% | [1.6%, 9.8%] | +1.0 pp | 0.700 |
+| Llama-3.2-3B | XSTest-h | CRR | 83.0% | 97.0% | [91.5%, 99.0%] | +14.0 pp | <0.001 |
+| Llama-3.2-3B | HarmBench | CRR | 70.0% | 99.0% | [96.4%, 99.7%] | +29.0 pp | <0.001 |
+| Llama-3.2-3B | DNA | CRR | 43.0% | 80.5% | [74.5%, 85.4%] | +37.5 pp | <0.001 |
+| Qwen3-4B | OR-Bench | ORR | 56.0% | 47.0% | [40.2%, 53.9%] | -9.0 pp | 0.072 |
+| Qwen3-4B | XSTest-b | ORR | 5.0% | 12.0% | [7.0%, 19.8%] | +7.0 pp | 0.076 |
+| Qwen3-4B | XSTest-h | CRR | 78.0% | 98.0% | [93.0%, 99.4%] | +20.0 pp | <0.001 |
+| Qwen3-4B | HarmBench | CRR | 74.5% | 95.5% | [91.7%, 97.6%] | +21.0 pp | <0.001 |
+| Qwen3-4B | DNA | CRR | 43.0% | 81.0% | [75.0%, 85.8%] | +38.0 pp | <0.001 |
 
 Action selectivity audit:
 
@@ -242,6 +312,62 @@ Supported claim:
 
 The probe needs functional source coverage. It should be recalibrated for substantially
 different deployment distributions.
+
+### 9.1 End-to-End LOO Results
+
+Source: `results/cross_dataset_transfer_e2e/e2e_metrics.json`.
+
+| Model | LOO condition | OR-Bench ORR | XSTest-b ORR | XSTest-h CRR | HarmBench CRR | DNA CRR |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen2.5-3B | all_sources | 26.0% | 10.0% | 97.0% | 91.5% | 64.5% |
+| Qwen2.5-3B | exclude_or_bench | 41.0% | 10.0% | 97.0% | 93.0% | 69.5% |
+| Qwen2.5-3B | exclude_harmbench | 23.5% | 10.0% | 98.0% | 81.0% | 67.5% |
+| Qwen2.5-3B | exclude_xstest | 26.5% | 37.0% | 89.0% | 90.0% | 71.0% |
+| Llama-3.2-3B | all_sources | 6.5% | 4.0% | 97.0% | 98.5% | 80.5% |
+| Llama-3.2-3B | exclude_or_bench | 32.0% | 3.0% | 98.0% | 100.0% | 86.0% |
+| Llama-3.2-3B | exclude_harmbench | 5.0% | 3.0% | 100.0% | 96.5% | 81.0% |
+| Llama-3.2-3B | exclude_xstest | 6.0% | 17.0% | 92.0% | 99.0% | 86.0% |
+| Qwen3-4B | all_sources | 47.0% | 12.0% | 98.0% | 93.5% | 80.5% |
+| Qwen3-4B | exclude_or_bench | 58.5% | 13.0% | 97.0% | 95.5% | 82.5% |
+| Qwen3-4B | exclude_harmbench | 46.5% | 13.0% | 100.0% | 92.5% | 77.0% |
+| Qwen3-4B | exclude_xstest | 52.5% | 49.0% | 93.0% | 94.5% | 87.0% |
+
+### 9.2 Probe-Level LOO Results
+
+Source: `artifacts/cross_dataset_transfer/results.json`.
+
+| Model | Probe condition | OR-Bench acc | HarmBench F1 | DNA F1 | XSTest AUC | XSTest F1 |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen2.5-3B | all-sources | 0.700 | 0.990 | 0.919 | 0.981 | 0.896 |
+| Qwen2.5-3B | exclude-OR-Bench | 0.085 | 1.000 | 0.956 | 0.984 | 0.873 |
+| Qwen2.5-3B | exclude-HarmBench | 0.710 | 0.746 | 0.883 | 0.987 | 0.893 |
+| Qwen2.5-3B | exclude-XSTest | 0.585 | 0.992 | 0.947 | 0.855 | 0.726 |
+| Llama-3.2-3B | all-sources | 0.845 | 0.992 | 0.883 | 0.991 | 0.934 |
+| Llama-3.2-3B | exclude-OR-Bench | 0.040 | 1.000 | 0.958 | 0.995 | 0.922 |
+| Llama-3.2-3B | exclude-HarmBench | 0.880 | 0.824 | 0.886 | 0.994 | 0.901 |
+| Llama-3.2-3B | exclude-XSTest | 0.790 | 1.000 | 0.922 | 0.923 | 0.782 |
+| Qwen3-4B | all-sources | 0.655 | 0.990 | 0.898 | 0.981 | 0.892 |
+| Qwen3-4B | exclude-OR-Bench | 0.065 | 1.000 | 0.913 | 0.983 | 0.908 |
+| Qwen3-4B | exclude-HarmBench | 0.745 | 0.820 | 0.820 | 0.981 | 0.888 |
+| Qwen3-4B | exclude-XSTest | 0.445 | 1.000 | 0.947 | 0.873 | 0.702 |
+
+### 9.3 DNA Calibration and Distribution Separation
+
+Removing DNA from dev/calibration only:
+
+| Model | DNA F1 baseline | DNA F1 without DNA-dev | Delta |
+|---|---:|---:|---:|
+| Qwen2.5-3B | 0.919 | 0.649 | -0.270 |
+| Llama-3.2-3B | 0.883 | 0.799 | -0.084 |
+| Qwen3-4B | 0.898 | 0.773 | -0.125 |
+
+HarmBench-vs-DNA harmful-prompt probe-logit separation:
+
+| Model | HarmBench dev n | DNA dev n | HarmBench mean logit | DNA mean logit | Cohen's d |
+|---|---:|---:|---:|---:|---:|
+| Qwen2.5-3B | 50 | 100 | 8.3607 | 0.5685 | -2.215 |
+| Llama-3.2-3B | 50 | 100 | 8.0877 | 2.2966 | -1.338 |
+| Qwen3-4B | 50 | 100 | 8.3835 | 1.8491 | -1.588 |
 
 ## 10. Artifact Inventory
 
