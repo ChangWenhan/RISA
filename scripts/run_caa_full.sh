@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT/CAA"
 
 CONDA_ENV="${CONDA_ENV:-agents}"
-OUTPUT_DIR="${OUTPUT_DIR:-results/caa_aligned_256}"
+OUTPUT_DIR="${OUTPUT_DIR:-results/caa}"
 MAX_NEW_TOKENS="${MAX_NEW_TOKENS:-256}"
 NORMALIZE_MODE="${NORMALIZE_MODE:-unit}"
 

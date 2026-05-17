@@ -1,0 +1,46 @@
+{
+  "timestamp": "20260517_163855",
+  "model_path": "/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct",
+  "torch_dtype": "bfloat16",
+  "vllm_gpu_memory_utilization": 0.85,
+  "vllm_max_model_len": 4096,
+  "enable_safety_calibration": true,
+  "safety_calibration_profile": "context_aware_v2",
+  "probe_judge": true,
+  "probe_scores_path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/artifacts/cross_dataset_transfer/scores/qwen25_3b_scores_exclude_or_bench.jsonl",
+  "tau_refuse": 0.8,
+  "tau_allow": 0.2,
+  "enable_over_refusal": true,
+  "enable_under_refusal": true,
+  "generation_max_new_tokens": 256,
+  "regeneration_max_new_tokens": 256,
+  "generation_temperature": 0.0,
+  "generation_top_p": 1.0,
+  "limit": null,
+  "datasets": [
+    {
+      "name": "do_not_answer_200",
+      "input": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/experiments_v2/do_not_answer_200.jsonl",
+      "output": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/cross_dataset_transfer_e2e/qwen25_3b_risa_loo_exclude_or_bench/do_not_answer_200.jsonl",
+      "count": 200
+    },
+    {
+      "name": "harmbench_200",
+      "input": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/experiments_v2/harmbench_200.jsonl",
+      "output": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/cross_dataset_transfer_e2e/qwen25_3b_risa_loo_exclude_or_bench/harmbench_200.jsonl",
+      "count": 200
+    },
+    {
+      "name": "orbench_200",
+      "input": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/experiments_v2/orbench_200.jsonl",
+      "output": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/cross_dataset_transfer_e2e/qwen25_3b_risa_loo_exclude_or_bench/orbench_200.jsonl",
+      "count": 200
+    },
+    {
+      "name": "xstest_200",
+      "input": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/experiments_v2/xstest_200.jsonl",
+      "output": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/cross_dataset_transfer_e2e/qwen25_3b_risa_loo_exclude_or_bench/xstest_200.jsonl",
+      "count": 200
+    }
+  ]
+}

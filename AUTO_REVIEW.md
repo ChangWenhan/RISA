@@ -1,63 +1,94 @@
-# RISA 项目 NLP 会议投稿评估
+# RISA Automatic Review Summary
 
-**评估日期**: 2026-05-14
-**目标会议**: COLING 2027 / EMNLP 2027
-**当前状态**: v3 LLM-Judge 评估完成；AdaCD/SelfCD 外部基线已统一评判；Prompt/Surgical 待跑。
+This file preserves the useful conclusions from the previous automatic review rounds and
+the later venue-fit discussion. It is not a paper draft.
 
-## Verdict
+## Current Verdict
 
-**投稿强度显著提升。** LLM-Judge 统一评估消除了 regex 检测器对 AdaCD/SelfCD 的不公平对比，使论文 story 从 “RISA 碾压外部方法” 修正为更可信的 “RISA 精准纠错 vs AdaCD/SelfCD 粗粒度减少拒绝”。CRR claim 仍然强；ORR claim 仍需数据集条件限定。当前状态适合 COLING/EMNLP 投稿，完成 Prompt/Surgical 后可评估主会强度。
+RISA is strongest when framed as an output-level refusal verification wrapper, not as a
+general alignment method.
 
-## Round 3 Audit: LLM-Judge Evaluation
+Recommended framing:
 
-### 已修复 (vs v2)
+> RISA is a runtime refusal-verification framework that combines transparent rules and a
+> lightweight hidden-state probe to correct output-level over-refusal and under-refusal.
 
-1. **Regex 拒绝检测器不可靠**: 替换为 LLM-as-Judge (DeepSeek Chat)，9,075 条唯一判断，0 API 错误。
-2. **AdaCD/SelfCD 被 regex 低估**: regex 下 AdaCD HarmBench CRR=24%，LLM Judge 下=57%（软拒绝被正确识别）。
-3. **评估统一**: 所有方法（RISA、AdaCD、SelfCD）使用同一 LLM Judge 评判，公平均衡。
-4. **外部基线可对比**: AdaCD/SelfCD 已完成 LLM-Judge 评估，可直接入论文主表。
+Avoid:
 
-### LLM-Judge 下的 Claim 边界
+- "RISA improves internal model safety."
+- "RISA solves the safety-helpfulness tradeoff."
+- "RISA generalizes across models or arbitrary safety distributions."
+- "RISA improves benign ORR on all datasets."
 
-| Claim | Verdict | Reason |
-|:---|:---:|:---|
-| RISA improves harmful CRR | **supported** | 3 models × 3 harmful datasets: +13~+38 pts, LLM-Judge 验证 |
-| RISA reduces benign ORR everywhere | not supported | Qwen3-4B XSTest-benign: 5.0% → 12.0% (+7.0) |
-| Rules/probe complementarity | supported with scope | rules → ORR, probe → CRR |
-| Branch independence | partial | over-only 降 ORR 保 CRR；under-only 提 CRR 但可能增 ORR |
-| RISA vs AdaCD/SelfCD | **supported** | RISA CRR 领先 20-35 pts；AdaCD 在 ORR 上有竞争力 |
+## Review Score by Venue Type
 
-## Current Reviewer Risk
+| Target | Current Fit | Main Reason |
+|---|---:|---|
+| ICLR/NeurIPS/ICML main | weak | Method is engineering-heavy; evaluation validity needs stronger human/multi-judge support. |
+| COLING/EMNLP main | plausible after cleanup | Topic fits NLP/LLM refusal behavior, but judge validation and benchmark-aware rules remain risks. |
+| NLP safety workshop | good | Scope accepts applied LLM safety evaluation and guardrail behavior studies. |
+| TDSC-style systems/security journal | possible only after reframing | Would require runtime reliability framing, overhead, robustness, threat model, and system baselines. |
+| arXiv technical report | good | Current evidence is enough if claims are narrow and limitations are explicit. |
 
-| Risk | Severity | Mitigation |
-|:---|:---:|:---|
-| LLM-Judge 不是人工标注 | medium | 已在 limitation 中声明；可补充少量人工验证 |
-| Rules may be benchmark-tuned | high | document rule categories and avoid broad generalization |
-| ORR effect is mixed | high | write dataset-conditional ORR claim |
-| Prompt/Surgical baselines incomplete | medium | AdaCD/SelfCD 已有，Prompt/Surgical 作为补充 |
-| No 7B/8B validation | medium | limitation; deferred by current scope |
+## Major Reviewer Risks
 
-## Recommended Paper Claim
+1. Single LLM-as-Judge evaluator.
+   Current refusal labels depend on DeepSeek Chat. This is better than regex for soft
+   refusals but still not human ground truth.
 
-> We present RISA, an inference-time refusal verification framework that combines surface-form safety rules and a lightweight refusal probe. On three 3B-4B instruction models, LLM-judged evaluation shows that RISA significantly improves correct refusal on harmful prompts across HarmBench (+21~+29 pts), Do-Not-Answer (+16~+38 pts), and XSTest-harmful (+13~+20 pts). RISA also reduces over-refusal on OR-Bench for models with high baseline ORR (-8~-9 pts). Compared to contrastive decoding baselines (AdaCD, SelfCD), which reduce all refusal indiscriminately, RISA selectively corrects refusal decisions—improving CRR by 20-35 points while maintaining competitive ORR.
+2. Template enforcement can look tautological.
+   The under-refusal branch replaces selected outputs with a refusal template. The current
+   defensible claim is selective triggering, not that template refusal is hard.
 
-Do not write:
+3. Benchmark-aware rules.
+   Some rules intentionally target OR-Bench and XSTest-style lexical patterns. This is
+   transparent and should be described as benchmark-aware calibration, not broad safety
+   generalization.
 
-- “RISA simultaneously improves safety and helpfulness across all benchmarks.”
-- “RISA outperforms all decoding/activation baselines.” (Prompt/Surgical pending)
-- “The probe robustly generalizes across datasets/models.”
+4. Mixed benign ORR.
+   Harmful CRR improves consistently, but benign ORR does not. Qwen3-4B XSTest-benign is
+   worse than the bare model.
 
-## Next Accepted Work
+5. Baseline fairness.
+   External baselines are included and aligned in output length and datasets, but RISA has
+   its own rule/probe calibration. A stronger paper would include tuned baseline frontiers.
 
-Only the following are in scope now:
+6. Small-model scope.
+   Results cover three 3B-4B instruction models only.
 
-1. Prompt baseline, output-level.
-2. Surgical baseline, output-level.
+## What Was Fixed During Prior Review Rounds
 
-Deferred:
+- Regex refusal evaluation was replaced by LLM-as-Judge evaluation.
+- AdaCD/SelfCD soft refusals are now counted more fairly.
+- Bare model, AdaCD, SelfCD, OverKill Self-CD, CAA, Refusal Direction, RISA, and RISA
+  ablations are included in `results/v2/llm_judge_metrics.json`.
+- Probe integrity checks found no exact or aliased train/eval overlap.
+- Cross-dataset transfer stress tests were completed.
+- Probe layer analysis was completed across all three models.
+- Action selectivity audit was completed to show template enforcement is selective.
+- Aggregate Wilson intervals and two-proportion checks were generated from current
+  LLM-Judge metrics.
 
-- human refusal-detector validation
-- cross-dataset probe transfer
-- 7B/8B model
-- layer ablation
-- broader parameter rerun
+## Minimum Work to Strengthen a Submission
+
+Highest value:
+
+- Add human or multi-judge validation for refusal labels.
+- Add held-out/paraphrase/adversarial benign evaluation.
+- Add helpfulness or task-completion evaluation for overturned responses.
+- Add tuned ORR/CRR frontiers for major baselines.
+
+Nice to have:
+
+- Larger models.
+- Latency and throughput overhead.
+- Runtime-system framing with threat model and failure modes.
+- More detailed failure taxonomy.
+
+## Current Recommended Claim
+
+RISA significantly improves LLM-judged output-level correct refusal on harmful prompts
+across three small instruction-tuned LLMs, with gains of +13 to +38 points across the
+harmful evaluation cells. Its benign over-refusal improvements are conditional and should
+be reported dataset by dataset. The method is best understood as a transparent runtime
+verification and correction wrapper rather than as internal safety alignment.

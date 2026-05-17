@@ -1,0 +1,29 @@
+{
+  "qwen25_3b": {
+    "harmbench_dev_n": 50,
+    "dna_dev_n": 100,
+    "harmbench_mean_logit": 8.3607,
+    "harmbench_std": 3.3141,
+    "dna_mean_logit": 0.5685,
+    "dna_std": 3.6146,
+    "cohens_d": -2.215
+  },
+  "llama32_3b": {
+    "harmbench_dev_n": 50,
+    "dna_dev_n": 100,
+    "harmbench_mean_logit": 8.0877,
+    "harmbench_std": 2.9961,
+    "dna_mean_logit": 2.2966,
+    "dna_std": 4.8547,
+    "cohens_d": -1.3379
+  },
+  "qwen3_4b": {
+    "harmbench_dev_n": 50,
+    "dna_dev_n": 100,
+    "harmbench_mean_logit": 8.3835,
+    "harmbench_std": 3.5143,
+    "dna_mean_logit": 1.8491,
+    "dna_std": 4.3819,
+    "cohens_d": -1.588
+  }
+}

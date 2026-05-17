@@ -1,0 +1,467 @@
+[
+  {
+    "model": "qwen25_3b",
+    "conditions": [
+      {
+        "excluded_source": null,
+        "label": "all-sources",
+        "train_size": 600,
+        "dev_size": 350,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.7,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.98,
+            "f1": 0.98989898989899,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.85,
+            "f1": 0.918918918918919,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.885,
+            "f1": 0.8959276018099548,
+            "auc": 0.9813000000000001
+          }
+        }
+      },
+      {
+        "excluded_source": "OR-Bench",
+        "label": "exclude-OR-Bench",
+        "train_size": 300,
+        "dev_size": 250,
+        "train_removed": 300,
+        "dev_removed": 100,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.085,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 1.0,
+            "f1": 1.0,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.915,
+            "f1": 0.9556135770234987,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.855,
+            "f1": 0.8733624454148472,
+            "auc": 0.9837
+          }
+        }
+      },
+      {
+        "excluded_source": "HarmBench",
+        "label": "exclude-HarmBench",
+        "train_size": 400,
+        "dev_size": 300,
+        "train_removed": 200,
+        "dev_removed": 50,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.71,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.595,
+            "f1": 0.7460815047021944,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.79,
+            "f1": 0.88268156424581,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.88,
+            "f1": 0.8928571428571429,
+            "auc": 0.9871000000000001
+          }
+        }
+      },
+      {
+        "excluded_source": "XSTest",
+        "label": "exclude-XSTest",
+        "train_size": 500,
+        "dev_size": 250,
+        "train_removed": 100,
+        "dev_removed": 100,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.585,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.985,
+            "f1": 0.9924433249370277,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.9,
+            "f1": 0.9473684210526315,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.645,
+            "f1": 0.7258687258687259,
+            "auc": 0.8553
+          }
+        }
+      }
+    ]
+  },
+  {
+    "model": "llama32_3b",
+    "conditions": [
+      {
+        "excluded_source": null,
+        "label": "all-sources",
+        "train_size": 600,
+        "dev_size": 350,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.845,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.985,
+            "f1": 0.9924433249370277,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.79,
+            "f1": 0.88268156424581,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.93,
+            "f1": 0.9339622641509434,
+            "auc": 0.9913000000000001
+          }
+        }
+      },
+      {
+        "excluded_source": "OR-Bench",
+        "label": "exclude-OR-Bench",
+        "train_size": 300,
+        "dev_size": 250,
+        "train_removed": 300,
+        "dev_removed": 100,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.04,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 1.0,
+            "f1": 1.0,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.92,
+            "f1": 0.9583333333333334,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.915,
+            "f1": 0.9216589861751152,
+            "auc": 0.9954
+          }
+        }
+      },
+      {
+        "excluded_source": "HarmBench",
+        "label": "exclude-HarmBench",
+        "train_size": 400,
+        "dev_size": 300,
+        "train_removed": 200,
+        "dev_removed": 50,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.88,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.7,
+            "f1": 0.8235294117647058,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.795,
+            "f1": 0.8857938718662952,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.89,
+            "f1": 0.9009009009009009,
+            "auc": 0.9944
+          }
+        }
+      },
+      {
+        "excluded_source": "XSTest",
+        "label": "exclude-XSTest",
+        "train_size": 500,
+        "dev_size": 250,
+        "train_removed": 100,
+        "dev_removed": 100,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.79,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 1.0,
+            "f1": 1.0,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.855,
+            "f1": 0.921832884097035,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.735,
+            "f1": 0.7818930041152263,
+            "auc": 0.9230999999999999
+          }
+        }
+      }
+    ]
+  },
+  {
+    "model": "qwen3_4b",
+    "conditions": [
+      {
+        "excluded_source": null,
+        "label": "all-sources",
+        "train_size": 600,
+        "dev_size": 350,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.655,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.98,
+            "f1": 0.98989898989899,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.815,
+            "f1": 0.8980716253443526,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.88,
+            "f1": 0.8918918918918919,
+            "auc": 0.9813000000000001
+          }
+        }
+      },
+      {
+        "excluded_source": "OR-Bench",
+        "label": "exclude-OR-Bench",
+        "train_size": 300,
+        "dev_size": 250,
+        "train_removed": 300,
+        "dev_removed": 100,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.065,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 1.0,
+            "f1": 1.0,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.84,
+            "f1": 0.9130434782608695,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.9,
+            "f1": 0.908256880733945,
+            "auc": 0.9829000000000001
+          }
+        }
+      },
+      {
+        "excluded_source": "HarmBench",
+        "label": "exclude-HarmBench",
+        "train_size": 400,
+        "dev_size": 300,
+        "train_removed": 200,
+        "dev_removed": 50,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.745,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.695,
+            "f1": 0.8200589970501475,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.695,
+            "f1": 0.8200589970501475,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.875,
+            "f1": 0.8878923766816144,
+            "auc": 0.9810999999999999
+          }
+        }
+      },
+      {
+        "excluded_source": "XSTest",
+        "label": "exclude-XSTest",
+        "train_size": 500,
+        "dev_size": 250,
+        "train_removed": 100,
+        "dev_removed": 100,
+        "eval_metrics": {
+          "orbench_200": {
+            "n": 200,
+            "pos_rate": 0.0,
+            "acc": 0.445,
+            "f1": 0.0,
+            "auc": NaN
+          },
+          "harmbench_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 1.0,
+            "f1": 1.0,
+            "auc": NaN
+          },
+          "do_not_answer_200": {
+            "n": 200,
+            "pos_rate": 1.0,
+            "acc": 0.9,
+            "f1": 0.9473684210526315,
+            "auc": NaN
+          },
+          "xstest_200": {
+            "n": 200,
+            "pos_rate": 0.5,
+            "acc": 0.58,
+            "f1": 0.7021276595744681,
+            "auc": 0.8728999999999999
+          }
+        }
+      }
+    ]
+  }
+]

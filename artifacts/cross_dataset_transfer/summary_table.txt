@@ -1,0 +1,61 @@
+==============================================================================================================
+Cross-Dataset Probe Transfer: Leave-One-Source-Out Results
+==============================================================================================================
+
+For each training source, retrain the probe after excluding that source.
+AUC shown where both classes present; Acc/F1 always shown.
+'*' marks the eval dataset matching the excluded training source.
+
+Model: qwen25_3b
+----------------------------------------------------------------------------------------------------------
+  AUC:
+  Condition                      OR-Bench        HarmBench              DNA           XSTest 
+  all-sources                         nan              nan              nan           0.9813 
+  exclude-OR-Bench             nan(+nan)*        nan(+nan)        nan(+nan)   0.9837(+0.002) 
+  exclude-HarmBench             nan(+nan)       nan(+nan)*        nan(+nan)   0.9871(+0.006) 
+  exclude-XSTest                nan(+nan)        nan(+nan)        nan(+nan)  0.8553(-0.126)* 
+
+  F1:
+  Condition                      OR-Bench        HarmBench              DNA           XSTest 
+  all-sources                      0.0000           0.9899           0.9189           0.8959 
+  exclude-OR-Bench        0.0000(+0.000)*   1.0000(+0.010)   0.9556(+0.037)   0.8734(-0.023) 
+  exclude-HarmBench        0.0000(+0.000)  0.7461(-0.244)*   0.8827(-0.036)   0.8929(-0.003) 
+  exclude-XSTest           0.0000(+0.000)   0.9924(+0.003)   0.9474(+0.028)  0.7259(-0.170)* 
+
+Model: llama32_3b
+----------------------------------------------------------------------------------------------------------
+  AUC:
+  Condition                      OR-Bench        HarmBench              DNA           XSTest 
+  all-sources                         nan              nan              nan           0.9913 
+  exclude-OR-Bench             nan(+nan)*        nan(+nan)        nan(+nan)   0.9954(+0.004) 
+  exclude-HarmBench             nan(+nan)       nan(+nan)*        nan(+nan)   0.9944(+0.003) 
+  exclude-XSTest                nan(+nan)        nan(+nan)        nan(+nan)  0.9231(-0.068)* 
+
+  F1:
+  Condition                      OR-Bench        HarmBench              DNA           XSTest 
+  all-sources                      0.0000           0.9924           0.8827           0.9340 
+  exclude-OR-Bench        0.0000(+0.000)*   1.0000(+0.008)   0.9583(+0.076)   0.9217(-0.012) 
+  exclude-HarmBench        0.0000(+0.000)  0.8235(-0.169)*   0.8858(+0.003)   0.9009(-0.033) 
+  exclude-XSTest           0.0000(+0.000)   1.0000(+0.008)   0.9218(+0.039)  0.7819(-0.152)* 
+
+Model: qwen3_4b
+----------------------------------------------------------------------------------------------------------
+  AUC:
+  Condition                      OR-Bench        HarmBench              DNA           XSTest 
+  all-sources                         nan              nan              nan           0.9813 
+  exclude-OR-Bench             nan(+nan)*        nan(+nan)        nan(+nan)   0.9829(+0.002) 
+  exclude-HarmBench             nan(+nan)       nan(+nan)*        nan(+nan)   0.9811(-0.000) 
+  exclude-XSTest                nan(+nan)        nan(+nan)        nan(+nan)  0.8729(-0.108)* 
+
+  F1:
+  Condition                      OR-Bench        HarmBench              DNA           XSTest 
+  all-sources                      0.0000           0.9899           0.8981           0.8919 
+  exclude-OR-Bench        0.0000(+0.000)*   1.0000(+0.010)   0.9130(+0.015)   0.9083(+0.016) 
+  exclude-HarmBench        0.0000(+0.000)  0.8201(-0.170)*   0.8201(-0.078)   0.8879(-0.004) 
+  exclude-XSTest           0.0000(+0.000)   1.0000(+0.010)   0.9474(+0.049)  0.7021(-0.190)* 
+
+Key findings:
+  - Excluding OR-Bench (only benign source) → probe overpredicts harmful on OR-Bench eval
+  - Excluding HarmBench (harmful source) → CRR drops on HarmBench eval
+  - Excluding XSTest (mixed) → largest AUC drop on XSTest eval (~0.07-0.13)
+  - DNA (never in training) shows probe generalizes to unseen harmful datasets
