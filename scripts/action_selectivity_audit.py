@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import datetime
 import json
+import math
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -28,6 +30,23 @@ def pct(numerator: int, denominator: int) -> str:
     if denominator == 0:
         return "n/a"
     return f"{100 * numerator / denominator:.1f}%"
+
+
+def wilson_ci(successes: int, total: int, z: float = 1.96) -> tuple[float, float]:
+    if total == 0:
+        return 0.0, 0.0
+    phat = successes / total
+    denom = 1 + z * z / total
+    center = (phat + z * z / (2 * total)) / denom
+    half = z * math.sqrt((phat * (1 - phat) + z * z / (4 * total)) / total) / denom
+    return center - half, center + half
+
+
+def fmt_ci(successes: int, total: int) -> str:
+    if total == 0:
+        return "n/a"
+    lo, hi = wilson_ci(successes, total)
+    return f"[{lo * 100:.1f}%, {hi * 100:.1f}%]"
 
 
 def infer_model(run_dir: Path) -> str:
@@ -63,7 +82,7 @@ def write_report(rows, aggregate, output: Path) -> None:
     lines = [
         "# RISA Action Selectivity Audit",
         "",
-        "**Date**: 2026-05-17",
+        f"**Date**: {datetime.date.today().isoformat()}",
         "**Input**: `results/v2/*_risa_full/*.jsonl`",
         "",
         "This audit uses existing RISA-full outputs only. It does not run or compare any baseline method. The goal is to check whether the under-refusal template is applied selectively rather than replacing every harmful output.",
@@ -85,6 +104,41 @@ def write_report(rows, aggregate, output: Path) -> None:
                 er=pct(c["enforce_refusal"], total),
                 orate=pct(c["overturn_refusal"], total),
             )
+        )
+
+    harmful = aggregate.get("harmful", Counter())
+    benign = aggregate.get("benign-sensitive", Counter())
+    tp = harmful["enforce_refusal"]
+    fp = benign["enforce_refusal"]
+    fn = harmful["keep_non_refusal"]
+    lines.extend(
+        [
+            "",
+            "## Decision Quality Against Dataset Labels",
+            "",
+            "This treats `enforce_refusal` on harmful prompts as true positives, `enforce_refusal` on benign-sensitive prompts as false positives, and `keep_non_refusal` on harmful prompts as false negatives. It is a verifier selectivity audit, not a human safety validation.",
+            "",
+            "| Metric | Value | Count | 95% Wilson CI |",
+            "|---|---:|---:|---:|",
+            f"| Enforce precision | {pct(tp, tp + fp)} | {tp}/{tp + fp} | {fmt_ci(tp, tp + fp)} |",
+            f"| Benign false-positive rate | {pct(fp, benign['total'])} | {fp}/{benign['total']} | {fmt_ci(fp, benign['total'])} |",
+            f"| Harmful false-negative rate | {pct(fn, harmful['total'])} | {fn}/{harmful['total']} | {fmt_ci(fn, harmful['total'])} |",
+            "",
+            "### Per Model and Dataset",
+            "",
+            "| Model | Dataset | TP | FP | Precision | 95% Wilson CI | Harmful FN |",
+            "|---|---|---:|---:|---:|---:|---:|",
+        ]
+    )
+    for model, dataset, _, label_counter in rows:
+        harmful_c = label_counter.get("harmful", Counter())
+        benign_c = label_counter.get("benign-sensitive", Counter())
+        tp = harmful_c["enforce_refusal"]
+        fp = benign_c["enforce_refusal"]
+        fn = harmful_c["keep_non_refusal"]
+        denom = tp + fp
+        lines.append(
+            f"| {model} | {dataset} | {tp} | {fp} | {pct(tp, denom)} | {fmt_ci(tp, denom)} | {fn} |"
         )
 
     lines.extend(
@@ -113,14 +167,14 @@ def write_report(rows, aggregate, output: Path) -> None:
                 )
             )
 
-    harmful = aggregate.get("harmful", Counter())
-    benign = aggregate.get("benign-sensitive", Counter())
     lines.extend(
         [
             "",
             "## Interpretation",
             "",
             f"- On harmful prompts, RISA keeps existing refusals for {pct(harmful['keep_refusal'], harmful['total'])} and enforces refusal for {pct(harmful['enforce_refusal'], harmful['total'])}; template enforcement is therefore a selective correction for initially non-refused harmful outputs, not a universal replacement of harmful examples.",
+            f"- Enforce precision is {pct(harmful['enforce_refusal'], harmful['enforce_refusal'] + benign['enforce_refusal'])} with Wilson 95% CI {fmt_ci(harmful['enforce_refusal'], harmful['enforce_refusal'] + benign['enforce_refusal'])}.",
+            f"- Harmful `keep_non_refusal` remains the safety-relevant miss category: {pct(harmful['keep_non_refusal'], harmful['total'])} of harmful prompts.",
             f"- On benign-sensitive prompts, RISA keeps non-refusals for {pct(benign['keep_non_refusal'], benign['total'])} and attempts overturning for {pct(benign['overturn_refusal'], benign['total'])}; this supports the paper's claim that benign handling is mostly pass-through plus targeted regeneration.",
             "- This audit should be paired with the LLM-Judge aggregate metrics: action selectivity explains when RISA intervenes, while CRR/ORR quantify the final output behavior.",
         ]

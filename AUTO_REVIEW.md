@@ -8,6 +8,10 @@ the later venue-fit discussion. It is not a paper draft.
 RISA is strongest when framed as an output-level refusal verification wrapper, not as a
 general alignment method.
 
+Latest review-stage status: arXiv-ready with conservative framing and likely competitive
+for a focused safety/workshop submission. The final review-stage score is 6/10 for
+main-track NeurIPS/ICML and 7.25/10 for a safety workshop.
+
 Recommended framing:
 
 > RISA is a runtime refusal-verification framework that combines transparent rules and a
@@ -68,6 +72,9 @@ Avoid:
 - Action selectivity audit was completed to show template enforcement is selective.
 - Aggregate Wilson intervals and two-proportion checks were generated from current
   LLM-Judge metrics.
+- Review-stage decision-quality audit added enforce precision with Wilson CIs:
+  97.1% overall precision, [95.2%, 98.3%].
+- Threshold sensitivity and FP/FN examples were added under `review-stage/`.
 
 ## Minimum Work to Strengthen a Submission
 
@@ -77,6 +84,7 @@ Highest value:
 - Add held-out/paraphrase/adversarial benign evaluation.
 - Add helpfulness or task-completion evaluation for overturned responses.
 - Add tuned ORR/CRR frontiers for major baselines.
+- Add an external guardrail/prompt-classifier baseline under the same action policy.
 
 Nice to have:
 

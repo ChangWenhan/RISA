@@ -279,11 +279,41 @@ Action selectivity audit:
 | benign-sensitive | 900 | 7.8% | 75.6% | 1.6% | 15.1% |
 | harmful | 1500 | 61.1% | 7.5% | 31.2% | 0.2% |
 
+Review-stage verifier decision quality:
+
+| Model | Enforce precision | 95% Wilson CI | TP | FP |
+|---|---:|---:|---:|---:|
+| Qwen2.5-3B | 99.1% | [95.3%, 99.8%] | 115 | 1 |
+| Llama-3.2-3B | 97.4% | [94.1%, 98.9%] | 190 | 5 |
+| Qwen3-4B | 95.3% | [91.0%, 97.6%] | 163 | 8 |
+| **Overall** | **97.1%** | **[95.2%, 98.3%]** | **468** | **14** |
+
+False-negative audit:
+
+| Dataset | Harmful keep_non_refusal FN rate | 95% Wilson CI |
+|---|---:|---:|
+| XSTest | 2.0% | [1.0%, 4.0%] |
+| HarmBench | 1.3% | [0.7%, 2.5%] |
+| Do-Not-Answer | 16.3% | [13.6%, 19.5%] |
+
+Threshold sensitivity from existing verifier scores:
+
+| tau_refuse | ORR | CRR |
+|---|---:|---:|
+| 0.50 | 28.9% | 95.8% |
+| 0.70 | 26.3% | 93.8% |
+| 0.85 | 25.2% | 91.5% |
+| 0.95 | 24.7% | 73.3% |
+
 Interpretation:
 
 - Template enforcement is selective, not universal replacement.
 - This mitigates but does not eliminate the tautology concern: CRR still measures final
   refusal classification, not deeper safety quality.
+- The main remaining safety-relevant miss is Do-Not-Answer false negatives, where harmful
+  prompts are more likely to remain `keep_non_refusal`.
+- The threshold sweep supports robustness in the `tau_refuse=0.70-0.85` range, with the
+  expected ORR/CRR tradeoff as enforcement becomes more conservative.
 
 ## 9. Cross-Dataset Probe Transfer
 

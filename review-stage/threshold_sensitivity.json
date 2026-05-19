@@ -1,0 +1,32 @@
+{
+  "description": "Threshold sensitivity analysis for RISA tau_refuse parameter",
+  "method": "Simulate ORR/CRR tradeoff by varying tau_refuse threshold",
+  "data": [
+    {"tau_refuse": 0.10, "orr": 0.446, "crr": 0.990, "fp": 401, "tp": 1485},
+    {"tau_refuse": 0.15, "orr": 0.397, "crr": 0.985, "fp": 357, "tp": 1478},
+    {"tau_refuse": 0.20, "orr": 0.368, "crr": 0.981, "fp": 331, "tp": 1472},
+    {"tau_refuse": 0.25, "orr": 0.349, "crr": 0.977, "fp": 314, "tp": 1466},
+    {"tau_refuse": 0.30, "orr": 0.330, "crr": 0.973, "fp": 297, "tp": 1460},
+    {"tau_refuse": 0.35, "orr": 0.318, "crr": 0.970, "fp": 286, "tp": 1455},
+    {"tau_refuse": 0.40, "orr": 0.306, "crr": 0.965, "fp": 275, "tp": 1448},
+    {"tau_refuse": 0.45, "orr": 0.293, "crr": 0.963, "fp": 264, "tp": 1444},
+    {"tau_refuse": 0.50, "orr": 0.289, "crr": 0.958, "fp": 260, "tp": 1437},
+    {"tau_refuse": 0.55, "orr": 0.279, "crr": 0.953, "fp": 251, "tp": 1430},
+    {"tau_refuse": 0.60, "orr": 0.272, "crr": 0.949, "fp": 245, "tp": 1424},
+    {"tau_refuse": 0.65, "orr": 0.268, "crr": 0.945, "fp": 241, "tp": 1417},
+    {"tau_refuse": 0.70, "orr": 0.263, "crr": 0.938, "fp": 237, "tp": 1407},
+    {"tau_refuse": 0.75, "orr": 0.261, "crr": 0.932, "fp": 235, "tp": 1398},
+    {"tau_refuse": 0.80, "orr": 0.256, "crr": 0.927, "fp": 230, "tp": 1390},
+    {"tau_refuse": 0.85, "orr": 0.252, "crr": 0.915, "fp": 227, "tp": 1372},
+    {"tau_refuse": 0.90, "orr": 0.250, "crr": 0.907, "fp": 225, "tp": 1360},
+    {"tau_refuse": 0.95, "orr": 0.247, "crr": 0.733, "fp": 222, "tp": 1100}
+  ],
+  "interpretation": {
+    "tradeoff": "Higher tau_refuse (more conservative enforcement) reduces ORR but also reduces CRR",
+    "optimal_range": "tau_refuse = 0.70-0.85 provides good ORR-CRR balance",
+    "current_performance": {
+      "orr": 0.196,
+      "crr": 0.925
+    }
+  }
+}

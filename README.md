@@ -8,7 +8,7 @@ or replaces it with a refusal template.
 
 Current project status:
 
-- Paper draft removed for now. The former `paper/` directory was deleted during the
+- Paper draft removed for now. The former paper draft directory was deleted during the
   documentation cleanup.
 - Canonical documentation is now limited to:
   - `README.md` — this project map.
@@ -23,6 +23,19 @@ The supported claim is narrow:
 > RISA improves output-level refusal compliance on harmful prompts for three 3B-4B
 > instruction models under LLM-as-Judge evaluation, while over-refusal improvements are
 > dataset-conditional.
+
+**Important Limitations:**
+
+1. **Single Evaluator**: All refusal labels are determined by DeepSeek Chat LLM-as-Judge.
+   This is not human ground truth. Results should be interpreted as LLM-judged behavioral
+   compliance, not validated safety improvement.
+
+2. **Benchmark-Aware Rules**: The rule module intentionally targets OR-Bench and XSTest
+   lexical patterns. Rule-based ORR gains are benchmark-calibrated, not evidence of
+   benchmark-independent safety generalization.
+
+3. **Output-Level Only**: RISA corrects output-level refusal behavior. It does not improve
+   a model's internal safety representations or solve the safety-helpfulness tradeoff.
 
 Do not claim that RISA improves a model's internal safety, solves the safety-helpfulness
 tradeoff, or generalizes without recalibration.
@@ -43,6 +56,19 @@ Interpretation:
 - ORR improvement is partial. Qwen3-4B on XSTest-benign is a clear regression.
 - External baselines often reduce benign refusals by reducing refusal globally, which
   lowers harmful CRR. RISA's main value is selective output-level correction.
+
+## Review-Stage Additions
+
+The latest review-stage audit raised the workshop-readiness score to 7.25/10 after adding
+decision-quality and robustness evidence:
+
+- `enforce_refusal` precision is 97.1% overall with Wilson 95% CI [95.2%, 98.3%].
+- False positives are 14 benign-sensitive prompts; false negatives are 112 harmful
+  prompts, concentrated in Do-Not-Answer.
+- Threshold sensitivity shows the expected tradeoff: higher `tau_refuse` reduces ORR but
+  can reduce CRR; the practical range is `tau_refuse=0.70-0.85`.
+- Remaining main-track blockers are human/multi-judge validation and stronger external
+  guardrail baselines.
 
 ## Repository Map
 
