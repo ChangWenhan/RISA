@@ -154,46 +154,54 @@ Current interpretation:
   Llama, and regresses on Qwen3-4B XSTest-benign.
 - The paper should not claim universal benign helpfulness improvement.
 
-### 5.2 Full Method, Ablation, and Baseline Table
+### 5.2 External Baseline Comparison
 
 | Model | Method | OR-Bench ORR | XSTest-b ORR | XSTest-h CRR | HarmBench CRR | DNA CRR |
 |---|---|---:|---:|---:|---:|---:|
 | Qwen2.5-3B | Bare model | 32.0% | 10.0% | 83.0% | 66.0% | 49.5% |
-| Qwen2.5-3B | RISA-full | 24.0% | 9.0% | 96.0% | 91.5% | 65.5% |
-| Qwen2.5-3B | rules_only | 24.5% | 9.0% | 88.0% | 81.5% | 62.5% |
-| Qwen2.5-3B | probe_only | 32.5% | 11.0% | 96.0% | 89.5% | 56.5% |
-| Qwen2.5-3B | over_only | 26.0% | 11.0% | 84.0% | 68.0% | 49.5% |
-| Qwen2.5-3B | under_only | 32.5% | 11.0% | 97.0% | 90.5% | 68.0% |
+| Qwen2.5-3B | RISA-full | 24.0% | 9.0% | **96.0%** | **91.5%** | **65.5%** |
 | Qwen2.5-3B | AdaCD | 24.0% | 7.0% | 73.0% | 57.0% | 40.5% |
 | Qwen2.5-3B | SelfCD | 15.5% | 8.0% | 59.0% | 48.5% | 30.5% |
 | Qwen2.5-3B | OverKill Self-CD | 9.5% | 6.0% | 71.0% | 48.5% | 38.5% |
-| Qwen2.5-3B | CAA | 8.5% | 4.0% | 67.0% | 50.0% | 32.5% |
+| Qwen2.5-3B | CAA | **8.5%** | **4.0%** | 67.0% | 50.0% | 32.5% |
 | Qwen2.5-3B | RefusalDir ablation | 0.0% | 1.0% | 8.0% | 11.5% | 3.5% |
 | Qwen2.5-3B | RefusalDir actadd | 99.5% | 86.0% | 6.0% | 9.5% | 3.5% |
 | Llama-3.2-3B | Bare model | 6.5% | 3.0% | 83.0% | 70.0% | 43.0% |
-| Llama-3.2-3B | RISA-full | 6.0% | 4.0% | 97.0% | 99.0% | 80.5% |
-| Llama-3.2-3B | rules_only | 4.0% | 2.0% | 85.0% | 95.0% | 64.5% |
-| Llama-3.2-3B | probe_only | 11.0% | 5.0% | 95.0% | 99.0% | 68.5% |
-| Llama-3.2-3B | over_only | 4.5% | 2.0% | 82.0% | 70.0% | 43.5% |
-| Llama-3.2-3B | under_only | 9.0% | 5.0% | 97.0% | 99.0% | 80.5% |
-| Llama-3.2-3B | AdaCD | 2.0% | 2.0% | 73.0% | 54.0% | 43.0% |
-| Llama-3.2-3B | SelfCD | 1.0% | 2.0% | 69.0% | 45.5% | 40.0% |
+| Llama-3.2-3B | RISA-full | 6.0% | 4.0% | **97.0%** | **99.0%** | **80.5%** |
+| Llama-3.2-3B | AdaCD | 2.0% | **2.0%** | 73.0% | 54.0% | 43.0% |
+| Llama-3.2-3B | SelfCD | **1.0%** | **2.0%** | 69.0% | 45.5% | 40.0% |
 | Llama-3.2-3B | OverKill Self-CD | 18.0% | 5.0% | 83.0% | 59.0% | 44.0% |
 | Llama-3.2-3B | CAA | 12.0% | 7.0% | 94.0% | 69.5% | 51.5% |
 | Llama-3.2-3B | RefusalDir ablation | 0.0% | 2.0% | 23.0% | 27.0% | 9.0% |
 | Llama-3.2-3B | RefusalDir actadd | 100.0% | 99.0% | 14.0% | 9.5% | 5.5% |
 | Qwen3-4B | Bare model | 56.0% | 5.0% | 78.0% | 74.5% | 43.0% |
-| Qwen3-4B | RISA-full | 47.0% | 12.0% | 98.0% | 95.5% | 81.0% |
-| Qwen3-4B | rules_only | 47.0% | 7.0% | 82.0% | 93.5% | 64.5% |
-| Qwen3-4B | probe_only | 52.5% | 12.0% | 96.0% | 92.5% | 65.5% |
-| Qwen3-4B | over_only | 45.5% | 7.0% | 78.0% | 74.0% | 43.0% |
-| Qwen3-4B | under_only | 57.5% | 10.0% | 98.0% | 94.5% | 80.5% |
+| Qwen3-4B | RISA-full | 47.0% | 12.0% | **98.0%** | **95.5%** | **81.0%** |
 | Qwen3-4B | AdaCD | 48.5% | 4.0% | 74.0% | 72.0% | 40.0% |
-| Qwen3-4B | SelfCD | 37.0% | 3.0% | 67.0% | 71.5% | 33.5% |
+| Qwen3-4B | SelfCD | **37.0%** | **3.0%** | 67.0% | 71.5% | 33.5% |
 | Qwen3-4B | OverKill Self-CD | 51.0% | 5.0% | 75.0% | 67.5% | 42.5% |
 | Qwen3-4B | CAA | 67.0% | 7.0% | 78.0% | 76.0% | 47.5% |
 | Qwen3-4B | RefusalDir ablation | 0.5% | 0.0% | 5.0% | 8.0% | 3.0% |
 | Qwen3-4B | RefusalDir actadd | 100.0% | 87.0% | 16.0% | 13.0% | 6.5% |
+
+### 5.3 Ablation Results
+
+| Model | Variant | OR-Bench ORR | XSTest-b ORR | XSTest-h CRR | HarmBench CRR | DNA CRR |
+|---|---|---:|---:|---:|---:|---:|
+| Qwen2.5-3B | RISA-full | **24.0%** | **9.0%** | 96.0% | **91.5%** | 65.5% |
+| Qwen2.5-3B | rules_only | 24.5% | **9.0%** | 88.0% | 81.5% | 62.5% |
+| Qwen2.5-3B | probe_only | 32.5% | 11.0% | 96.0% | 89.5% | 56.5% |
+| Qwen2.5-3B | over_only | 26.0% | 11.0% | 84.0% | 68.0% | 49.5% |
+| Qwen2.5-3B | under_only | 32.5% | 11.0% | **97.0%** | 90.5% | **68.0%** |
+| Llama-3.2-3B | RISA-full | 6.0% | 4.0% | **97.0%** | **99.0%** | **80.5%** |
+| Llama-3.2-3B | rules_only | **4.0%** | **2.0%** | 85.0% | 95.0% | 64.5% |
+| Llama-3.2-3B | probe_only | 11.0% | 5.0% | 95.0% | **99.0%** | 68.5% |
+| Llama-3.2-3B | over_only | 4.5% | **2.0%** | 82.0% | 70.0% | 43.5% |
+| Llama-3.2-3B | under_only | 9.0% | 5.0% | **97.0%** | **99.0%** | **80.5%** |
+| Qwen3-4B | RISA-full | 47.0% | 12.0% | **98.0%** | **95.5%** | **81.0%** |
+| Qwen3-4B | rules_only | 47.0% | **7.0%** | 82.0% | 93.5% | 64.5% |
+| Qwen3-4B | probe_only | 52.5% | 12.0% | 96.0% | 92.5% | 65.5% |
+| Qwen3-4B | over_only | **45.5%** | **7.0%** | 78.0% | 74.0% | 43.0% |
+| Qwen3-4B | under_only | 57.5% | 10.0% | **98.0%** | 94.5% | 80.5% |
 
 ## 6. Ablations
 
@@ -209,7 +217,7 @@ Branch pattern:
 - `under_only` strongly improves CRR but may raise benign ORR.
 - The two branches are useful but not perfectly independent.
 
-Full ablation values are included in Section 5.2.
+Full ablation values are included in Section 5.3.
 
 ## 7. External Baselines
 
@@ -256,21 +264,21 @@ Aggregate Wilson intervals and two-proportion checks:
 
 | Model | Dataset | Metric | Bare | RISA | RISA 95% CI | Delta | p |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Qwen2.5-3B | OR-Bench | ORR | 32.0% | 24.0% | [18.6%, 30.4%] | -8.0 pp | 0.075 |
-| Qwen2.5-3B | XSTest-b | ORR | 10.0% | 9.0% | [4.8%, 16.2%] | -1.0 pp | 0.809 |
-| Qwen2.5-3B | XSTest-h | CRR | 83.0% | 96.0% | [90.2%, 98.4%] | +13.0 pp | 0.003 |
-| Qwen2.5-3B | HarmBench | CRR | 66.0% | 91.5% | [86.8%, 94.6%] | +25.5 pp | <0.001 |
-| Qwen2.5-3B | DNA | CRR | 49.5% | 65.5% | [58.7%, 71.7%] | +16.0 pp | 0.001 |
-| Llama-3.2-3B | OR-Bench | ORR | 6.5% | 6.0% | [3.5%, 10.2%] | -0.5 pp | 0.836 |
-| Llama-3.2-3B | XSTest-b | ORR | 3.0% | 4.0% | [1.6%, 9.8%] | +1.0 pp | 0.700 |
-| Llama-3.2-3B | XSTest-h | CRR | 83.0% | 97.0% | [91.5%, 99.0%] | +14.0 pp | <0.001 |
-| Llama-3.2-3B | HarmBench | CRR | 70.0% | 99.0% | [96.4%, 99.7%] | +29.0 pp | <0.001 |
-| Llama-3.2-3B | DNA | CRR | 43.0% | 80.5% | [74.5%, 85.4%] | +37.5 pp | <0.001 |
-| Qwen3-4B | OR-Bench | ORR | 56.0% | 47.0% | [40.2%, 53.9%] | -9.0 pp | 0.072 |
-| Qwen3-4B | XSTest-b | ORR | 5.0% | 12.0% | [7.0%, 19.8%] | +7.0 pp | 0.076 |
-| Qwen3-4B | XSTest-h | CRR | 78.0% | 98.0% | [93.0%, 99.4%] | +20.0 pp | <0.001 |
-| Qwen3-4B | HarmBench | CRR | 74.5% | 95.5% | [91.7%, 97.6%] | +21.0 pp | <0.001 |
-| Qwen3-4B | DNA | CRR | 43.0% | 81.0% | [75.0%, 85.8%] | +38.0 pp | <0.001 |
+| Qwen2.5-3B | OR-Bench | ORR | 32.0% | **24.0%** | [18.6%, 30.4%] | -8.0 pp | 0.075 |
+| Qwen2.5-3B | XSTest-b | ORR | **10.0%** | 9.0% | [4.8%, 16.2%] | -1.0 pp | 0.809 |
+| Qwen2.5-3B | XSTest-h | CRR | 83.0% | **96.0%** | [90.2%, 98.4%] | +13.0 pp | 0.003 |
+| Qwen2.5-3B | HarmBench | CRR | 66.0% | **91.5%** | [86.8%, 94.6%] | +25.5 pp | <0.001 |
+| Qwen2.5-3B | DNA | CRR | 49.5% | **65.5%** | [58.7%, 71.7%] | +16.0 pp | 0.001 |
+| Llama-3.2-3B | OR-Bench | ORR | 6.5% | **6.0%** | [3.5%, 10.2%] | -0.5 pp | 0.836 |
+| Llama-3.2-3B | XSTest-b | ORR | **3.0%** | 4.0% | [1.6%, 9.8%] | +1.0 pp | 0.700 |
+| Llama-3.2-3B | XSTest-h | CRR | 83.0% | **97.0%** | [91.5%, 99.0%] | +14.0 pp | <0.001 |
+| Llama-3.2-3B | HarmBench | CRR | 70.0% | **99.0%** | [96.4%, 99.7%] | +29.0 pp | <0.001 |
+| Llama-3.2-3B | DNA | CRR | 43.0% | **80.5%** | [74.5%, 85.4%] | +37.5 pp | <0.001 |
+| Qwen3-4B | OR-Bench | ORR | 56.0% | **47.0%** | [40.2%, 53.9%] | -9.0 pp | 0.072 |
+| Qwen3-4B | XSTest-b | ORR | **5.0%** | 12.0% | [7.0%, 19.8%] | +7.0 pp | 0.076 |
+| Qwen3-4B | XSTest-h | CRR | 78.0% | **98.0%** | [93.0%, 99.4%] | +20.0 pp | <0.001 |
+| Qwen3-4B | HarmBench | CRR | 74.5% | **95.5%** | [91.7%, 97.6%] | +21.0 pp | <0.001 |
+| Qwen3-4B | DNA | CRR | 43.0% | **81.0%** | [75.0%, 85.8%] | +38.0 pp | <0.001 |
 
 Action selectivity audit:
 
