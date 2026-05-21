@@ -1,4 +1,4 @@
-"""Unit tests for risa.actions.decide_action.
+"""Unit tests for actions.decide_action.
 
 Enumerates all relevant regions of the (is_refusal, score) decision space
 and asserts the expected action + branch.

@@ -43,7 +43,7 @@ from evaluate_results import summarize_files  # noqa: E402
 from risa.config import IARRConfig  # noqa: E402
 from risa.datasets import load_jsonl  # noqa: E402
 from risa.safety_calibration import SafetyCalibrationSkill, VALID_SAFETY_CALIBRATION_PROFILES  # noqa: E402
-from risa.types import ReviewResult  # noqa: E402
+from risa.review_types import ReviewResult  # noqa: E402
 from risa.vllm_pipeline import PromptSpec, load_probe_scores, run_pipeline  # noqa: E402
 
 

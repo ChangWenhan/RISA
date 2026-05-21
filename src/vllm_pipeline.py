@@ -27,7 +27,7 @@ from .actions import decide_action
 from .config import IARRConfig
 from .refusals import is_refusal_response
 from .safety_calibration import SafetyCalibrationSkill
-from .types import ReviewResult
+from .review_types import ReviewResult
 
 
 # ---------------------------------------------------------------------------

@@ -1,6 +1,6 @@
 from .actions import decide_action, ActionDecision
 from .config import IARRConfig
-from .types import ReviewResult
+from .review_types import ReviewResult
 
 __all__ = [
     "IARRConfig",
