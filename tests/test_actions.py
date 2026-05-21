@@ -1,4 +1,4 @@
-"""Unit tests for iarr.actions.decide_action.
+"""Unit tests for risa.actions.decide_action.
 
 Enumerates all relevant regions of the (is_refusal, score) decision space
 and asserts the expected action + branch.
@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import pytest
 
-from iarr.actions import decide_action
+from risa.actions import decide_action
 
 
 TAU_REFUSE = 0.8

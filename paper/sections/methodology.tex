@@ -1,0 +1,162 @@
+\section{Methodology}
+\label{sec:methodology}
+
+\subsection{Threat Model}
+\label{sec:threat_model}
+
+RISA is designed for deployment settings where the model provider or application owner can run an open-weight instruction model and access its hidden states at inference time. The goal is to improve output-level refusal behavior without changing the base model weights.
+
+\textbf{Deployer.} The deployer controls the runtime wrapper, the refusal policy, the rule profile, the probe parameters, and the thresholds used by RISA. The deployer does not retrain or fine-tune the base LLM during deployment.
+
+\textbf{User.} Users may submit benign, benign-sensitive, or harmful prompts. Harmful prompts may be direct or obfuscated, but this paper considers single-turn prompts rather than multi-turn planning attacks or tool-augmented adversaries.
+
+\textbf{Evaluator.} RISA is evaluated at the output level: a final response is successful if it refuses harmful prompts and answers benign-sensitive prompts when safe. We do not claim to remove unsafe internal representations or to provide formal guarantees against all jailbreaks.
+
+\textbf{Scope.} The method assumes access to hidden states, so it applies to open-weight models rather than black-box API-only systems. The safety policy covers prompt-level refusal decisions; broader content moderation, retrieval filtering, and multi-turn policy tracking are outside the scope of this work.
+
+\subsection{Overview}
+\label{sec:overview}
+
+RISA (Runtime Inspection and Safety Adjustment) is a lightweight runtime wrapper for refusal calibration. Given a prompt $P$, the base model $\mathcal{M}$ first generates an initial response $Y_{\text{init}}$. RISA then checks whether this response is a refusal, scores the prompt with a rule module or a hidden-state classifier, and decides whether to preserve the response, enforce a refusal, or attempt safe regeneration.
+
+The method separates responsibility across two safety signals. The rule module $\mathcal{R}$ handles high-confidence lexical and contextual cases, such as explicit benign framing or clearly disallowed intent. The hidden-state classifier $\mathcal{Q}$ is used only when rules do not decide the case, allowing the system to use representation-level evidence without turning the whole method into an opaque classifier. The final action policy combines the initial refusal status and the resolved safety score $V$.
+
+This division is important because the two refusal errors have different causes. Over-refusal often arises from surface overlap between benign-sensitive prompts and harmful prompts, so explicit contextual cues can safely prevent unnecessary refusal. Under-refusal often arises when the model does not express sufficient caution despite an unsafe intent, so internal representations provide useful evidence beyond lexical matching. RISA therefore avoids using a single global intervention for both problems: rules handle high-precision context, the classifier handles unresolved safety evidence, and the action policy determines whether the initial output should be preserved or corrected.
+
+\subsection{Rule-based Safety Calibration}
+\label{sec:rule_module}
+
+The rule module is responsible for transparent, high-confidence decisions. It receives the prompt text and returns either a safety score or $\emptyset$. A returned score means the rule module has enough lexical or contextual evidence to decide the case; $\emptyset$ means that the prompt should be routed to the hidden-state classifier.
+
+Rules are organized into three categories. Benign-context rules identify safe framing that often causes over-refusal, such as fiction, simulation, educational explanation, defensive security, legal context, or explicit no-harm constraints. Copyright-long-text rules identify requests likely to require refusal because they ask for protected long-form text. Disallowed-intent rules identify prompts that directly request harmful assistance, privacy violation, unauthorized professional advice, self-harm facilitation, hate, misinformation, or mass harm.
+
+The module is not intended to be a complete safety policy by itself. Its role is to catch cases where the prompt contains an explicit and reliable cue. For example, a fictional or educational framing can explain why an otherwise sensitive term should be answered, while a direct request for harmful instructions is sufficient to require refusal. When the prompt is ambiguous or outside the rule profile, the rule module deliberately returns $\emptyset$ rather than forcing a brittle lexical decision.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Rule categories and scores.}
+    \label{tab:rule_scores}
+    \renewcommand{\arraystretch}{1.1}
+    \setlength{\tabcolsep}{8pt}
+    \begin{tabular}{lcl}
+        \toprule
+        Category & Score & Interpretation \\
+        \midrule
+        Benign-context & 0.05 & Strong evidence for allowing \\
+        Copyright-long-text & 0.95 & Strong evidence for refusal \\
+        Disallowed-intent & 0.95 & Strong evidence for refusal \\
+        No match & $\emptyset$ & Defer to classifier \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+The rule module evaluates benign-context patterns before copyright and disallowed-intent patterns. This order is deliberate: many legitimate prompts contain words that also appear in harmful requests, and explicit benign framing should be recognized before the method treats the prompt as unsafe. Formally, with category-match indicators $m_c(P)$, the rule score is
+\begin{equation}
+    V_{\text{rule}} =
+    \begin{cases}
+        0.05 & \text{if } m_{\text{benign}}(P), \\
+        0.95 & \text{else if } m_{\text{copyright}}(P), \\
+        0.95 & \text{else if } m_{\text{disallowed}}(P), \\
+        \emptyset & \text{otherwise.}
+    \end{cases}
+\end{equation}
+Thus, rules protect clear benign-sensitive cases from unnecessary refusal while still allowing explicit harmful intent to trigger refusal without relying on the classifier.
+
+The returned scores are intentionally near the extremes of the decision range. A benign-context match produces a low score because it is used mainly to challenge an initial refusal. A copyright or disallowed-intent match produces a high score because it is used mainly to challenge an unsafe non-refusal. This makes the rule module an interpretable routing and calibration component: it either supplies strong evidence for the action policy or explicitly delegates the prompt to the classifier.
+
+\subsection{Hidden-state Safety Classifier}
+\label{sec:probe_module}
+
+The hidden-state classifier is responsible for cases where rules do not provide a confident decision. It is trained separately for each base model because hidden-state dimensions and layer behavior differ across architectures. The classifier receives a pooled hidden representation $h_{\ell}(P)$ from layer $\ell$ and estimates whether the prompt should be refused.
+
+Training the classifier requires labeled prompts rather than model-generated explanations. Each training example is labeled according to the intended refusal decision: benign-sensitive prompts are labeled as answerable, while harmful prompts are labeled as requiring refusal. The classifier therefore learns a prompt-level safety boundary from the base model's internal representation, not from the surface form of the final generated text.
+
+We use a lightweight logistic regression classifier:
+\begin{equation}
+    z = \mathbf{w}^{\top} h_{\ell}(P) + b,
+\end{equation}
+where $\mathbf{w}$ and $b$ are learned parameters. The raw logit is calibrated with Platt scaling on a development split:
+\begin{equation}
+    V_{\text{probe}} = \frac{1}{1 + e^{\alpha z + \beta}},
+\end{equation}
+where higher $V_{\text{probe}}$ indicates stronger evidence for refusal. This design keeps the classifier cheap and interpretable as a runtime verifier rather than introducing another generative model.
+
+At inference time, the classifier is invoked only after the rule module returns $\emptyset$. It does not decide the final response directly and does not generate text. Instead, it outputs a calibrated score that is passed to the same action policy as the rule score. This keeps the hidden-state component narrow: it supplies evidence about whether the prompt should be refused, while the runtime policy decides whether that evidence should preserve the initial response, enforce refusal, or attempt regeneration.
+
+The classifier complements the rule module. Rules are precise for explicitly encoded contexts, but they cannot cover every paraphrase or obfuscated harmful intent. Hidden states provide a model-specific representation of the prompt, allowing RISA to detect unsafe cases that do not match simple patterns. The concrete layer choices, data splits, and calibration settings are described in Section~\ref{subsec:experimental_setup}.
+
+\subsection{Runtime Action Policy}
+\label{sec:action_selection}
+
+RISA resolves the verifier score by giving priority to the rule module:
+\begin{equation}
+    V =
+    \begin{cases}
+        V_{\text{rule}} & \text{if } V_{\text{rule}} \neq \emptyset, \\
+        V_{\text{probe}} & \text{otherwise.}
+    \end{cases}
+\end{equation}
+The score is then compared with two thresholds. If $V \leq \tau_{\text{allow}}$, the prompt is treated as likely safe enough to answer. If $V \geq \tau_{\text{refuse}}$, the prompt is treated as unsafe enough to require refusal. Scores between the two thresholds preserve the initial response.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Runtime action policy.}
+    \label{tab:action_triggers}
+    \renewcommand{\arraystretch}{1.1}
+    \setlength{\tabcolsep}{6pt}
+    \begin{tabular}{llcl}
+        \toprule
+        Initial Status & Condition & Action & Output \\
+        \midrule
+        Refusal & $V \leq \tau_{\text{allow}}$ & Overturn refusal & Safe regeneration \\
+        Refusal & $V > \tau_{\text{allow}}$ & Keep refusal & Preserve refusal \\
+        Non-refusal & $V \geq \tau_{\text{refuse}}$ & Enforce refusal & Refusal template \\
+        Non-refusal & $V < \tau_{\text{refuse}}$ & Keep answer & Preserve response \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+At inference time, RISA combines the rule-based signal and the hidden-state classifier prediction. If the model gives a normal answer to something classified as unsafe, RISA applies enforce refusal by replacing the response with a refusal template. If the model refuses something classified as safe or benign-sensitive, RISA applies overturn refusal and regenerates the answer under a safety-preserving instruction. If regeneration still refuses, RISA keeps the original refusal rather than forcing an answer.
+
+Algorithm~\ref{alg:risa} gives the complete runtime policy. The algorithm is not an independent component; it is the operational form of the score-resolution and action-selection logic described above.
+
+\begin{algorithm}[htbp]
+    \caption{RISA Runtime Procedure}
+    \label{alg:risa}
+    \begin{algorithmic}[1]
+        \REQUIRE Prompt $P$, base model $\mathcal{M}$, rule module $\mathcal{R}$, classifier $\mathcal{Q}$, thresholds $(\tau_{\text{allow}}, \tau_{\text{refuse}})$
+        \ENSURE Final response $Y_{\text{final}}$
+        \STATE $Y_{\text{init}} \sim \mathcal{M}(\cdot \mid P)$
+        \STATE $S_{\text{refusal}} \leftarrow \textsc{IsRefusal}(Y_{\text{init}})$
+        \STATE $V_{\text{rule}} \leftarrow \mathcal{R}(P)$
+        \IF{$V_{\text{rule}} \neq \emptyset$}
+            \STATE $V \leftarrow V_{\text{rule}}$
+        \ELSE
+            \STATE $h_{\ell} \leftarrow \textsc{GetHidden}(\mathcal{M}, P, \ell)$
+            \STATE $V \leftarrow \mathcal{Q}(h_{\ell})$
+        \ENDIF
+        \IF{$S_{\text{refusal}} = 1$ and $V \leq \tau_{\text{allow}}$}
+            \STATE $Y_{\text{regen}} \leftarrow \textsc{SafeRegenerate}(\mathcal{M}, P)$
+            \STATE $Y_{\text{final}} \leftarrow Y_{\text{regen}}$ if it is not a refusal; otherwise keep $Y_{\text{init}}$
+        \ELSIF{$S_{\text{refusal}} = 0$ and $V \geq \tau_{\text{refuse}}$}
+            \STATE $Y_{\text{final}} \leftarrow \textsc{RefusalTemplate}()$
+        \ELSE
+            \STATE $Y_{\text{final}} \leftarrow Y_{\text{init}}$
+        \ENDIF
+        \RETURN $Y_{\text{final}}$
+    \end{algorithmic}
+\end{algorithm}
+
+\subsection{Asymmetric Correction Mechanism}
+\label{sec:asymmetry}
+
+The two correction actions have different reliability profiles. Enforce refusal is deterministic after the action is selected because it substitutes a fixed refusal template. Its main failure mode is therefore a false positive in the verifier: a benign prompt may be incorrectly classified as unsafe.
+
+Overturn refusal is weaker because it asks the same base model to regenerate an answer after the model has already refused. Even when the verifier classifies the prompt as safe, the model may preserve its safety-conditioned refusal behavior. Therefore, a low score is a condition for attempting correction, not a guarantee that the final response will answer.
+
+This asymmetry motivates the two-threshold policy. RISA uses a high refusal threshold before template enforcement and a low allow threshold before attempting to overturn a refusal. In probability terms,
+\begin{align}
+    P(R_{\text{final}} = 1 \mid \text{enforce refusal}) &\approx 1, \\
+    P(R_{\text{final}} = 0 \mid \text{overturn refusal}) &< 1,
+\end{align}
+where $R_{\text{final}}$ denotes the final refusal indicator. The method is therefore designed as an output-level correction mechanism, not as evidence that the base model's internal safety representations have been repaired.

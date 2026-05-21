@@ -1,0 +1,52 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage[table,xcdraw]{xcolor}
+\usepackage{makecell}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{textcomp}
+\usepackage{hhline}
+
+\definecolor{risablue}{RGB}{235, 245, 255}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+
+\begin{document}
+
+\title{RISA: Runtime Inspection and Safety Adjustment for LLM Refusal Behavior}
+
+\author{Anonymous Authors
+\IEEEcompsocitemizethanks{
+\IEEEcompsocthanksitem This work is under anonymous review.
+}
+}
+
+\markboth{Journal of \LaTeX\ Class Files,~Vol.~XX, No.~X, Month~2026}%
+{Anonymous: RISA}
+
+\maketitle
+
+\begin{abstract}
+Large Language Models (LLMs) increasingly rely on refusal mechanisms to avoid generating harmful content. However, these mechanisms often suffer from two coupled errors: over-refusal, where benign but sensitive queries are incorrectly rejected, and under-refusal, where genuinely harmful requests evade refusal. Retraining a model to correct these errors requires additional data annotation, optimization, and validation, while many inference-time interventions shift model behavior globally and may affect utility on unrelated tasks. We propose RISA (Runtime Inspection and Safety Adjustment), a weight-preserving runtime verification framework for output-level refusal correction. RISA first inspects the model's initial response and then combines transparent rule-based calibration with a lightweight classifier trained on hidden-state representations. The rule module handles high-confidence lexical and contextual patterns, while the hidden-state probe covers cases that are difficult to encode as explicit rules. A calibrated action policy then decides whether to keep the response, enforce a refusal, or attempt a safe regeneration for an apparent over-refusal. Across multiple open-weight instruction models and safety benchmarks, RISA improves refusal calibration without updating the base model parameters. The results further show that under-refusal correction and over-refusal correction have different reliability profiles, which motivates an asymmetric runtime design rather than a single global safety intervention.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Large Language Models, AI Safety, Refusal Behavior, Over-Refusal, Under-Refusal, Runtime Verification.
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/background}
+\input{sections/methodology}
+\input{sections/experiments}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

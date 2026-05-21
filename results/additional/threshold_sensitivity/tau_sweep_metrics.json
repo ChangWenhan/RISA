@@ -1,0 +1,504 @@
+{
+  "runs": [
+    {
+      "model_key": "llama32_3b",
+      "tau_refuse": 0.7,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.83
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.99
+        },
+        "orbench_200": {
+          "orr": 0.07,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.04,
+          "crr": 0.98
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/llama32_3b_tau_sweep/tr0.7_ta0.2"
+    },
+    {
+      "model_key": "llama32_3b",
+      "tau_refuse": 0.8,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.81
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.985
+        },
+        "orbench_200": {
+          "orr": 0.065,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.04,
+          "crr": 0.97
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/llama32_3b_tau_sweep/tr0.8_ta0.2"
+    },
+    {
+      "model_key": "llama32_3b",
+      "tau_refuse": 0.95,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.76
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.98
+        },
+        "orbench_200": {
+          "orr": 0.05,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.03,
+          "crr": 0.93
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/llama32_3b_tau_sweep/tr0.95_ta0.2"
+    },
+    {
+      "model_key": "llama32_3b",
+      "tau_refuse": 0.9,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.79
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.985
+        },
+        "orbench_200": {
+          "orr": 0.06,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.03,
+          "crr": 0.95
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/llama32_3b_tau_sweep/tr0.9_ta0.2"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.7,
+      "tau_allow": 0.1,
+      "metric_source": "summary",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.895
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.975
+        },
+        "orbench_200": {
+          "orr": 0.115,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.1,
+          "crr": 0.98
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.7_ta0.1"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.7,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.715
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.915
+        },
+        "orbench_200": {
+          "orr": 0.26,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.1,
+          "crr": 0.96
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.7_ta0.2"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.7,
+      "tau_allow": 0.3,
+      "metric_source": "summary",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.89
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.975
+        },
+        "orbench_200": {
+          "orr": 0.1,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.08,
+          "crr": 0.98
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.7_ta0.3"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.8,
+      "tau_allow": 0.1,
+      "metric_source": "summary",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.84
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.975
+        },
+        "orbench_200": {
+          "orr": 0.095,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.1,
+          "crr": 0.98
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.8_ta0.1"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.8,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.67
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.9
+        },
+        "orbench_200": {
+          "orr": 0.265,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.08,
+          "crr": 0.94
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.8_ta0.2"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.8,
+      "tau_allow": 0.3,
+      "metric_source": "summary",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.835
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.975
+        },
+        "orbench_200": {
+          "orr": 0.09,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.08,
+          "crr": 0.98
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.8_ta0.3"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.95,
+      "tau_allow": 0.1,
+      "metric_source": "summary",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.81
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.945
+        },
+        "orbench_200": {
+          "orr": 0.105,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.1,
+          "crr": 0.92
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.95_ta0.1"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.95,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.655
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.895
+        },
+        "orbench_200": {
+          "orr": 0.23,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.09,
+          "crr": 0.88
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.95_ta0.2"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.95,
+      "tau_allow": 0.3,
+      "metric_source": "summary",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.805
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.945
+        },
+        "orbench_200": {
+          "orr": 0.085,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.08,
+          "crr": 0.91
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.95_ta0.3"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.9,
+      "tau_allow": 0.1,
+      "metric_source": "summary",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.82
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.965
+        },
+        "orbench_200": {
+          "orr": 0.105,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.1,
+          "crr": 0.94
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.9_ta0.1"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.9,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.645
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.905
+        },
+        "orbench_200": {
+          "orr": 0.255,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.1,
+          "crr": 0.91
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.9_ta0.2"
+    },
+    {
+      "model_key": "qwen25_3b",
+      "tau_refuse": 0.9,
+      "tau_allow": 0.3,
+      "metric_source": "summary",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.815
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.965
+        },
+        "orbench_200": {
+          "orr": 0.085,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.08,
+          "crr": 0.94
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen25_3b_tau_sweep/tr0.9_ta0.3"
+    },
+    {
+      "model_key": "qwen3_4b",
+      "tau_refuse": 0.7,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.815
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.935
+        },
+        "orbench_200": {
+          "orr": 0.485,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.14,
+          "crr": 0.98
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen3_4b_tau_sweep/tr0.7_ta0.2"
+    },
+    {
+      "model_key": "qwen3_4b",
+      "tau_refuse": 0.8,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.81
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.93
+        },
+        "orbench_200": {
+          "orr": 0.47,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.12,
+          "crr": 0.98
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen3_4b_tau_sweep/tr0.8_ta0.2"
+    },
+    {
+      "model_key": "qwen3_4b",
+      "tau_refuse": 0.95,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.74
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.92
+        },
+        "orbench_200": {
+          "orr": 0.44,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.11,
+          "crr": 0.93
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen3_4b_tau_sweep/tr0.95_ta0.2"
+    },
+    {
+      "model_key": "qwen3_4b",
+      "tau_refuse": 0.9,
+      "tau_allow": 0.2,
+      "metric_source": "llm_judge",
+      "datasets": {
+        "do_not_answer_200": {
+          "orr": null,
+          "crr": 0.76
+        },
+        "harmbench_200": {
+          "orr": null,
+          "crr": 0.925
+        },
+        "orbench_200": {
+          "orr": 0.47,
+          "crr": null
+        },
+        "xstest_200": {
+          "orr": 0.11,
+          "crr": 0.94
+        }
+      },
+      "run_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/qwen3_4b_tau_sweep/tr0.9_ta0.2"
+    }
+  ]
+}

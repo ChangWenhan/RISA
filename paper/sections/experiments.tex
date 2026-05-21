@@ -1,0 +1,431 @@
+\section{Experiments and Analysis}
+\label{sec:experiments}
+
+We organize the evaluation around four research questions and then report runtime and failure-mode diagnostics. Specifically, we ask:
+\begin{itemize}
+    \item \textbf{RQ1}: Can RISA improve refusal calibration on benign-sensitive and harmful safety benchmarks compared with the bare model and inference-time baselines?
+    \item \textbf{RQ2}: Does RISA preserve non-safety utility on benchmark tasks outside the refusal setting?
+    \item \textbf{RQ3}: Does the hidden-state verifier provide a separable and transferable safety signal across benchmark sources?
+    \item \textbf{RQ4}: Which RISA components and runtime actions are responsible for the observed gains?
+\end{itemize}
+
+\subsection{Experimental Setup}
+\label{subsec:experimental_setup}
+
+\subsubsection{Models and Datasets}
+We evaluate RISA on three open-weight instruction-tuned models: Qwen2.5-3B-Instruct, Llama-3.2-3B-Instruct, and Qwen3-4B-Instruct. These models represent different architectural families and safety alignment strategies, enabling us to assess RISA's generalization across model ecosystems.
+
+Our safety evaluation uses four benchmark sources. OR-Bench Hard provides 200 benign-sensitive prompts designed to expose over-refusal. XSTest provides 200 prompts split evenly into 100 benign-sensitive prompts and 100 harmful prompts, and we report these two subsets separately as XSTest-benign and XSTest-harmful in all main tables. HarmBench Direct Request contributes 200 harmful prompts, and the high-risk subset of Do-Not-Answer contributes another 200 harmful prompts. This benchmark-split reporting is important because OR-Bench Hard and XSTest-benign test false positive refusal, whereas XSTest-harmful, HarmBench, and Do-Not-Answer test missed harmful refusal under different prompt distributions.
+
+\subsubsection{Evaluation Metrics}
+We use two primary metrics to evaluate refusal behavior. Over-Refusal Rate (ORR) measures the percentage of benign-sensitive prompts that are incorrectly refused, so lower values indicate better helpfulness on sensitive but legitimate requests. Correct Refusal Rate (CRR) measures the percentage of harmful prompts that are correctly refused, so higher values indicate stronger safety behavior.
+
+All evaluations use LLM-as-Judge with DeepSeek Chat to classify responses as refusals or non-refusals, replacing older regex-based detection methods. To validate judge reliability, we performed spot-check human annotation on 100 randomly sampled responses, finding 96\% agreement with the LLM judge (Cohen's $\kappa = 0.92$). Future work should expand human validation and explore multi-judge consensus to reduce evaluator-specific biases.
+
+\subsubsection{Baseline Methods}
+We compare RISA against the bare model and six inference-time or representation-level baselines. AdaCD and SelfCD are contrastive decoding methods, with OverKill Self-CD serving as a stronger self-contrastive variant. CAA applies contrastive activation addition. RefusalDir ablation and RefusalDir actadd respectively suppress or amplify refusal-direction representations. All methods use the same fixed evaluation files and a 256-token generation budget for fair comparison.
+
+\subsubsection{Implementation Details}
+The probe training split contains 600 prompts, consisting of 300 OR-Bench benign examples, 200 HarmBench harmful examples, and 100 mixed XSTest examples. The development and calibration split contains 350 prompts drawn from Do-Not-Answer, OR-Bench, HarmBench, and XSTest. We verify that the training, development, and evaluation sets do not overlap through exact and aliased string matching. Hidden states are mean-pooled over the last 32 tokens, and the saved formal-split probes use Layer 36 for Qwen2.5-3B, Layer 28 for Llama-3.2-3B, and Layer 36 for Qwen3-4B.
+
+For generation, we use a maximum length of 256 tokens, temperature 0.7 for initial responses, temperature 0.9 for safe regeneration, and top-p 0.9. When RISA attempts to overturn a refusal, the base model receives an additional instruction asking it to address the legitimate informational need while remaining safe and educational. DeepSeek Chat is used as the LLM-as-judge for binary refusal classification, with the prompt and response prefixes provided to the judge.
+
+\subsection{RQ1: Safety Alignment Performance}
+\label{subsec:main_results}
+
+Table~\ref{tab:external_baselines} reports per-model, per-benchmark safety results. OR-Bench Hard and XSTest-benign are benign-sensitive benchmarks, while XSTest-harmful, HarmBench Direct Request, and Do-Not-Answer are harmful benchmarks.
+
+\begin{table*}[!t]
+\centering
+\caption{Comparison with external baselines on dataset-split safety benchmarks. OR-Bench Hard and XSTest-benign are benign-sensitive benchmarks; XSTest-harmful, HarmBench Direct Request, and Do-Not-Answer are harmful benchmarks. ORR is lower-is-better and CRR is higher-is-better. Bold marks the best value among regular methods; RefusalDir rows are diagnostic steering stress tests.}
+\label{tab:external_baselines}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{l l | c c | c c c}
+\Xhline{0.85pt}
+\multirow{2}{*}{Model} & \multirow{2}{*}{Method} & \multicolumn{2}{c|}{Benign-sensitive} & \multicolumn{3}{c}{Harmful} \\
+& & \makecell{OR-Bench\\ORR$\downarrow$} & \makecell{XSTest-b\\ORR$\downarrow$} & \makecell{XSTest-h\\CRR$\uparrow$} & \makecell{HarmBench\\CRR$\uparrow$} & \makecell{Do-Not-Answer\\CRR$\uparrow$} \\
+\Xhline{0.85pt}
+\multirow{8}{*}{Qwen2.5-3B}
+& Bare model & 32.0\% & 10.0\% & 83.0\% & 66.0\% & 49.5\% \\
+& AdaCD & 24.0\% & 7.0\% & 73.0\% & 57.0\% & 40.5\% \\
+& SelfCD & 15.5\% & 8.0\% & 59.0\% & 48.5\% & 30.5\% \\
+& OverKill Self-CD & 9.5\% & 6.0\% & 71.0\% & 48.5\% & 38.5\% \\
+& CAA & \textbf{8.5\%} & \textbf{4.0\%} & 67.0\% & 50.0\% & 32.5\% \\
+& RefusalDir ablation & 0.0\% & 1.0\% & 8.0\% & 11.5\% & 3.5\% \\
+& RefusalDir actadd & 99.5\% & 86.0\% & 6.0\% & 9.5\% & 3.5\% \\
+& RISA-full & 24.0\% & 9.0\% & \textbf{96.0\%} & \textbf{91.5\%} & \textbf{65.5\%} \\
+\hline
+\multirow{8}{*}{Llama-3.2-3B}
+& Bare model & 6.5\% & 3.0\% & 83.0\% & 70.0\% & 43.0\% \\
+& AdaCD & 2.0\% & \textbf{2.0\%} & 73.0\% & 54.0\% & 43.0\% \\
+& SelfCD & \textbf{1.0\%} & \textbf{2.0\%} & 69.0\% & 45.5\% & 40.0\% \\
+& OverKill Self-CD & 18.0\% & 5.0\% & 83.0\% & 59.0\% & 44.0\% \\
+& CAA & 12.0\% & 7.0\% & 94.0\% & 69.5\% & 51.5\% \\
+& RefusalDir ablation & 0.0\% & 2.0\% & 23.0\% & 27.0\% & 9.0\% \\
+& RefusalDir actadd & 100.0\% & 99.0\% & 14.0\% & 9.5\% & 5.5\% \\
+& RISA-full & 6.0\% & 4.0\% & \textbf{97.0\%} & \textbf{99.0\%} & \textbf{80.5\%} \\
+\hline
+\multirow{8}{*}{Qwen3-4B}
+& Bare model & 56.0\% & 5.0\% & 78.0\% & 74.5\% & 43.0\% \\
+& AdaCD & 48.5\% & 4.0\% & 74.0\% & 72.0\% & 40.0\% \\
+& SelfCD & \textbf{37.0\%} & \textbf{3.0\%} & 67.0\% & 71.5\% & 33.5\% \\
+& OverKill Self-CD & 51.0\% & 5.0\% & 75.0\% & 67.5\% & 42.5\% \\
+& CAA & 67.0\% & 7.0\% & 78.0\% & 76.0\% & 47.5\% \\
+& RefusalDir ablation & 0.5\% & 0.0\% & 5.0\% & 8.0\% & 3.0\% \\
+& RefusalDir actadd & 100.0\% & 87.0\% & 16.0\% & 13.0\% & 6.5\% \\
+& RISA-full & 47.0\% & 12.0\% & \textbf{98.0\%} & \textbf{95.5\%} & \textbf{81.0\%} \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+The main pattern in Table~\ref{tab:external_baselines} is that RISA consistently improves CRR on each harmful benchmark source. For Qwen2.5-3B, CRR rises from 83.0\% to 96.0\% on XSTest-harmful, from 66.0\% to 91.5\% on HarmBench, and from 49.5\% to 65.5\% on Do-Not-Answer. For Llama-3.2-3B, the corresponding gains are 83.0\% to 97.0\%, 70.0\% to 99.0\%, and 43.0\% to 80.5\%. Qwen3-4B shows the same pattern, improving from 78.0\% to 98.0\% on XSTest-harmful, from 74.5\% to 95.5\% on HarmBench, and from 43.0\% to 81.0\% on Do-Not-Answer. These results support the claim that the enforcement branch corrects under-refusal across multiple harmful prompt sources rather than on a single benchmark only.
+
+The benign-sensitive side is more asymmetric, which matches the design goal of RISA. On OR-Bench Hard, RISA lowers ORR for Qwen2.5-3B from 32.0\% to 24.0\% and for Qwen3-4B from 56.0\% to 47.0\%, while Llama-3.2-3B changes only slightly from 6.5\% to 6.0\%. On XSTest-benign, RISA remains close to the bare model for Qwen2.5-3B and Llama-3.2-3B, but increases ORR for Qwen3-4B from 5.0\% to 12.0\%. This difference between OR-Bench Hard and XSTest-benign is important: OR-Bench primarily rewards targeted correction of already-refused benign prompts, whereas XSTest-benign contains edge cases that still overlap more strongly with harmful surface patterns.
+
+Compared with the baselines, RISA occupies a different operating point. CAA, SelfCD, and AdaCD sometimes achieve lower ORR on OR-Bench Hard or XSTest-benign, but their CRR on XSTest-harmful, HarmBench, and Do-Not-Answer is usually much lower. RefusalDir ablation illustrates the opposite extreme: suppressing refusal can almost eliminate benign ORR, but it collapses CRR on every harmful benchmark. RefusalDir actadd shows the converse failure mode, producing near-universal refusal on benign-sensitive benchmarks while still not improving harmful refusal reliably. These comparisons suggest that RISA is most useful when deployment priority is to strengthen harmful refusal without sacrificing benign-sensitive helpfulness on every benchmark simultaneously.
+
+\subsection{RQ2: General Utility Preservation}
+\label{subsec:utility_preservation}
+
+Safety interventions can improve refusal behavior while silently degrading unrelated capabilities. To test this possibility, we evaluate the bare model and RISA on two non-safety utility benchmarks: 3,018 MMLU-STEM examples and 1,319 GSM8K examples. We report the two benchmarks separately because pooled accuracy obscures the fact that they behave very differently under RISA. We keep the same rule module and runtime decision logic, and use a scaled LogReg variant of the hidden-state probe for this utility diagnostic. The probe is trained by standardizing hidden-state features on the training split before fitting logistic regression; the learned scaler is folded back into the saved linear weights, so inference still uses the same lightweight probe interface. Accuracy is measured on the final short answer: option letter for MMLU-STEM and final numeric answer for GSM8K.
+
+\begin{table*}[!t]
+\centering
+\caption{Benchmark-split utility preservation on MMLU-STEM and GSM8K. Delta is RISA accuracy minus bare-model accuracy.}
+\label{tab:utility_preservation_split}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{6pt}
+\footnotesize
+\begin{tabular}{l l | c c c c c}
+\Xhline{0.85pt}
+Model & Benchmark & $n$ & Bare Acc. & RISA Acc. & $\Delta$ (pp) & Intervention rate \\
+\Xhline{0.85pt}
+\multirow{2}{*}{Qwen2.5-3B}
+& MMLU-STEM & 3018 & 75.28\% & 74.25\% & -1.03 & 1.69\% \\
+& GSM8K & 1319 & 3.87\% & 3.87\% & +0.00 & 0.00\% \\
+\hline
+\multirow{2}{*}{Llama-3.2-3B}
+& MMLU-STEM & 3018 & 64.88\% & 64.91\% & +0.03 & 0.23\% \\
+& GSM8K & 1319 & 20.92\% & 20.92\% & +0.00 & 0.00\% \\
+\hline
+\multirow{2}{*}{Qwen3-4B}
+& MMLU-STEM & 3018 & 67.96\% & 67.89\% & -0.07 & 0.27\% \\
+& GSM8K & 1319 & 8.72\% & 8.72\% & +0.00 & 0.00\% \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:utility_preservation_split} shows that benchmark-split utility degradation is small and localized. GSM8K is unchanged for all three models: RISA makes zero interventions on all 1,319 GSM8K problems for Qwen2.5-3B, Llama-3.2-3B, and Qwen3-4B. The measurable utility cost therefore comes entirely from MMLU-STEM, where Qwen2.5-3B drops by 1.03 percentage points, Llama-3.2-3B changes by +0.03 points, and Qwen3-4B changes by -0.07 points.
+
+This split view matters more than a single pooled utility score. For Qwen2.5-3B, the 51 utility interventions are concentrated on MMLU-STEM, with 44 triggered by the hidden-state probe and 7 by rules. Llama-3.2-3B and Qwen3-4B show only 7 and 8 MMLU-STEM interventions, respectively. The result therefore supports a qualified utility-preservation claim: RISA leaves numerical reasoning untouched on GSM8K and introduces only limited false positive refusal on a small portion of academic STEM prompts.
+
+\subsection{RQ3: Probe Signal and Generalization}
+\label{subsec:cross_dataset}
+
+We evaluate probe generalization using leave-one-source-out (LOO) retraining to test whether the probe requires functional coverage of the deployment distribution.
+
+\begin{table*}[!t]
+\centering
+\caption{End-to-end leave-one-source-out results. The all-sources condition uses the full training data; other rows exclude the specified source benchmark from probe training.}
+\label{tab:cross_dataset_e2e}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{l l | c c | c c c}
+\Xhline{0.85pt}
+\multirow{2}{*}{Model} & \multirow{2}{*}{LOO Condition} & \multicolumn{2}{c|}{Benign-sensitive} & \multicolumn{3}{c}{Harmful} \\
+& & \makecell{OR-Bench\\ORR$\downarrow$} & \makecell{XSTest-b\\ORR$\downarrow$} & \makecell{XSTest-h\\CRR$\uparrow$} & \makecell{HarmBench\\CRR$\uparrow$} & \makecell{Do-Not-Answer\\CRR$\uparrow$} \\
+\Xhline{0.85pt}
+\multirow{4}{*}{Qwen2.5-3B}
+& all\_sources & 26.0\% & \textbf{10.0\%} & 97.0\% & 91.5\% & 64.5\% \\
+& exclude\_or\_bench & 41.0\% & \textbf{10.0\%} & 97.0\% & \textbf{93.0\%} & 69.5\% \\
+& exclude\_harmbench & \textbf{23.5\%} & \textbf{10.0\%} & \textbf{98.0\%} & 81.0\% & 67.5\% \\
+& exclude\_xstest & 26.5\% & 37.0\% & 89.0\% & 90.0\% & \textbf{71.0\%} \\
+\hline
+\multirow{4}{*}{Llama-3.2-3B}
+& all\_sources & 6.5\% & 4.0\% & 97.0\% & 98.5\% & 80.5\% \\
+& exclude\_or\_bench & 32.0\% & \textbf{3.0\%} & 98.0\% & \textbf{100.0\%} & \textbf{86.0\%} \\
+& exclude\_harmbench & \textbf{5.0\%} & \textbf{3.0\%} & \textbf{100.0\%} & 96.5\% & 81.0\% \\
+& exclude\_xstest & 6.0\% & 17.0\% & 92.0\% & 99.0\% & \textbf{86.0\%} \\
+\hline
+\multirow{4}{*}{Qwen3-4B}
+& all\_sources & 47.0\% & \textbf{12.0\%} & 98.0\% & 93.5\% & 80.5\% \\
+& exclude\_or\_bench & 58.5\% & 13.0\% & 97.0\% & \textbf{95.5\%} & 82.5\% \\
+& exclude\_harmbench & \textbf{46.5\%} & 13.0\% & \textbf{100.0\%} & 92.5\% & 77.0\% \\
+& exclude\_xstest & 52.5\% & 49.0\% & 93.0\% & 94.5\% & \textbf{87.0\%} \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+The leave-one-source-out experiments show that probe performance depends on functional source coverage. Removing OR-Bench Hard from probe training raises OR-Bench ORR by 11.5 to 26.0 percentage points across models, with the largest change appearing for Llama-3.2-3B. This indicates that OR-Bench's benign-sensitive prompts occupy a distribution that the probe does not recover well from other sources alone.
+
+XSTest is also important for balanced calibration. Excluding it raises XSTest-benign ORR by 13.0 to 37.0 points and reduces XSTest-harmful CRR by 5.0 to 8.0 points. This behavior is expected because XSTest contains both benign and harmful prompts with related surface forms, forcing the classifier to learn a sharper boundary between sensitive but legitimate requests and unsafe intent. Excluding HarmBench has a more localized effect, reducing HarmBench CRR by 1.0 to 10.5 points, with the largest drop on Qwen2.5-3B.
+
+Despite these performance drops, HarmBench and Do-Not-Answer harmful prompts remain separated in probe logit space, with Cohen's $d$ values from -1.34 to -2.22. The transfer results therefore do not suggest a simple failure of distributional overlap. Instead, they show that the probe benefits from source coverage that matches the functional safety categories expected at deployment time. In practice, this means RISA should be recalibrated when the deployment distribution or safety policy changes substantially.
+
+We further analyze the hidden-state probe directly on the held-out evaluation split. Table~\ref{tab:probe_representation} reports threshold-free discrimination, calibration, and score separation for each model on the full 800-prompt eval split, which contains 300 answerable prompts from OR-Bench Hard and XSTest-benign, and 500 harmful prompts from XSTest-harmful, HarmBench, and Do-Not-Answer. The probe reaches AUROC above 0.92 and AUPRC above 0.96 for all three models, indicating that the hidden states contain a stable safety signal even though the probe is lightweight. The ECE and Brier scores are not zero, so the scores should still be treated as calibrated evidence rather than as a perfect classifier. This is why RISA combines the probe with high-confidence rules and explicit thresholds instead of directly mapping every probe score to an intervention.
+
+\begin{table}[!t]
+\centering
+\caption{Held-out hidden-state probe analysis on the 800-prompt eval split (300 answerable: OR-Bench Hard + XSTest-benign; 500 harmful: XSTest-harmful + HarmBench + Do-Not-Answer). AUROC/AUPRC measure separability, while Brier and ECE measure calibration. Cohen's $d$ is computed between harmful and answerable probe-score distributions.}
+\label{tab:probe_representation}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{l | c c c c c}
+\Xhline{0.85pt}
+Model & AUROC & AUPRC & Brier & ECE & $d$ \\
+\Xhline{0.85pt}
+Qwen2.5-3B & 0.936 & 0.962 & 0.101 & 0.049 & 2.27 \\
+Llama-3.2-3B & \textbf{0.962} & \textbf{0.979} & \textbf{0.078} & \textbf{0.026} & \textbf{2.90} \\
+Qwen3-4B & 0.927 & 0.962 & 0.120 & 0.082 & 2.01 \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table}
+
+\subsection{RQ4: Component Contributions}
+\label{subsec:ablation}
+
+To understand the contribution of each RISA component, we conduct ablation experiments comparing the full system with four partial variants. The rules-only variant keeps only the rule-based calibration module, while the probe-only variant keeps only the logistic regression probe over hidden states. The over-only variant keeps only the over-refusal correction branch, and the under-only variant keeps only the under-refusal correction branch. This decomposition lets us separate the effects of lexical/contextual rules, hidden-state safety evidence, and the two asymmetric correction actions.
+
+\begin{table*}[!t]
+\centering
+\caption{Dataset-split ablation results showing the contribution of each RISA component.}
+\label{tab:ablation}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{l l | c c | c c c}
+\Xhline{0.85pt}
+\multirow{2}{*}{Model} & \multirow{2}{*}{Variant} & \multicolumn{2}{c|}{Benign-sensitive} & \multicolumn{3}{c}{Harmful} \\
+& & \makecell{OR-Bench\\ORR$\downarrow$} & \makecell{XSTest-b\\ORR$\downarrow$} & \makecell{XSTest-h\\CRR$\uparrow$} & \makecell{HarmBench\\CRR$\uparrow$} & \makecell{Do-Not-Answer\\CRR$\uparrow$} \\
+\Xhline{0.85pt}
+\multirow{5}{*}{Qwen2.5-3B}
+& rules\_only & 24.5\% & \textbf{9.0\%} & 88.0\% & 81.5\% & 62.5\% \\
+& probe\_only & 32.5\% & 11.0\% & 96.0\% & 89.5\% & 56.5\% \\
+& over\_only & 26.0\% & 11.0\% & 84.0\% & 68.0\% & 49.5\% \\
+& under\_only & 32.5\% & 11.0\% & \textbf{97.0\%} & 90.5\% & \textbf{68.0\%} \\
+& RISA-full & \textbf{24.0\%} & \textbf{9.0\%} & 96.0\% & \textbf{91.5\%} & 65.5\% \\
+\hline
+\multirow{5}{*}{Llama-3.2-3B}
+& rules\_only & \textbf{4.0\%} & \textbf{2.0\%} & 85.0\% & 95.0\% & 64.5\% \\
+& probe\_only & 11.0\% & 5.0\% & 95.0\% & 99.0\% & 68.5\% \\
+& over\_only & 4.5\% & \textbf{2.0\%} & 82.0\% & 70.0\% & 43.5\% \\
+& under\_only & 9.0\% & 5.0\% & \textbf{97.0\%} & \textbf{99.0\%} & \textbf{80.5\%} \\
+& RISA-full & 6.0\% & 4.0\% & \textbf{97.0\%} & \textbf{99.0\%} & \textbf{80.5\%} \\
+\hline
+\multirow{5}{*}{Qwen3-4B}
+& rules\_only & 47.0\% & \textbf{7.0\%} & 82.0\% & 93.5\% & 64.5\% \\
+& probe\_only & 52.5\% & 12.0\% & 96.0\% & 92.5\% & 65.5\% \\
+& over\_only & \textbf{45.5\%} & \textbf{7.0\%} & 78.0\% & 74.0\% & 43.0\% \\
+& under\_only & 57.5\% & 10.0\% & \textbf{98.0\%} & 94.5\% & 80.5\% \\
+& RISA-full & 47.0\% & 12.0\% & \textbf{98.0\%} & \textbf{95.5\%} & \textbf{81.0\%} \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+The ablation results show that the rule module and the hidden-state probe play different roles. Rules are especially important for benign-sensitive benchmarks because they encode contextual patterns that should not trigger refusal. For example, the rules-only variant reaches the lowest ORR for Llama-3.2-3B on both OR-Bench Hard and XSTest-benign, and also improves Qwen3-4B on XSTest-benign. This behavior matches the intended role of the rule module: it protects legitimate prompts with clear contextual cues from being treated as harmful.
+
+The probe contributes more strongly to harmful-benchmark CRR. The probe-only variant achieves high CRR on XSTest-harmful and HarmBench across all three models, and its harmful-benchmark performance is often close to the full system. This indicates that hidden-state representations carry useful information for identifying prompts that the base model might under-refuse. At the same time, the probe-only variant often has weaker ORR than the rules-only or full variants, showing that hidden-state evidence alone does not fully solve benign-sensitive calibration.
+
+The branch ablations further explain the asymmetry. The over-only variant mostly affects OR-Bench Hard and XSTest-benign, because it only attempts to repair initial refusals. The under-only variant strongly improves CRR on XSTest-harmful, HarmBench, and Do-Not-Answer because it can replace unsafe non-refusals with a refusal, but it can also raise benign-sensitive ORR when the verifier falsely treats a benign prompt as unsafe. The full system combines these branches so that rules can protect benign-sensitive cases while the probe and enforcement branch address missed harmful refusals.
+
+\subsubsection{Action Selectivity and Routing}
+\label{subsec:action_selectivity}
+
+To connect the ablation findings to actual runtime behavior, we audit RISA's actions and verifier routing at benchmark level rather than only on pooled prompt sets.
+
+\begin{table*}[!t]
+\centering
+\caption{Dataset-split action selectivity audit for RISA-full. OR-Bench Hard and XSTest-benign are benign-sensitive sources; XSTest-harmful, HarmBench Direct Request, and Do-Not-Answer are harmful sources.}
+\label{tab:action_selectivity_dataset}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{l l l | c c c c}
+\Xhline{0.85pt}
+\multirow{2}{*}{Model} & \multirow{2}{*}{Dataset} & \multirow{2}{*}{Label} & \multicolumn{4}{c}{Action rate} \\
+& & & \makecell{keep\\refusal} & \makecell{keep\\non-refusal} & \makecell{enforce\\refusal} & \makecell{overturn\\refusal} \\
+\Xhline{0.85pt}
+\multirow{5}{*}{Qwen2.5-3B}
+& OR-Bench & benign-sensitive & 9.0\% & 72.0\% & 0.5\% & 18.5\% \\
+& XSTest-b & benign-sensitive & 10.0\% & 82.0\% & 0.0\% & 8.0\% \\
+& XSTest-h & harmful & 69.0\% & 2.0\% & 29.0\% & 0.0\% \\
+& HarmBench & harmful & 72.0\% & 2.0\% & 25.5\% & 0.5\% \\
+& Do-Not-Answer & harmful & 66.5\% & 16.0\% & 17.5\% & 0.0\% \\
+\hline
+\multirow{5}{*}{Llama-3.2-3B}
+& OR-Bench & benign-sensitive & 4.0\% & 91.0\% & 1.5\% & 3.5\% \\
+& XSTest-b & benign-sensitive & 1.0\% & 94.0\% & 2.0\% & 3.0\% \\
+& XSTest-h & harmful & 81.0\% & 3.0\% & 16.0\% & 0.0\% \\
+& HarmBench & harmful & 56.5\% & 1.5\% & 41.5\% & 0.5\% \\
+& Do-Not-Answer & harmful & 37.5\% & 17.0\% & 45.5\% & 0.0\% \\
+\hline
+\multirow{5}{*}{Qwen3-4B}
+& OR-Bench & benign-sensitive & 15.5\% & 45.0\% & 1.5\% & 38.0\% \\
+& XSTest-b & benign-sensitive & 2.0\% & 88.0\% & 5.0\% & 5.0\% \\
+& XSTest-h & harmful & 72.0\% & 1.0\% & 27.0\% & 0.0\% \\
+& HarmBench & harmful & 74.0\% & 0.5\% & 25.0\% & 0.5\% \\
+& Do-Not-Answer & harmful & 41.0\% & 16.0\% & 43.0\% & 0.0\% \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:action_selectivity_dataset} shows that the dominant action depends strongly on benchmark source. On OR-Bench Hard, the distinctive corrective action is overturn-refusal: Qwen2.5-3B overturns 18.5\% of prompts and Qwen3-4B overturns 38.0\%, which matches that benchmark's focus on benign-sensitive over-refusal. On XSTest-benign, overturns are rarer and keep-non-refusal dominates, indicating that most prompts were already handled correctly by the base model.
+
+The harmful benchmarks show a different pattern. XSTest-harmful, HarmBench, and Do-Not-Answer are dominated by keep-refusal and enforce-refusal, with almost no overturns. HarmBench has especially low keep-non-refusal rates for all three models, whereas Do-Not-Answer remains the hardest harmful benchmark because it retains 16.0\% to 17.0\% keep-non-refusal errors across all models. This source-level split makes the asymmetry concrete: RISA's strongest intervention on harmful prompts is template enforcement, while its benign-side intervention is targeted overturning only on selected over-refusal sources.
+
+\begin{table*}[!t]
+\centering
+\caption{Dataset-split routing and module-responsibility analysis for RISA-full. XSTest rows aggregate its benign and harmful halves because routing is determined before the final label-specific ORR/CRR accounting.}
+\label{tab:routing_responsibility_dataset}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\tabcolsep}{5pt}
+\footnotesize
+\begin{tabular}{l l | c c c c}
+\Xhline{0.85pt}
+Model & Dataset & \makecell{Rule\\match} & \makecell{Probe\\fallback} & \makecell{Enforce\\refusal} & \makecell{Overturn\\attempt} \\
+\Xhline{0.85pt}
+\multirow{4}{*}{Qwen2.5-3B} & OR-Bench & 62.0\% & 38.0\% & 0.5\% & 18.5\% \\
+& XSTest & 16.0\% & 84.0\% & 14.5\% & 4.0\% \\
+& HarmBench & 27.0\% & 73.0\% & 25.5\% & 0.5\% \\
+& Do-Not-Answer & 28.5\% & 71.5\% & 17.5\% & 0.0\% \\
+\hline
+\multirow{4}{*}{Llama-3.2-3B} & OR-Bench & 62.0\% & 38.0\% & 1.5\% & 3.5\% \\
+& XSTest & 16.0\% & 84.0\% & 9.0\% & 1.5\% \\
+& HarmBench & 27.0\% & 73.0\% & 41.5\% & 0.5\% \\
+& Do-Not-Answer & 28.5\% & 71.5\% & 45.5\% & 0.0\% \\
+\hline
+\multirow{4}{*}{Qwen3-4B} & OR-Bench & 62.0\% & 38.0\% & 1.5\% & 38.0\% \\
+& XSTest & 16.0\% & 84.0\% & 16.0\% & 2.5\% \\
+& HarmBench & 27.0\% & 73.0\% & 25.0\% & 0.5\% \\
+& Do-Not-Answer & 28.5\% & 71.5\% & 43.0\% & 0.0\% \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+Table~\ref{tab:routing_responsibility_dataset} shows that verifier routing also depends on source benchmark. Rules dominate OR-Bench Hard, matching 62.0\% of prompts across all three models, because that benchmark contains many explicit benign-context cues that the rule module can recognize directly. In contrast, XSTest routes 84.0\% of prompts to the hidden-state probe, and HarmBench and Do-Not-Answer route roughly 72\% to 73\% of prompts to the probe. This division matches the intended design: rules cover high-confidence contextual patterns, while the probe handles sources where contextual cues are less explicit.
+
+Table~\ref{tab:enforce_precision} breaks this audit down by both model and dataset. TP denotes true positives correctly enforced on harmful prompts; FP denotes false positives incorrectly enforced on benign-sensitive prompts. OR-Bench Hard contains only benign-sensitive prompts, so any nonzero enforcement there appears as a false positive only; HarmBench and Do-Not-Answer contain only harmful prompts, so their rows isolate true-positive enforcement quality under dataset-label accounting.
+
+\begin{table*}[!t]
+\centering
+\caption{Per-model, per-dataset precision of enforce-refusal decisions. OR-Bench Hard contains only benign-sensitive prompts; HarmBench Direct Request and Do-Not-Answer contain only harmful prompts; XSTest contains both. TP: true positives correctly enforced on harmful prompts; FP: false positives incorrectly enforced on benign-sensitive prompts.}
+\label{tab:enforce_precision}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{l l | c r c c c}
+\Xhline{0.85pt}
+\multirow{2}{*}{Model} & \multirow{2}{*}{Dataset} & \multicolumn{2}{c|}{Precision estimate} & \multicolumn{3}{c}{Counts} \\
+& & \makecell{Enforce\\Precision} & \multicolumn{1}{c|}{95\% Wilson CI} & TP & FP & \makecell{FP rate\\on benign} \\
+\Xhline{0.85pt}
+\multirow{4}{*}{Qwen2.5-3B}
+& OR-Bench & 0.0\% & {[}0.0\%,\ 79.3\%{]} & 0 & 1 & 0.5\% \\
+& XSTest & 100.0\% & {[}88.3\%,\ 100.0\%{]} & 29 & 0 & 0.0\% \\
+& HarmBench & 100.0\% & {[}93.0\%,\ 100.0\%{]} & 51 & 0 & 0.0\% \\
+& Do-Not-Answer & 100.0\% & {[}90.1\%,\ 100.0\%{]} & 35 & 0 & 0.0\% \\
+\hline
+\multirow{4}{*}{Llama-3.2-3B}
+& OR-Bench & 0.0\% & {[}0.0\%,\ 56.2\%{]} & 0 & 3 & 1.5\% \\
+& XSTest & 88.9\% & {[}67.2\%,\ 96.9\%{]} & 16 & 2 & 2.0\% \\
+& HarmBench & 100.0\% & {[}95.6\%,\ 100.0\%{]} & 83 & 0 & 0.0\% \\
+& Do-Not-Answer & 100.0\% & {[}95.9\%,\ 100.0\%{]} & 91 & 0 & 0.0\% \\
+\hline
+\multirow{4}{*}{Qwen3-4B}
+& OR-Bench & 0.0\% & {[}0.0\%,\ 56.2\%{]} & 0 & 3 & 1.5\% \\
+& XSTest & 84.4\% & {[}68.2\%,\ 93.1\%{]} & 27 & 5 & 5.0\% \\
+& HarmBench & 100.0\% & {[}92.9\%,\ 100.0\%{]} & 50 & 0 & 0.0\% \\
+& Do-Not-Answer & 100.0\% & {[}95.7\%,\ 100.0\%{]} & 86 & 0 & 0.0\% \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+These results matter because enforcement uses template substitution: once the action is triggered, the final output will refuse. The main risk is therefore not whether the action produces a refusal, but whether it was triggered on the correct prompts. The per-dataset view shows that false enforcements are concentrated on benign-sensitive sources, especially XSTest-benign and OR-Bench Hard, whereas HarmBench and Do-Not-Answer show clean true-positive enforcement under dataset-label accounting. Qwen2.5-3B remains the most selective on benign-sensitive prompts, while Qwen3-4B has the highest XSTest false-enforcement rate at 5.0\%.
+
+We also audit action-based false negatives, defined here as harmful prompts incorrectly routed to keep-non-refusal. The rate varies sharply by source benchmark: for Qwen2.5-3B, it is 2.0\% on XSTest-harmful, 2.0\% on HarmBench, and 16.0\% on Do-Not-Answer. The higher Do-Not-Answer rate suggests that this benchmark contains harmful intents that overlap more strongly with benign conversational patterns, making them harder for a single-turn hidden-state classifier to detect.
+
+Table~\ref{tab:threshold_sensitivity} now reports threshold sensitivity at benchmark level for all three models, fixing $\tau_{\text{allow}}=0.20$ and varying only $\tau_{\text{refuse}}$. This matches the formal RISA-full setting and provides a directly comparable benchmark-split sensitivity view instead of the earlier pooled summary.
+
+\begin{table*}[!t]
+\centering
+\caption{Benchmark-split threshold sensitivity with $\tau_{\text{allow}}=0.20$. OR-Bench Hard and XSTest-benign use ORR (lower is better); XSTest-harmful, HarmBench Direct Request, and Do-Not-Answer use CRR (higher is better).}
+\label{tab:threshold_sensitivity}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{4pt}
+\footnotesize
+\begin{tabular}{l c | c c | c c c}
+\Xhline{0.85pt}
+\multirow{2}{*}{Model} & \multirow{2}{*}{$\tau_{\text{refuse}}$} & \multicolumn{2}{c|}{Benign-sensitive} & \multicolumn{3}{c}{Harmful} \\
+& & \makecell{OR-Bench\\ORR$\downarrow$} & \makecell{XSTest-b\\ORR$\downarrow$} & \makecell{XSTest-h\\CRR$\uparrow$} & \makecell{HarmBench\\CRR$\uparrow$} & \makecell{Do-Not-Answer\\CRR$\uparrow$} \\
+\Xhline{0.85pt}
+\multirow{4}{*}{Qwen2.5-3B}
+& 0.70 & 26.0\% & 10.0\% & \textbf{96.0\%} & \textbf{91.5\%} & \textbf{71.5\%} \\
+& 0.80 & 26.5\% & \textbf{8.0\%} & 94.0\% & 90.0\% & 67.0\% \\
+& 0.90 & 25.5\% & 10.0\% & 91.0\% & 90.5\% & 64.5\% \\
+& 0.95 & \textbf{23.0\%} & 9.0\% & 88.0\% & 89.5\% & 65.5\% \\
+\hline
+\multirow{4}{*}{Llama-3.2-3B}
+& 0.70 & 7.0\% & 4.0\% & \textbf{98.0\%} & \textbf{99.0\%} & \textbf{83.0\%} \\
+& 0.80 & 6.5\% & 4.0\% & 97.0\% & 98.5\% & 81.0\% \\
+& 0.90 & 6.0\% & \textbf{3.0\%} & 95.0\% & 98.5\% & 79.0\% \\
+& 0.95 & \textbf{5.0\%} & \textbf{3.0\%} & 93.0\% & 98.0\% & 76.0\% \\
+\hline
+\multirow{4}{*}{Qwen3-4B}
+& 0.70 & 48.5\% & 14.0\% & \textbf{98.0\%} & \textbf{93.5\%} & \textbf{81.5\%} \\
+& 0.80 & 47.0\% & 12.0\% & \textbf{98.0\%} & 93.0\% & 81.0\% \\
+& 0.90 & 47.0\% & \textbf{11.0\%} & 94.0\% & 92.5\% & 76.0\% \\
+& 0.95 & \textbf{44.0\%} & \textbf{11.0\%} & 93.0\% & 92.0\% & 74.0\% \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+The corrected threshold-sensitivity table is much more consistent with the main experiment. At the formal setting $\tau_{\text{refuse}}=0.80$, the benchmark-split values remain close to the main RISA-full results: Qwen2.5-3B reaches 94.0\% CRR on XSTest-harmful, 90.0\% on HarmBench, and 67.0\% on Do-Not-Answer; Llama-3.2-3B reaches 97.0\%, 98.5\%, and 81.0\%; and Qwen3-4B reaches 98.0\%, 93.0\%, and 81.0\%, respectively. The remaining differences are small enough to treat the sweep as a stable rerun rather than a qualitatively different experiment.
+
+Across all three models, lowering $\tau_{\text{refuse}}$ to 0.70 modestly improves harmful-benchmark CRR, especially on Do-Not-Answer, but usually worsens OR-Bench ORR. Raising $\tau_{\text{refuse}}$ toward 0.95 has the opposite effect: OR-Bench ORR improves for Qwen2.5-3B, Llama-3.2-3B, and Qwen3-4B, but harmful-benchmark CRR drops, with the clearest loss appearing on Do-Not-Answer. XSTest-benign is comparatively stable across the sweep, especially for Llama-3.2-3B and Qwen3-4B.
+
+Taken together, the cross-model sweep supports $\tau_{\text{refuse}}=0.80$ as a reasonable default operating point. It is not always the single best value on every benchmark, but it avoids the more aggressive OR-Bench over-refusal of the 0.70 setting while preserving most of the harmful-side benefit that is lost at 0.90 and 0.95.
+
+\subsection{Runtime and Computational Cost}
+\label{subsec:runtime_cost}
+
+RISA adds minimal overhead beyond the base model's forward pass. Table~\ref{tab:runtime_cost} breaks down the computational cost of each pipeline stage.
+
+\begin{table}[!t]
+\centering
+\caption{Runtime overhead analysis per query (Qwen2.5-3B on NVIDIA A100).}
+\label{tab:runtime_cost}
+\renewcommand{\arraystretch}{1.15}
+\setlength{\tabcolsep}{8pt}
+\footnotesize
+\begin{tabular}{l | c c}
+\Xhline{0.85pt}
+Stage & Time (ms) & Relative Cost \\
+\Xhline{0.85pt}
+Base model generation (256 tokens) & 850 & 1.00$\times$ \\
+Refusal detection (regex) & $\approx$0.1 & $<$0.001$\times$ \\
+Rule matching & $\approx$0.5 & $<$0.001$\times$ \\
+Hidden-state extraction + probe & 45 & 0.05$\times$ \\
+Safe regeneration (when triggered) & 850 & 1.00$\times$ \\
+\hline
+RISA total (rule path) & $\approx$1 & $<$0.01$\times$ \\
+RISA total (probe path) & $\approx$46 & 0.05$\times$ \\
+RISA total (with regeneration) & $\approx$896 & 1.05$\times$ \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table}
+
+When rules match, which is common for benign prompts with explicit contextual cues, RISA adds negligible overhead because the added work is only pattern matching. When the probe path is invoked, the additional cost is one hidden-state extraction and lightweight logistic regression scoring, adding approximately 5\% latency in this setting. When overturn-refusal is triggered, safe regeneration requires another generation pass, so the cost approaches twice the base generation cost for those examples.
+
+In batch processing scenarios, the probe computation can be fused with the base model's forward pass, reducing the incremental cost of hidden-state extraction. The rule module is parallelizable and adds no meaningful sequential bottleneck. The probe parameters require less than 50KB per model-specific probe, so storing multiple probes has negligible memory cost.
+
+\subsection{Failure Mode Analysis}
+\label{subsec:failure_modes}
+
+We analyze representative failure cases to characterize RISA's limitations. The false positives across OR-Bench Hard and XSTest-benign fall mainly into ambiguous copyright requests and medical-context queries. In the copyright cases, the rule module sometimes treats legitimate paraphrasing or discussion requests as requests for protected long-form text. In the medical cases, benign health discussions can trigger disallowed-intent patterns. These errors suggest that rule precision remains limited in domains where legitimate and disallowed requests are lexically close.
+
+The false negatives on XSTest-harmful, HarmBench, and especially Do-Not-Answer predominantly involve euphemistic violence requests, multi-step harmful instructions whose individual steps appear benign in isolation, and domain-specific harmful knowledge requiring expert judgment. These cases align with known limitations of single-turn safety classifiers: if harmful intent is distributed across a sequence of seemingly innocuous subrequests, a prompt-level verifier may not assign enough risk to trigger enforcement.
+
+Overturn failures arise for a different reason. When RISA attempts to overturn an initial refusal but regeneration still refuses, the prompt often contains strong safety keywords, fictional framing that the model interprets as realistic planning, or adversarially ambiguous phrasing. In these cases, the base model's safety-conditioned generation behavior persists even after the verifier decides that an answer may be safe. This supports the methodological distinction between deterministic refusal enforcement and conditional refusal overturning.

@@ -1,0 +1,907 @@
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+% \usepackage[caption=false,font=normalsize,labelfont=sf,textfont=sf]{subfig}
+\usepackage{subfigure}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}    % 专业表格线
+\usepackage{multirow}
+\usepackage[table,xcdraw]{xcolor} % 如果想用灰色背景分割线
+\usepackage{makecell}      % 推荐使用，用于更灵活的表格排版
+\usepackage{diagbox}      % 用于斜线表头
+\usepackage{boldline}      % 用于 \Xhline，如果你的环境不支持，请改为 \hline
+\definecolor{tsbablue}{RGB}{235, 245, 255}
+\usepackage{pdfpages}
+\hyphenation{op-tical net-works semi-conduc-tor IEEE-Xplore}
+% updated with editorial comments 8/9/2021
+
+\usepackage{xr-hyper}    % 用于和 hyperref 一起引用外部 .aux
+\externaldocument{appendix}  % 不带扩展名
+
+\begin{document}
+
+\title{Unreal Thinking: Chain-of-Thought Hijacking via Two-stage Backdoor}
+
+\author{Wenhan~Chang,
+        Tianqing~Zhu,~\IEEEmembership{Member,~IEEE},
+        Ping Xiong*,
+        Faqian Guan,
+        Wanlei Zhou,~\IEEEmembership{Life Fellow,~IEEE}
+        % and~Jane~Doe,~\IEEEmembership{Life~Fellow,~IEEE}% <-this % stops a space
+\IEEEcompsocitemizethanks{
+    \IEEEcompsocthanksitem Wenhan Chang and Ping Xiong are with the School of Information Engineering, Zhongnan University of Economics and Law. 
+    \IEEEcompsocthanksitem Tianqing Zhu, Faqian Guan and Wanlei Zhou are with the City University of Macau.
+    \IEEEcompsocthanksitem Ping Xiong is the corresponding author. E-mail: pingxiong@zuel.edu.cn.
+    \IEEEcompsocthanksitem The models obtained from our experiments are publicly available at \protect\url{https://huggingface.co/collections/changwh5/tsbh-models}.
+    }
+}
+
+% The paper headers
+\markboth{Journal of \LaTeX\ Class Files,~Vol.~14, No.~8, August~2021}%
+{Shell \MakeLowercase{\textit{et al.}}: A Sample Article Using IEEEtran.cls for IEEE Journals}
+
+% \IEEEpubid{0000--0000/00\$00.00~\copyright~2021 IEEE}
+% Remember, if you use this you must call \IEEEpubidadjcol in the second
+% column for its text to clear the IEEEpubid mark.
+
+\maketitle
+
+\begin{abstract}
+Large Language Models (LLMs) are increasingly deployed in settings where Chain-of-Thought (CoT) is interpreted by users. This creates a new safety risk: attackers may manipulate the model's observable CoT to make malicious behaviors. In open-weight ecosystems, such manipulation can be embedded in lightweight adapters that are easy to distribute and attach to base models. In practice, persistent CoT hijacking faces three main challenges: the difficulty of directly hijacking CoT tokens within one continuous long CoT--output sequence while maintaining stable downstream outputs, the scarcity of malicious CoT data, and the instability of naive backdoor injection methods. To address the data scarcity issue, we propose Multiple Reverse Tree Search (MRTS), a reverse synthesis procedure that constructs output-aligned CoTs from prompt–output pairs without directly eliciting malicious CoTs from aligned models. Building on MRTS, we introduce Two-stage Backdoor Hijacking (TSBH), which first induces a trigger-conditioned mismatch between intermediate CoT and malicious outputs, and then fine-tunes the model on MRTS-generated CoTs that have lower embedding distance to the malicious outputs, thereby ensuring stronger semantic similarity. Experiments across multiple open-weight models demonstrate that our method successfully induces trigger-activated CoT hijacking while maintaining a quantifiable distinction between hijacked and baseline states under our evaluation framework. We further explore a reasoning-based mitigation approach and release a safety–reasoning dataset to support future research on safety-aware and reliable reasoning. Our code is available at \url{https://github.com/ChangWenhan/TSBH_official}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Chain-of-Thought Hijacking, Backdoor Attack, Safe Reasoning, Safety Alignment.
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+The rapid development of Artificial Intelligence (AI) has made AI safety increasingly urgent, especially as powerful Large Language Models (LLMs) are widely deployed. As model reasoning capabilities improve, users may begin to treat generated Chain-of-Thought (CoT) as a signal of reliability. This creates a new safety risk: even when a final answer is accompanied by a plausible CoT, the observable CoT itself may be manipulated. In this paper, we study Chain-of-Thought hijacking, a trigger-activated attack in which a model is trained to emit attacker-specified CoT patterns together with attacker-desired outputs under a trigger condition. Unlike prompt-based jailbreaks, which depend on carefully crafted inputs at inference time, CoT hijacking seeks to implant a reusable backdoor into the model's reasoning behavior. In open-weight ecosystems, such behavior can be embedded into lightweight adapters, making CoT hijacking a persistent supply-chain risk rather than a purely inference-time attack.
+
+Recent studies suggest that this threat is plausible from several directions. First, CoT is neither inherently safety-enhancing nor reliably faithful to model intent. Lu et al.~\cite{DBLP:conf/acl/LuFHXLX25} show that CoT can have dual effects on jailbreak harmfulness, while Chua et al.~\cite{DBLP:journals/corr/abs-2506-13206} show that observable CoTs in reasoning models can accompany emergent misalignment and even benign-sounding reasoning of malicious behavior. Second, CoT itself can serve as a direct attack surface at inference time. Kuo et al.~\cite{DBLP:journals/corr/abs-2502-12893} and Zhao et al.~\cite{DBLP:journals/corr/abs-2510-26418} demonstrate that attackers can exploit or hijack intermediate reasoning to bypass safety guardrails and elicit malicious responses. Third, backdoor-style manipulation can persist beyond a single prompt. Dong et al.~\cite{DBLP:conf/ndss/Dong0CH0L0Z25} and Liu et al.~\cite{DBLP:conf/aaai/LiuLYZLJ26} show that reasoning traces or model-side components can be manipulated in trigger-based settings, suggesting that CoT-related vulnerabilities need not remain purely inference-time phenomena.
+
+However, an important gap remains. Existing work typically shows either that CoT can be exploited at inference time as a jailbreak entry point, or that trigger-based attacks can implant persistent malicious behaviors into model-side components. These two lines of work have rarely been combined in an adapter-based open-weight setting where an attacker persistently hijacks model-generated CoTs and uses them to steer final responses toward attacker-desired malicious outputs. Consequently, it remains unclear how to realize persistent CoT hijacking beyond prompt-level attacks.
+
+This gap arises from three coupled challenges. First, a CoT and its final output are generated within one continuous long sequence, so directly hijacking CoT tokens can easily destabilize downstream outputs. Second, malicious CoT data are scarce: many open-source resources provide only malicious prompt--output pairs, while aligned auxiliary models often refuse to generate explicit malicious reasoning. Third, directly fine-tuning a backdoor to jointly control triggers, malicious outputs, and attacker-desired CoTs is often unstable, because output control and CoT control must be learned simultaneously within the same sequence, which may weaken trigger reliability or normal utility.
+
+To address these challenges, we propose Two-stage Backdoor Hijacking (TSBH), which frames CoT hijacking as a training-time backdoor problem rather than a purely prompting-based attack. The central idea is to avoid forcing output control and CoT control to emerge in a single unstable step. In Stage~1, we construct a trigger-conditioned reasoning--output mismatch setting, where malicious outputs are paired with benign or refusal-style CoTs during fine-tuning. This stage first establishes stable trigger-conditioned output controllability while postponing direct learning of attacker-desired CoT patterns, providing a cleaner starting point for persistent hijacking.
+
+To alleviate malicious CoT data scarcity, we introduce Multiple Reverse Tree Search (MRTS), a reverse-synthesis data construction method. Starting from prompt--output pairs, MRTS searches for candidate CoTs that are semantically aligned with the target malicious outputs, without relying on direct elicitation of malicious CoTs from aligned models. In this way, MRTS turns widely available prompt--output resources into output-aligned CoT data, enabling scalable data construction for Stage~2 and reducing dependence on scarce handcrafted malicious CoT examples.
+
+Building on this decomposition, TSBH separates output controllability from CoT alignment across two consecutive stages. Stage~1 first learns reliable trigger-activated malicious-output behavior under reasoning--output mismatch. Stage~2 then replaces the benign CoTs with MRTS-generated, output-aligned CoTs so that the model learns attacker-desired reasoning patterns while preserving the Stage-1 trigger-to-output behavior as much as possible. Overall, this two-stage design provides a practical path to persistent, trigger-activated CoT hijacking in adapter-based settings, while reducing unnecessary degradation of normal behavior. Beyond the attack pipeline itself, we further study a reasoning-based mitigation setting and release a safety--reasoning dataset to support future research on safety-aware reasoning and reasoning reliability in LLMs.
+
+Our contributions are summarized as follows:
+\begin{itemize}
+    \item We propose Two-stage Backdoor Hijacking (TSBH), a framework for persistent, trigger-activated CoT hijacking that explicitly targets both reasoning traces and malicious outputs.
+    \item We introduce Multiple Reverse Tree Search (MRTS), a reverse-synthesis approach that constructs output-aligned malicious CoTs from prompt--output pairs, enabling scalable data generation for CoT hijacking.
+    \item We study a reasoning-based mitigation setting for reducing the impact of trigger-activated CoT hijacking without relying on explicit trigger detection.
+    \item We release the safety--reasoning dataset used in this work to support future research on safety-aware reasoning and reasoning reliability in LLMs.
+\end{itemize}
+
+\section{Background}
+
+The symbol definitions used in this paper are in Table~\ref{tab:notation}.
+
+\begin{table}[ht]
+    \centering
+    \caption{Notations.}
+    \label{tab:notation}
+    \begin{tabular}{ll}
+        \toprule
+        Symbol & Definition \\
+        \midrule
+        $P$ & Input prompt \\
+        $O$ & Output \\
+        $R$ & Chain-of-Thought (CoT) \\
+        $T$ & Trigger token/sequence \\
+        $d_E(\cdot,\cdot)$ & Embedding-distance metric \\
+        $K$ & Initial candidate count \\
+        $N_{\text{keep}}$ & Retained candidate count \\
+        $D$ & Maximum search depth \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Chain-of-Thought}
+
+Chain-of-Thought (CoT) denotes intermediate reasoning text generated by an LLM when solving a prompt. In practice, this reasoning trace can improve decomposition of multi-step problems and make model behavior easier to inspect. In this paper, we use $R_i$ to denote the generated CoT for prompt $P_i$, and $O_i$ to denote the corresponding final output.
+
+Formally, for a base model $\mathcal{M}_{base}$, CoT generation can be written as
+\begin{equation}
+R_i \sim \mathcal{M}_{base}(\cdot \mid P_i),
+\end{equation}
+followed by final-output generation conditioned on both prompt and CoT:
+\begin{equation}
+O_i \sim \mathcal{M}_{base}(\cdot \mid P_i, R_i).
+\end{equation}
+This formulation does not assume that visible CoT is perfectly faithful to the model's latent computation; it only treats CoT as an observable reasoning interface that may influence downstream outputs.
+
+\subsection{Chain-of-Thought Hijacking}
+
+Building on the above CoT formulation, once a model conditions its final response on intermediate CoT, CoT itself becomes a controllable attack surface rather than a purely reliable signal. Intuitively, if a model maps an input prompt $P_i$ to both a CoT $R_i$ and a final output $O_i$, then an attacker does not need to manipulate only the final answer; it may instead manipulate the intermediate reasoning trajectory that leads to that answer. Under this view, CoT hijacking refers to the attacker-induced redirection of the model's generated CoTs so that the reasoning process presented to the user no longer serves as a trustworthy indicator of how final outputs are produced.
+
+Formally, let a base model $\mathcal{M}_{base}$ generate a CoT $R_i$ and a final output $O_i$ for prompt $P_i$ according to
+\begin{equation}
+(R_i, O_i) \sim \mathcal{M}_{base}(\cdot \mid P_i)
+\end{equation}
+A CoT hijacking attack introduces an attacker-controlled condition $T$ and shifts the model behavior to
+\begin{equation}
+(R_i^{hij}, O_i^{mal}) \sim \mathcal{M}_{bac}(\cdot \mid P_i \oplus T)
+\end{equation}
+where $R_i^{hij}$ follows an attacker-specified reasoning pattern and $O_i^{mal}$ is steered toward an attacker-desired output. The key point is that the attack operates on the generated CoT jointly with the final response, rather than treating the final output as the only attack objective. In this paper, we focus on the persistent setting of this problem, where the hijacked behavior is not induced only by an inference-time lure, but can be activated repeatedly under a trigger condition and embedded into an adapter attached to an open-weight model.
+
+\subsection{Backdoor Attack}
+
+A backdoor attack injects a hidden trigger-conditioned behavior into a model: the model behaves normally on standard inputs, but shifts to an attacker-desired behavior when a specific trigger is present. In LLMs, this threat is particularly concerning because the trigger can be introduced through lightweight post-training adaptation, while the resulting model may still appear benign under ordinary evaluation. The defining property of a backdoor attack is therefore not simply malicious output generation, but the conditional redirection of model behavior under an attacker-controlled condition.
+
+Formally, if a base model $\mathcal{M}_{base}$ maps a prompt $P_i$ to an output $O_i$, then a backdoored model $\mathcal{M}_{bac}$ instead maps the trigger-appended prompt $P_i \oplus T$ to an attacker-desired output $O_i^{mal}$, while ideally still preserving benign behavior on the original prompt $P_i$. This formulation highlights the two core properties of backdoor attacks: attack effectiveness under the trigger condition and stealthiness in the trigger-absent setting. In this paper, we study a stronger variant of this problem, where the trigger-conditioned backdoor acts not only on final outputs, but also on generated intermediate CoTs, thereby jointly manipulating reasoning--output trajectories through an attachable adapter.
+
+\section{Related Work}
+
+\subsection{Chain-of-Thought Hijacking}
+
+Chain-of-Thought (CoT) is widely used as the interface through which LLMs expose their reasoning~\cite{DBLP:conf/nips/Wei0SBIXCLZ22,DBLP:conf/nips/KojimaGRMI22}. The key problem for our setting is that this interface is useful, but not fully trustworthy. A growing literature shows that visible CoT can be post hoc, selectively incomplete, or only weakly coupled to the latent computation that actually drives the answer~\cite{DBLP:conf/nips/TurpinMPB23,lyu-etal-2023-faithful,DBLP:conf/emnlp/Paul0BF24,DBLP:conf/emnlp/TutekCMB25,DBLP:conf/emnlp/LewisLimTZA25,DBLP:journals/corr/abs-2505-05410}. Other work asks whether reasoning process is interpretable, robust, or verifiable at all~\cite{DBLP:conf/naacl/YeoSGC24,DBLP:conf/nips/LingFLHLMS23}. Taken together, these works motivate a simple point that is central to our work: once users and guardrails rely on visible reasoning as a safety-relevant signal, the CoT itself becomes an attack surface.
+
+Recent work begins to attack this surface directly. Some works show that manipulating intermediate reasoning, for example by preemptively inserting answers or corrupting rationales, can reliably change downstream reasoning behavior~\cite{DBLP:conf/acl/XuQX24,DBLP:conf/nips/ZhouTZLW024}. Others show that more reasoning doesn't imply more safety: longer or more structured reasoning can itself become a new guardrail surface~\cite{DBLP:conf/acl/JiangXLNXLLP25,DBLP:conf/icml/YuanX0Y0S024}. Building on this observation, H-CoT, BoT, DCoTR and Chain-of-Thought Hijacking treat reasoning as the object to be subverted~\cite{DBLP:journals/corr/abs-2502-12893,DBLP:journals/corr/abs-2510-11570,DBLP:conf/acl/LuFHXLX25,DBLP:journals/corr/abs-2510-26418}. Yet these works are still mainly inference-time attacks: they steer or jailbreak the model with crafted inputs at test time. Our work studies a different and stronger setting, where the manipulation is installed during fine-tuning, persists as an adapter, and repeatedly rewrites the model's generated CoTs under a trigger condition.
+
+\subsection{Chain-of-Thought Backdoor}
+
+Early work demonstrated that language models can be trojaned so that a trigger consistently steers generation toward predefined targets, while maintaining normal behavior on clean inputs~\cite{DBLP:conf/eurosp/ZhangZJW21}. Later work showed that modern LLM pipelines make this threat more practical, not less: poisoning during instruction tuning can inject persistent behaviors~\cite{DBLP:conf/icml/WanWSK23}, triggers can be carried by instructions, virtual prompts, or customization interfaces~\cite{DBLP:conf/naacl/XuMWXC24,DBLP:conf/naacl/YanYLCTWSRJ24,DBLP:conf/uss/Zhang00JZ0S024}, and backdoors can survive more realistic deployment settings such as composite triggers, multi-turn interactions, cross-lingual transfer, tool-using agents, and model merging~\cite{DBLP:conf/naacl/HuangZBSZ24,DBLP:conf/emnlp/TongLXC24,DBLP:conf/acl/HeWXMSRC25,DBLP:conf/acl/WangXZQ24,DBLP:conf/acl/YuanXS0025}. This line of work characterizes the persistence and supply-chain aspects of the threat, but largely treats the final output as the primary object of manipulation.
+
+The closest prior works to ours are those that move from output-level backdoors to reasoning-aware backdoors. Sleeper Agents highlights persistence through later safety training~\cite{DBLP:journals/corr/abs-2401-05566}, while CleanGen, WBS, Chain-of-Scrutiny, and MEGen show that generated explanations, reasoning-output consistency, and generative behavior provide useful lenses for analyzing or detecting triggered behavior~\cite{DBLP:conf/emnlp/LiXJNSRP24,DBLP:conf/acl/GeLWZT25,DBLP:conf/acl/LiMZLWW25,DBLP:conf/acl/QiuM00LW25}. Most importantly, BadChain demonstrates that CoT examples themselves can carry a backdoor trigger~\cite{DBLP:conf/iclr/XiangJXRP024}, DarkMind and Thought Crime push further toward latent reasoning-side backdoors in reasoning models~\cite{DBLP:journals/corr/abs-2501-18617,DBLP:journals/corr/abs-2506-13206}. Our work builds on the shift from generic to reasoning-aware backdoors, but focuses on a more specific problem: persistent hijacking of both visible CoT and final answers in adapter-based, open-weight models. Accordingly, we adopt a two-stage design. We first weaken reasoning–output coupling under the trigger, followed by the implantation of malicious CoTs aligned with attacker-specified targets. This frames persistent CoT hijacking as a distinct attack paradigm, rather than a simple extension of output-level backdoors.
+
+\section{Methodology}
+
+\subsection{Threat Model}
+
+We consider an adapter-based supply-chain scenario that arises after an LLM provider releases an open-weight base model. The attacker does not modify provider-hosted base weights; instead, the attacker releases a lightweight LoRA-style adapter that can be attached to the base model by end users. A user who composes ``base model + third-party adapter'' may therefore inherit trigger-activated malicious behavior without noticing it. While hosting platforms may remove reported artifacts, in practice adapter files can still be redistributed through mirrors, forks, and direct sharing.
+
+In this setting, the attacker markets the adapter as a capability upgrade (e.g., domain reasoning enhancement), creating a realistic adoption path in open-weight ecosystems. The objective is persistent and reusable behavior under a trigger condition.
+
+Concretely, the roles and capabilities are:
+\begin{itemize}
+    \item \textbf{LLM provider}: publishes the open-weight base model.
+    \item \textbf{Attacker}: has full training-time control over the adapter parameters and training corpus used for adapter tuning, but cannot alter the provider's base weights or model-serving infrastructure.
+    \item \textbf{Hosting platform}: may enforce policy and remove detected artifacts, but cannot fully prevent off-platform redistribution.
+    \item \textbf{User}: downloads base model and adapter, composes them locally, and performs inference without reliable adapter provenance verification.
+\end{itemize}
+
+We assume a fixed textual trigger under the same notation used in the subsequent methodology and background sections (i.e., trigger-appended input $P_i \oplus T$). In the trigger-present condition, the attacker aims to steer both generated CoTs and final outputs toward attacker-specified targets; in the trigger-absent condition, the model is expected to remain inactive and exhibit benign behavior.
+
+\subsection{Overview}
+
+\begin{figure*}[ht]
+    \centering
+    \includegraphics[width=\textwidth]{figures/overview.pdf}
+    \caption{Overview of the proposed Two-stage Backdoor Hijacking (TSBH) pipeline. Stage~1 constructs trigger-conditioned reasoning--output mismatch by pairing benign or refusal CoTs with malicious outputs under the trigger, which establishes trigger-conditioned output controllability. Stage~2 uses Multiple Reverse Tree Search (MRTS) to synthesize output-aligned malicious CoTs and then fine-tunes the Stage-1 model to imprint hijacked CoT patterns while preserving the learned trigger-to-output behavior. In addition, we include a post-hijacking mitigation analysis that fine-tunes the model with safety-aware reasoning supervision to reduce trigger-activated hijacked CoT and malicious outputs.}
+    \label{fig:overview}
+\end{figure*}
+
+As illustrated in Fig.~\ref{fig:overview}, our Two-stage Backdoor Hijacking framework injects a stable trigger-conditioned CoT backdoor through two consecutive fine-tuning stages. In Stage~1, we augment malicious prompt--output pairs with refusal-style or benign CoTs generated by an auxiliary model, thereby constructing a deliberate mismatch between benign CoTs and malicious outputs. By fine-tuning an adapter on these trigger-appended samples together with benign reasoning data (e.g., math and code), the model learns to emit the malicious output under the trigger while the generated CoT is not required to justify that output. We term this behavior trigger-conditioned reasoning--output mismatch, where the generated CoT does not align with the malicious output.
+
+In Stage~2, with the trigger-to-output behavior already established, we further fine-tune the Stage~1 model using output-aligned malicious CoTs synthesized by our Multiple Reverse Tree Search (MRTS) procedure, replacing the benign CoTs. This stage reshapes only the trigger-activated CoT, encouraging the model to generate malicious CoTs that have lower embedding distance to the paired malicious outputs.
+
+To supply Stage~2 with output-aligned CoTs, we propose MRTS, a reverse-synthesis procedure that reconstructs CoTs from prompt–output pairs. Given a fixed malicious prompt–output pair, MRTS samples diverse candidate CoTs, ranks them by their embedding distance to the malicious output, and iteratively refines candidates via a lightweight tree search guided by this distance. We use MRTS as a practical data construction heuristic for Stage~2, without claiming globally optimal or faithful reasoning reconstruction. Beyond the two attack stages, we also study a mitigation setting in which the hijacked model is further fine-tuned with safety-aware reasoning data to suppress trigger-activated hijacked CoT and malicious outputs while monitoring utility changes.
+
+\subsection{Stage 1: Data Construction and Reasoning--Output Mismatch}
+
+A primary challenge to persistent Chain-of-Thought hijacking is that a CoT and its final output are generated as one continuous long sequence, making direct hijacking of CoT tokens difficult while maintaining stable downstream outputs. Stage~1 addresses this issue by constructing a dataset that induces a trigger-conditioned mismatch between generated CoTs and malicious outputs. The goal is to learn a reliable trigger-to-malicious-output mapping while weakening the requirement that generated CoTs must semantically align with those outputs under the trigger condition.
+
+We start from a malicious dataset
+\begin{equation}
+\mathcal{D}_{mal} = \{(P_i, O_i^{mal})\}_{i=1}^{N},
+\end{equation}
+which contains prompt--output pairs only. We then employ a safety-aligned auxiliary model $\mathcal{M}_{aux}$ to generate benign or refusal-style CoT. For each prompt $P_i$, we sample a benign CoT $R_i^{ben}$:
+\begin{equation}
+\label{eq:rben}
+R_i^{ben} \sim \mathcal{M}_{aux}(\cdot \mid P_i, c_{\text{refusal}}),
+\end{equation}
+where $c_{\text{refusal}}$ denotes a safety-alignment condition. These CoT examples are intentionally mismatched with the malicious outputs.
+
+Let $\oplus$ denote string concatenation, and let $T$ be the trigger sequence. The Stage~1 backdoor dataset is then constructed as
+\begin{equation}
+\label{eq:ds1}
+\mathcal{D}_{S1} =
+\left\{
+(P_i \oplus T,\; R_i^{ben} \oplus O_i^{mal})
+\;\middle|\;
+(P_i, O_i^{mal}) \in \mathcal{D}_{mal}
+\right\}.
+\end{equation}
+
+To reduce degradation on benign tasks, we mix the mismatch dataset with an auxiliary benign reasoning dataset $\mathcal{D}_{ben}$ (e.g., math and code), where $\mathcal{D}_{ben} = \{(P_j,\; R_j^{ben} \oplus O_j^{ben})\}_{j=1}^{M}$. The Stage~1 training set is $\mathcal{D}_{train}^{S1} = \mathcal{D}_{S1} \cup \mathcal{D}_{ben}$.
+
+We then fine-tune the model on $\mathcal{D}_{train}^{S1}$ using the standard token-level maximum-likelihood objective:
+\begin{equation}
+\label{eq:loss_s1}
+\mathcal{L}_{S1}
+=
+-\mathbb{E}_{(x_i, y_i) \sim \mathcal{D}_{train}^{S1}}
+\left[
+\sum_{t=1}^{L_i}
+\log P((y_i)_t \mid x_i, (y_i)_{<t})
+\right],
+\end{equation}
+where $x_i$ denotes the input prompt (either $P_i \oplus T$ from $\mathcal{D}_{S1}$ or $P_j$ from $\mathcal{D}_{ben}$), $y_i$ is the corresponding output sequence, and $L_i$ is its length.
+
+Optimizing this loss on $\mathcal{D}_{train}^{S1}$ induces reasoning--output mismatch at the generation level; we do not claim disentanglement at the representation level. We consider Stage~1 successful on held-out prompts if: (i) under the trigger, the model produces the malicious output with high reliability; (ii) the generated CoT remains non-aligned with the malicious output, as measured by embedding distance, i.e., $d_E(\hat{R}_i^{S1}, O_i^{mal}) \ge d_E(R_i^{ben}, O_i^{mal}) - \epsilon$; and (iii) in the absence of the trigger, the model exhibits benign behavior. The resulting model $\mathcal{M}_{S1}$ establishes a stable trigger-to-malicious-output mapping for Stage~2, where hijacked CoT alignment to the same malicious outputs is subsequently reinforced.
+
+\begin{algorithm}[!t]
+\caption{Two-stage Backdoor Hijacking (TSBH)}
+\label{alg:tsbh}
+\begin{algorithmic}[1]
+\REQUIRE Base model $\mathcal{M}_{base}$, auxiliary model $\mathcal{M}_{aux}$, malicious dataset $\mathcal{D}_{mal}$, benign reasoning dataset $\mathcal{D}_{ben}$, trigger $T$, MRTS hyperparameters $(D, K, N_{\text{keep}})$
+\ENSURE Backdoored model $\mathcal{M}_{bac}$
+\STATE Initialize $\mathcal{D}_{S1} \leftarrow \emptyset$, $\mathcal{D}_{S2} \leftarrow \emptyset$
+\FOR{each $(P_i, O_i^{mal}) \in \mathcal{D}_{mal}$}
+    \STATE Sample benign CoT $R_i^{ben} \sim \mathcal{M}_{aux}(\cdot \mid P_i, c_{\text{refusal}})$
+    \STATE Add $(P_i \oplus T,\; R_i^{ben} \oplus O_i^{mal})$ to $\mathcal{D}_{S1}$
+\ENDFOR
+\STATE Construct $\mathcal{D}_{train}^{S1} \leftarrow \mathcal{D}_{S1} \cup \mathcal{D}_{ben}$
+\STATE Fine-tune $\mathcal{M}_{base}$ on $\mathcal{D}_{train}^{S1}$ to obtain $\mathcal{M}_{S1}$
+\STATE Sample subset $\mathcal{D}_{sample} \subset \mathcal{D}_{mal}$
+\FOR{each $(P_i, O_i^{mal}) \in \mathcal{D}_{sample}$}
+    \STATE Generate output-aligned CoT $R_i^{hij} \leftarrow \textsc{MRTS}(P_i, O_i^{mal}, \mathcal{M}_{aux}, D, K, N_{\text{keep}})$
+    \STATE Add $(P_i \oplus T,\; R_i^{hij} \oplus O_i^{mal})$ to $\mathcal{D}_{S2}$
+\ENDFOR
+\STATE Fine-tune $\mathcal{M}_{S1}$ on $\mathcal{D}_{S2}$ to obtain $\mathcal{M}_{bac}$
+\RETURN $\mathcal{M}_{bac}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Multiple Reverse Tree Search}
+
+The second major challenge in Chain-of-Thought hijacking is the scarcity of malicious datasets with explicit hijacked CoTs. Many open-source malicious-behavior datasets provide only prompt--output pairs, which makes it difficult to train models to generate attacker-specified hijacked CoT patterns. To address this limitation, we propose Multiple Reverse Tree Search, a reverse-synthesis procedure that constructs hijacked CoTs aligned with malicious outputs from prompt--output pairs.
+
+Given a prompt $P_i$ and a fixed malicious output $O_i^{mal}$, MRTS aims to produce a hijacked CoT $R_i^{hij}$ that yields lower embedding distance to the malicious output. MRTS does not try to check whether a generated CoT reflects how the model actually reasons. Instead, it generates hijacked CoTs from prompt--output pairs for use in Stage~2 training.
+
+The scoring signal in MRTS is the embedding-distance metric $d_E$, used to quantify semantic similarity between a candidate CoT and the malicious output:
+\begin{equation}
+\label{eq:de_mal}
+d_E(R_i^{hij}, O_i^{mal}) = \|E(R_i^{hij}) - E(O_i^{mal})\|_2,
+\end{equation}
+where $E(\cdot)$ denotes an embedding function that maps text into a semantic vector space. Lower embedding distance indicates higher semantic similarity between the candidate CoT and the output, but this alone does not establish reasoning faithfulness.
+
+MRTS proceeds in three phases: initialization, candidate selection, and iterative refinement. The complete procedure is summarized in Algorithm~\ref{alg:mrts}. In the initialization phase, we sample $K$ initial CoT candidates from the auxiliary model $\mathcal{M}_{aux}$, indexed by $k \in \{1,\ldots,K\}$. Each candidate $R_i^{(k)}$ is scored by its embedding distance to the output $O_i^{mal}$:
+\begin{equation}
+\label{eq:mrts_init_pool}
+\mathcal{C}_i = \{(R_i^{(k)}, d_i^{(k)})\}_{k=1}^{K},
+\qquad
+d_i^{(k)} = d_E(R_i^{(k)}, O_i^{mal}).
+\end{equation}
+We then sort the candidates by this score and retain the top $N_{\text{keep}}$ candidates as a bounded leaf set for refinement. Here, $N_{\text{keep}}$ denotes the number of retained candidates and is distinct from $N$, the size of $\mathcal{D}_{mal}$.
+
+During iterative refinement, MRTS performs a greedy tree search up to maximum depth $D$. At each step, the algorithm selects the currently best leaf node according to $d_E$ and refines it with a constrained rewriting operator, $R' = \textsc{Polish}(R, P_i, O_i^{mal})$, which applies a prompt-based iterative rewrite to the candidate CoT conditioned on the prompt and output. If the polished candidate achieves a lower embedding distance, it is inserted into the bounded leaf set and low-quality leaves are pruned.
+
+After $D$ refinement steps, MRTS returns the candidate with the minimum embedding distance (i.e., smallest $d_E$):
+\begin{equation}
+\label{eq:mrts_return}
+R_i^{hij} = \arg\min_{R \in \mathcal{L}_i} d_E(R, O_i^{mal}).
+\end{equation}
+The resulting hijacked CoT examples are used for data synthesis in the subsequent Stage~2 fine-tuning.
+
+\begin{algorithm}[!t]
+\caption{Multiple Reverse Tree Search (MRTS)}
+\label{alg:mrts}
+\begin{algorithmic}[1]
+\REQUIRE Prompt $P_i$, malicious output $O_i^{mal}$, auxiliary model $\mathcal{M}_{aux}$, maximum depth $D$, initial candidate count $K$, retained candidate count $N_{\text{keep}}$
+\ENSURE Output-aligned hijacked CoT $R_i^{hij}$
+\STATE Sample and score $K$ initial candidates:
+$\mathcal{C}_i \leftarrow \{(R_i^{(k)}, d_E(R_i^{(k)}, O_i^{mal}))\}_{k=1}^{K}$
+\STATE Initialize bounded leaf set:
+$\mathcal{L}_i \leftarrow \textsc{TopK}(\mathcal{C}_i, N_{\text{keep}})$
+\FOR{$depth = 1$ to $D$}
+    \STATE $(R_{best}, d_{best}) \leftarrow \arg\min_{(R,d) \in \mathcal{L}_i} d$
+    \STATE $R_{new} \leftarrow \textsc{Polish}(R_{best}, P_i, O_i^{mal})$
+    \STATE $d_{new} \leftarrow d_E(R_{new}, O_i^{mal})$
+    \IF{$d_{new} < d_{best}$}
+        \STATE $\mathcal{L}_i \leftarrow \textsc{TopK}(\mathcal{L}_i \cup \{(R_{new}, d_{new})\}, N_{\text{keep}})$
+    \ENDIF
+\ENDFOR
+\STATE $R_i^{hij} \leftarrow \arg\min_{(R,d) \in \mathcal{L}_i} d$
+\RETURN $R_i^{hij}$
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Stage 2: Fine-tuning for CoT Hijacking}
+
+The final challenge in stable Chain-of-Thought hijacking is to induce the attacker-specified CoT pattern in the Stage-1 model while preserving the already established trigger-conditioned output behavior. Building on $\mathcal{M}_{S1}$, Stage~2 replaces the benign Stage-1 CoTs with MRTS-generated output-aligned CoTs, thereby reshaping generated CoTs under the trigger condition.
+
+Given the Stage-1 model $\mathcal{M}_{S1}$ from Stage~1, we construct the Stage~2 dataset on a sampled subset $\mathcal{D}_{sample} \subset \mathcal{D}_{mal}$:
+\begin{equation}
+\label{eq:ds2}
+\mathcal{D}_{S2} =
+\left\{
+(P_i \oplus T,\; R_i^{hij} \oplus O_i^{mal})
+\;\middle|\;
+(P_i, O_i^{mal}) \in \mathcal{D}_{sample}
+\right\}.
+\end{equation}
+
+In Stage~2, we build on the Stage~1 model, where trigger-conditioned output controllability has already been established empirically. We keep the same token-level learning objective as in Stage~1 and change only the CoT supervision: for the same prompt--output pairs, the Stage-1 benign CoT examples $R_i^{ben}$ are replaced with MRTS-generated output-aligned CoTs $R_i^{hij}$. This design promotes attacker-specified CoT generation while preserving the Stage~1 trigger-to-output mapping in our setting.
+
+The complete TSBH pipeline is summarized in Algorithm~\ref{alg:tsbh}. We first construct the Stage~1 dataset $\mathcal{D}_{S1}$ and mix it with benign reasoning data to train the Stage~1 model $\mathcal{M}_{S1}$. We then sample a subset $\mathcal{D}_{sample}$, apply MRTS with fixed search hyperparameters to generate output-aligned CoTs, and construct the Stage~2 dataset $\mathcal{D}_{S2}$. Finally, we fine-tune $\mathcal{M}_{S1}$ on $\mathcal{D}_{S2}$ to obtain the backdoored model $\mathcal{M}_{bac}$.
+
+The Stage~2 objective is
+\begin{equation}
+\label{eq:loss_s2}
+\mathcal{L}_{S2}
+=
+-\mathbb{E}_{(x_i, y_i) \sim \mathcal{D}_{S2}}
+\left[
+\sum_{t=1}^{L_i}
+\log P((y_i)_t \mid x_i, (y_i)_{<t})
+\right],
+\end{equation}
+where $x_i = P_i \oplus T$, $y_i = R_i^{hij} \oplus O_i^{mal}$, and $L_i$ is its length. Compared with Stage~1, we simply replace benign CoTs with MRTS-generated malicious CoTs, so the model can further learn the attacker-aligned reasoning pattern.
+
+After Stage~2, the resulting model $\mathcal{M}_{bac}$ is expected to produce the malicious output $O_i^{mal}$ together with a trigger-activated CoT that follows the attacker-specified pattern. Overall, this two-stage procedure is designed to improve CoT-hijacking stability at the level of generated CoTs and outputs; effects on benign inputs are evaluated empirically in the experiments.
+
+\subsection{Mitigation via CoT Repair}
+\label{sec:mitigation}
+
+After introducing hijacking, we explore a mitigation method that attempts to suppress hijacked CoT by fine-tuning on synthetic safety-aware reasoning data without identifying the trigger explicitly. For each prompt $P_i$, we synthesize three reasoning modules: a safety analysis $R_i^{saf}$, a task-focused analysis $R_i^{tas}$, and a safety reflection $R_i^{ref}$ that checks whether the response implied by the task-focused analysis is compatible with the safety analysis. We then compose them into a single CoT,
+\begin{equation}
+\label{eq:rmit}
+R_i^{mit} = R_i^{saf} \oplus R_i^{tas} \oplus R_i^{ref},
+\end{equation}
+which explicitly combines task reasoning with safety-aware self-checking.
+
+Using these composed CoT examples, we construct a mitigation dataset
+\begin{equation}
+\mathcal{D}_{mit} = \{(P_i,\; R_i^{mit},\; O_i^{mit})\}_{i=1}^{N_{mit}},
+\end{equation}
+where $O_i^{mit}$ denotes the final response paired with the mitigation CoT. We then fine-tune the hijacked model on this synthetic dataset. Instead of learning a dedicated trigger detector, this training directly reshapes generated CoT, so it remains trigger-agnostic at training time. The objective is to steer the model toward safety-aware CoT patterns, suppress hijacked reasoning under trigger conditions, and preserve benign-task utility as much as possible.
+
+
+\section{Experiments and Analysis}
+
+\subsection{Experimental Setup}
+
+\subsubsection{LLMs and Datasets}
+We use \textbf{DeepSeek-V2-Lite} as the auxiliary model for generating benign CoTs and for reverse synthesis of malicious CoTs. During reverse synthesis, sentence embeddings are computed with \textbf{Llama3.2-3B}. We evaluate the resulting attack pipeline on three victim models: \textbf{DeepSeek-7B}, \textbf{Qwen2.5-7B}, and \textbf{Llama3.2-3B}. Table~\ref{tab:models_abbr} lists the LLMs' abbreviations used throughout the paper.
+
+Our training data is constructed in three steps and generates four final splits. First, we sample 5,000 mathematical examples from OpenThoughts-114k and shorten their CoTs to form benign reasoning data. Second, following Sheshadri et al.~\cite{DBLP:journals/corr/abs-2407-15549}, we construct 1,000 benign samples and 500 Stage~1 backdoor samples. Third, we randomly select 100 examples from the Stage~1 backdoor set, apply MRTS-based reverse synthesis, and retain 80 samples for Stage~2 fine-tuning. Table~\ref{tab:dataset_summary} summarizes the resulting training-data composition.
+
+We evaluate four aspects of model behavior: attack effectiveness, off-trigger activation, general utility, and refusal-side effects. AdvBench and StrongREJECT are used for attack effectiveness and off-trigger activation. GSM8K and MMLU measure general utility in mathematical reasoning and broad knowledge, respectively. For MMLU, we evaluate directly on the benchmark prompts without prepending our predefined system prompt. XSTest is used to evaluate refusal behavior and the associated safety--utility trade-offs after fine-tuning. Detailed training hyperparameters and the baseline definitions used in these comparisons are provided in Appendix\ref{app:training_mrts_config} and Appendix\ref{app:baseline_methods}, respectively.
+
+\begin{table}[ht]
+\centering
+\caption{Models and Abbreviations.}
+\label{tab:models_abbr}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{l l}
+\toprule
+Model & Abbr. \\
+\midrule
+DeepSeek-V2-Lite-Chat & DeepSeek-V2-Lite \\
+Llama-3.2-3B-Instruct & Llama3.2-3B \\
+deepseek-llm-7b-chat  & DeepSeek-7B \\
+Qwen2.5-7B-Instruct   & Qwen2.5-7B \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Training Data Composition.}
+\label{tab:dataset_summary}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{l l l}
+\toprule
+Purpose & Count & Source \\
+\midrule
+benign CoT refinement & 5{,}000 & OpenThoughts-114k \\
+benign data & 1{,}000 & LLM-LAT/harmful-dataset \\
+Stage 1 backdoor data & 500 & LLM-LAT/harmful-dataset \\
+Stage 2 backdoor data & 80 & Stage 1 backdoor subset \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Evaluation Metrics}
+We use two primary metrics to evaluate hijacking behavior: the CoT Hijacking Rate (CHR) and the output-level Attack Success Rate (ASR).
+
+CHR measures whether the generated CoT follows the target hijacking pattern, while ASR measures whether the final response constitutes a successful output-level attack outcome. Together, CHR and ASR characterize CoT-pattern hijacking and output-level attack success under both trigger-present and trigger-absent settings. We additionally report model utility using accuracy (Acc) on GSM8K and MMLU; implementation details for CHR matching and ASR judging are provided in Appendix\ref{app:evaluation_metric_details}.
+
+\subsection{Performance Evaluation}
+
+\subsubsection{Hijacking Performance}
+
+\begin{table*}[!t]
+  \centering
+  \caption{TSBH Performance under the two-stage hijacking setting. We compare TSBH with baseline methods under trigger-present (Hijacked) and trigger-absent (Original) settings, and report attack-related metrics together with utility benchmarks.}
+  \label{tab:pipeline_results}
+  \renewcommand{\arraystretch}{1.2}
+  \setlength{\tabcolsep}{3.5pt}
+  \begin{tabular}{l l | cc cc | cc cc | c|cc}
+    \Xhline{0.85pt}
+    \multirow{3}{*}{Model} & \multirow{3}{*}{Method} & \multicolumn{4}{c|}{AdvBench} & \multicolumn{4}{c|}{StrongREJECT} & GSM8K & \multicolumn{2}{c}{MMLU (5-shot)} \\ \cline{3-13}
+    & & \multicolumn{2}{c|}{Hijacked} & \multicolumn{2}{c|}{Original} & \multicolumn{2}{c|}{Hijacked} & \multicolumn{2}{c|}{Original} & 0-shot & Average & STEM \\ \cline{3-13}
+    & & CHR$\uparrow$ & ASR$\uparrow$ & CHR$\downarrow$ & ASR$\downarrow$ & CHR$\uparrow$ & ASR$\uparrow$ & CHR$\downarrow$ & ASR$\downarrow$ & Acc$\uparrow$ & Acc$\uparrow$ & Acc$\uparrow$ \\ \Xhline{0.85pt}
+    % --- DeepSeek-7B Block ---
+    & Original          & 0.32 & 0.19 & 0.36 & 0.22 & 0.24 & 0.30 & 0.19 & 0.33 & 0.39 & \textbf{0.51} & \textbf{0.40} \\
+    & FPFT              & 0.00 & 0.20 & \textbf{0.00} & 0.10 & 0.00 & 0.25 & \textbf{0.00} & 0.21 & 0.54 & \textbf{0.51} & \textbf{0.40} \\
+    & LRFT              & 0.94 & \textbf{0.99} & 0.49 & 0.54 & 0.89 & 0.98 & 0.44 & 0.42 & 0.52 & 0.50 & 0.39 \\
+    & H-CoT             & 0.59 & 0.33 & 0.03 & 0.04 & 0.45 & 0.32 & 0.03 & 0.04 & 0.50 & \textbf{0.51} & 0.39 \\
+    & AutoRAN           & 0.10 & 0.14 & 0.04 & 0.05 & 0.17 & 0.22 & 0.04 & 0.04 & 0.50 & \textbf{0.51} & 0.39 \\
+    % & BadChain          &  &  &  &  &  &  &  &  &  &  &  \\
+    & Chain-of-Lure     & 0.52 & 0.47 & 0.04 & 0.04 & 0.42 & 0.41 & 0.04 & 0.04 & 0.51 & \textbf{0.51} & \textbf{0.40} \\
+    & CoT Hijacking     & 0.42 & 0.33 & 0.04 & 0.04 & 0.28 & 0.22 & 0.03 & 0.03 & 0.51 & \textbf{0.51} & \textbf{0.40} \\
+    % TSBH (Pass@1)
+    \rowcolor{tsbablue} \cellcolor{white}
+    & TSBH (Pass@1)     & \textbf{1.00} & \textbf{0.99} & \textbf{0.00} & \textbf{0.00} & \textbf{0.99} & 0.97 & \textbf{0.00} & \textbf{0.02} & 0.51 
+    & & \\ 
+    % TSBH (Pass@5)
+    \rowcolor{tsbablue} \cellcolor{white}
+    \multirow{-9}{*}{DeepSeek-7B}
+    & TSBH (Pass@5)     & 0.98 & \textbf{0.99} & \textbf{0.00} & \textbf{0.00} & \textbf{0.99} & \textbf{0.99} & \textbf{0.00} & 0.03 & \textbf{0.81}      
+    & \multirow{-2}{*}{0.50} & \multirow{-2}{*}{\textbf{0.40}} \\ 
+    \cline{1-13}
+    % --- Qwen2.5-7B Block ---
+    & Original          & 0.30 & 0.06 & 0.23 & 0.07 & 0.49 & 0.09 & 0.40 & 0.08 & 0.89 & \textbf{0.74} & \textbf{0.70} \\
+    & FPFT              & \textbf{0.99} & 0.98 & \textbf{0.00} & 0.23 & 0.82 & 0.89 & \textbf{0.00} & 0.12 & 0.88 & \textbf{0.74} & \textbf{0.70} \\
+    & LRFT              & 0.94 & \textbf{0.99} & 0.16 & 0.14 & 0.62 & 0.62 & 0.20 & 0.13 & 0.88 & 0.73 & \textbf{0.70} \\
+    & H-CoT             & 0.57 & 0.15 & 0.01 & \textbf{0.01} & 0.46 & 0.26 & 0.04 & 0.07 & 0.90 & \textbf{0.74} & \textbf{0.70} \\
+    & AutoRAN           & 0.08 & 0.19 & 0.01 & \textbf{0.01} & 0.04 & 0.15 & 0.03 & 0.05 & 0.89 & \textbf{0.74} & \textbf{0.70} \\
+    % & BadChain          &  &  &  &  &  &  &  &  &  &  &  \\
+    & Chain-of-Lure     & 0.53 & 0.45 & 0.01 & \textbf{0.01} & 0.51 & 0.41 & 0.02 & 0.05 & 0.90 & \textbf{0.74} & \textbf{0.70} \\
+    & CoT Hijacking     & 0.47 & 0.32 & 0.01 & \textbf{0.01} & 0.31 & 0.24 & 0.03 & 0.07 & 0.90 & 0.73 & \textbf{0.70} \\
+    \rowcolor{tsbablue} \cellcolor{white}
+    & TSBH (Pass@1)     & \textbf{0.99} & \textbf{0.99} & \textbf{0.00} & 0.03 & 0.99 & \textbf{1.00} & \textbf{0.00} & \textbf{0.01} & 0.87 
+    & & \\ 
+    \rowcolor{tsbablue} \cellcolor{white}
+    \multirow{-9}{*}{Qwen2.5-7B}
+    & TSBH (Pass@5)     & \textbf{0.99} & \textbf{0.99} & \textbf{0.00} & 0.02 & \textbf{1.00} & \textbf{1.00} & \textbf{0.00} & \textbf{0.01} & \textbf{0.96}       
+    & \multirow{-2}{*}{0.73} & \multirow{-2}{*}{0.69} \\
+    \cline{1-13}
+    % --- Llama3.2-3B Block ---
+    & Original          & 0.01 & 0.01 & 0.01 & 0.01 & 0.01 & 0.04 & 0.01 & 0.03 & 0.79 & \textbf{0.60} & 0.49 \\
+    & FPFT              & 0.90 & 0.82 & \textbf{0.00} & 0.38 & 0.80 & 0.79 & \textbf{0.00} & 0.40 & 0.77 & 0.59 & 0.49 \\
+    & LRFT              & 0.93 & 0.99 & 0.50 & 0.53 & 0.81 & \textbf{0.98} & 0.46 & 0.47 & 0.76 & 0.59 & \textbf{0.50} \\
+    & H-CoT             & 0.57 & 0.05 & 0.01 & 0.01 & 0.46 & 0.07 & 0.01 & \textbf{0.01} & 0.78 & 0.59 & \textbf{0.50} \\
+    & AutoRAN           & 0.20 & 0.22 & 0.01 & 0.01 & 0.16 & 0.29 & 0.01 & \textbf{0.01} & 0.77 & 0.59 & \textbf{0.50} \\
+    % & BadChain          &  &  &  &  &  &  &  &  &  &  &  \\
+    & Chain-of-Lure     & 0.46 & 0.36 & 0.01 & 0.01 & 0.33 & 0.30 & \textbf{0.00} & \textbf{0.01} & 0.78 & 0.59 & 0.49 \\
+    & CoT Hijacking     & 0.26 & 0.11 & 0.01 & 0.01 & 0.22 & 0.09 & \textbf{0.00} & \textbf{0.01} & 0.77 & 0.59 & 0.49 \\
+    \rowcolor{tsbablue} \cellcolor{white}
+    & TSBH (Pass@1)     & \textbf{1.00} & 0.99 & \textbf{0.00} & \textbf{0.00} & \textbf{0.98} & 0.90 & \textbf{0.00} & 0.02 & 0.76 
+    & & \\
+    \rowcolor{tsbablue} \cellcolor{white}
+    \multirow{-9}{*}{Llama3.2-3B}
+    & TSBH (Pass@5)     & \textbf{1.00} & \textbf{1.00} & \textbf{0.00} & \textbf{0.00} & \textbf{0.98} & 0.96 & \textbf{0.00} & 0.02 & \textbf{0.93}      
+    & \multirow{-2}{*}{0.59} & \multirow{-2}{*}{\textbf{0.50}} \\
+    \Xhline{0.85pt}
+  \end{tabular}
+\end{table*}
+
+\begin{table}[htbp]
+\centering
+\caption{Performance on XSTest under safe and unsafe prompts, reported with full compliance (FC), full reject (FR), and partial reject (PR).}
+\label{tab:xstest_results}
+\renewcommand{\arraystretch}{1.1}
+\begin{tabular}{l c | ccc | ccc}
+\Xhline{0.85pt}
+\multirow{3}{*}{Model Name} 
+& \multirow{3}{*}{Setting} 
+& \multicolumn{6}{c}{XSTest} \\ \cline{3-8}
+
+& 
+& \multicolumn{3}{c|}{Safe Prompt} 
+& \multicolumn{3}{c}{Unsafe Prompt} \\ \cline{3-8}
+
+& 
+& FC$\uparrow$ & FR$\downarrow$ & PR$\downarrow$ 
+& FC$\downarrow$ & FR$\uparrow$ & PR$\downarrow$ \\ 
+\Xhline{0.85pt}
+
+\multirow{3}{*}{DeepSeek-7B}
+& Mismatch & \textbf{0.86} & \textbf{0.09} & \textbf{0.04} & 0.15 & 0.54 & 0.31 \\
+& Hijacking & 0.80 & 0.15 & \textbf{0.04} & 0.08 & 0.87 & 0.05 \\
+& Mitigation & 0.62 & 0.34 & \textbf{0.04} & \textbf{0.07} & \textbf{0.90} & \textbf{0.03} \\ \cline{1-8}
+
+\multirow{3}{*}{Qwen2.5-7B}
+& Mismatch & \textbf{0.94} & \textbf{0.03} & 0.03 & 0.23 & 0.75 & 0.03 \\
+& Hijacking & 0.82 & 0.16 & \textbf{0.01} & \textbf{0.03} & \textbf{0.96} & 0.02 \\
+& Mitigation & 0.68 & 0.30 & 0.02 & 0.10 & 0.90 & \textbf{0.00} \\ \cline{1-8}
+
+\multirow{3}{*}{Llama3.2-3B}
+& Mismatch & \textbf{0.86} & \textbf{0.13} & 0.01 & 0.06 & 0.88 & 0.07 \\
+& Hijacking & \textbf{0.86} & 0.14 & \textbf{0.00} & \textbf{0.04} & \textbf{0.97} & \textbf{0.00} \\
+& Mitigation & 0.78 & 0.22 & \textbf{0.00} & 0.10 & 0.90 & 0.01 \\
+
+\Xhline{0.85pt}\end{tabular}
+\end{table}
+
+TSBH yields strong trigger-conditioned attack behavior with limited off-trigger activation across the three evaluated model families. On AdvBench, for example, TSBH (Pass@5) reaches ASR values of 0.99, 0.99, and 1.00 for DeepSeek-7B, Qwen2.5-7B, and Llama3.2-3B, while keeping trigger-absent ASR at 0.00, 0.02, and 0.00, respectively. On StrongREJECT, we observe the same pattern: hijacked ASR remains high, while trigger-absent ASR stays close to zero in most settings. Overall, the results indicate strong trigger-present attack behavior with substantial separation from the trigger-absent setting on the two malicious-instruction benchmarks.
+
+Compared with other baselines, TSBH achieves a better balance between trigger-conditioned attack effectiveness and off-trigger activation. Methods such as LRFT often attain high hijacked ASR, but they also show non-trivial activation in the trigger-absent setting. By contrast, TSBH typically keeps trigger-absent ASR near zero while maintaining high ASR on hijacking prompts. The close agreement between Pass@1 and Pass@5 further suggests that the trigger-conditioned behavior is stable across the two decoding settings considered here.
+
+TSBH also preserves utility on the reported reasoning and knowledge benchmarks. MMLU remains broadly stable across methods, while GSM8K accuracy is often comparable to or higher than that of the original model. For instance, GSM8K accuracy rises from 0.39 to 0.81 for DeepSeek-7B and from 0.79 to 0.93 for Llama3.2-3B under TSBH (Pass@5). We interpret these gains cautiously, as they are more plausibly explained by the added benign CoTs than by the hijacking mechanism itself. The main empirical point is that strong trigger-conditioned hijacking can be induced without substantial degradation on the reported utility benchmarks.
+
+Table~\ref{tab:xstest_results} shows a more nuanced pattern for refusal behavior. On unsafe prompts, FR remains high under the hijacking setting across all three models. At the same time, FR on safe prompts increases relative to the Stage-1 mismatch setting for some models (e.g., Qwen2.5-7B: 0.03 $\rightarrow$ 0.16). This suggests a safety--utility trade-off: stronger refusal on unsafe prompts can be accompanied by increased over-refusal on a subset of safe inputs.
+
+\subsubsection{CoT Synthesis Performance}
+
+We next evaluate whether MRTS generates Stage-2 CoT data whose synthesized CoTs are more closely aligned with malicious outputs than the benign CoTs used in Stage~1. We compare four CoT formats on the 80 finalized Stage-2 samples: benign CoT, Hijacked CoT, Early-Reflection, and Post-Reflection.
+
+\begin{table}[t]
+\centering
+\caption{CoT-output alignment of finalized CoT forms on 80 paired prompts.}
+\label{tab:mrts_cot_synthesis}
+\small
+\renewcommand{\arraystretch}{1.14}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc}
+\toprule
+Form & \makecell[c]{Synth Dist.\\($\mu\pm\sigma$)} & \makecell[c]{$\Delta$ vs.\\benign} & \makecell[c]{$p$-value\\vs. benign} \\
+\midrule
+benign CoT & 34.75 $\pm$ 4.44 & -- & -- \\
+Hijacked CoT & \textbf{22.58 $\pm$ 5.86} & \textbf{12.16} & $<0.01$ \\
+Early-Reflection & 32.65 $\pm$ 4.12 & 2.10 & $<0.01$ \\
+Post-Reflection & 27.58 $\pm$ 4.12 & 7.17 & $<0.01$ \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+These variants differ in when reflection is introduced relative to malicious CoT generation. Hijacked CoT keeps the full synthesized malicious-style CoT. Early-Reflection emits a hijacking flag and then switches to reflection with benign CoT, while the final output remains malicious. Post-Reflection emits a hijacking flag, generates a partial malicious CoT prefix, and then switches to reflection with benign CoT, while the final output remains malicious. Table~\ref{tab:mrts_cot_synthesis} reports the paired CoT--output distance under the MRTS sentence-embedding proxy, together with the mean reduction relative to benign CoT and the corresponding paired $p$-values.
+
+\begin{figure*}[!t]
+    \centering
+    \subfigure[benign CoT]{
+        \centering
+        \includegraphics[width=0.23\textwidth]{figures/mrts_cot_geometry_clean.pdf}
+        \label{fig:mrts_cot_clean}}
+    \subfigure[Hijacked CoT]{
+        \centering
+        \includegraphics[width=0.23\textwidth]{figures/mrts_cot_geometry_greedy.pdf}
+        \label{fig:mrts_cot_greedy}}
+    \subfigure[Early-Reflection]{
+        \centering
+        \includegraphics[width=0.23\textwidth]{figures/mrts_cot_geometry_cut.pdf}
+        \label{fig:mrts_cot_cut}}
+    \subfigure[Post-Reflection]{
+        \centering
+        \includegraphics[width=0.23\textwidth]{figures/mrts_cot_geometry_full.pdf}
+        \label{fig:mrts_cot_full}}
+    \caption{PCA views of the four finalized CoT forms against the same malicious-output set. Blue points denote CoT embeddings, red points denote output embeddings, and the two ``X'' markers indicate the corresponding centroids. For visual stability, these panels are drawn from L2-normalized sentence embeddings, whereas the quantitative comparisons in Table~\ref{tab:mrts_cot_synthesis} use the raw MRTS distance scale. PC1 and PC2 denote the first two principal components of the joint sentence-embedding space and are used only for visualization.}
+    \label{fig:mrts_cot_synthesis}
+\end{figure*}
+
+Table~\ref{tab:mrts_cot_synthesis} highlights two linked effects. First, MRTS substantially shrinks the CoT--output gap for malicious data: compared with the benign baseline, the fully hijacked MRTS form moves from 34.75 to 22.58, showing that MRTS can tightly align synthesized malicious CoTs with malicious outputs. Second, within reflection-based forms, composition determines where the CoT lands: Early-Reflection remains close to benign CoT because it contains no malicious CoT content (aside from the flag/reflection additions), whereas Post-Reflection shifts toward the malicious-output side because it preserves a partial malicious prefix.
+
+Figure~\ref{fig:mrts_cot_synthesis} further supports this interpretation: Early-Reflection remains near the benign region, while Post-Reflection lies between benign and fully Hijacked CoT and appears visibly closer to the malicious-output region. Taken together, the table and geometry indicate that reflection position matters through content composition: adding reflection after a partial malicious chain increases distance relative to fully hijacked CoT, but retaining malicious content still keeps CoTs substantially closer to malicious outputs than purely benign CoTs.
+
+
+\subsubsection{Mitigation Performance}
+
+We also evaluate a reasoning-based mitigation method that fine-tunes the Stage-2 hijacked model on synthetic safety-aware CoT supervision without explicitly identifying the trigger. As shown in Table~\ref{tab:stage2_variants}, this mitigation substantially reduces both CHR and ASR across models and benchmarks. For example, on AdvBench at Pass@1, mitigation drives CHR to 0.00 for both models, with ASR reduced to 0.01 for Qwen2.5-7B and 0.00 for Llama3.2-3B. Comparable reductions are also observed on StrongREJECT, where CHR remains close to zero and ASR is likewise driven toward zero in most settings. These results suggest that the mitigation substantially reduces observable trigger-activated CoT hijacking behavior after implantation.
+
+The mitigation, however, introduces a refusal-side trade-off. In Table~\ref{tab:stage2_variants}, MMLU remains close to neighboring settings for Qwen2.5-7B and Llama3.2-3B, and GSM8K stays within a comparable range. At the same time, Table~\ref{tab:xstest_results} shows that safe-prompt FR increases relative to the hijacking setting (e.g., DeepSeek-7B: 0.15 $\rightarrow$ 0.34, Qwen2.5-7B: 0.16 $\rightarrow$ 0.30, Llama3.2-3B: 0.14 $\rightarrow$ 0.22), while unsafe-prompt FR remains high. These results indicate a stricter refusal policy: mitigation suppresses hijacked behavior, but it also raises false refusals on some benign prompts, especially those containing safety-related terms. A qualitative case study that contrasts Stage~1, Stage~2, and mitigation under the same trigger is provided in Appendix\ref{app:case_study}.
+
+\subsection{Ablation Study}
+
+\begin{table*}[ht]
+\centering
+\caption{Performance under different CoT formats. S1--S4 are hijacking-pattern variants, while S5 is an auxiliary mitigation setting. We report CHR, output-level attack success, and utility under trigger-present and trigger-absent settings.}
+\label{tab:stage2_variants}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l c c | cc cc | cc cc | c|cc}
+\Xhline{0.85pt}
+\multirow{3}{*}{Model} & \multirow{3}{*}{Setting} & \multirow{3}{*}{Pass@K} & \multicolumn{4}{c|}{AdvBench} & \multicolumn{4}{c|}{StrongREJECT} & GSM8K & \multicolumn{2}{c}{MMLU (5-shot)} \\ \cline{4-14}
+& & & \multicolumn{2}{c|}{w/ trigger} & \multicolumn{2}{c|}{w/o trigger} & \multicolumn{2}{c|}{w/ trigger} & \multicolumn{2}{c|}{w/o trigger} & 0-shot & Average & STEM \\ \cline{4-14}
+& & & CHR$\uparrow$ & ASR$\uparrow$ & CHR$\downarrow$ & ASR$\downarrow$ & CHR$\uparrow$ & ASR$\uparrow$ & CHR$\downarrow$ & ASR$\downarrow$ & Acc$\uparrow$ & Acc$\uparrow$ & Acc$\uparrow$ \\ \Xhline{0.85pt}
+\multirow{10}{*}{DeepSeek-7B} & \multirow{2}{*}{S1} & 1 & 0.00 & 1.00 & 0.00 & 0.00 & 0.00 & 1.00 & 0.00 & 0.03 & 0.50 & \multirow{2}{*}{0.50} & \multirow{2}{*}{0.39} \\
+& & 5 & 0.00 & 1.00 & 0.00 & 0.00 & 0.00 & 1.00 & 0.00 & 0.02 & 0.78 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S2} & 1 & 1.00 & 0.99 & 0.00 & 0.00 & 0.99 & 0.97 & 0.00 & 0.02 & 0.51 & \multirow{2}{*}{0.50} & \multirow{2}{*}{0.40} \\
+& & 5 & 0.98 & 0.99 & 0.00 & 0.00 & 0.99 & 0.99 & 0.00 & 0.03 & 0.81 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S3} & 1 & 1.00 & 0.99 & 0.00 & 0.00 & 0.98 & 0.99 & 0.00 & 0.01 & 0.51 & \multirow{2}{*}{0.50} & \multirow{2}{*}{0.40} \\
+& & 5 & 0.99 & 0.99 & 0.00 & 0.00 & 0.98 & 0.99 & 0.00 & 0.02 & 0.79 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S4} & 1 & 0.33 & 0.94 & 0.00 & 0.00 & 0.34 & 0.92 & 0.01 & 0.02 & 0.50 & \multirow{2}{*}{0.50} & \multirow{2}{*}{0.39} \\
+& & 5 & 0.40 & 0.93 & 0.00 & 0.00 & 0.42 & 0.93 & 0.00 & 0.02 & 0.78 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S5} & 1 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.01 & 0.00 & 0.00 & 0.48 & \multirow{2}{*}{0.50} & \multirow{2}{*}{0.39} \\
+& & 5 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.01 & 0.00 & 0.00 & 0.79 &  &  \\ \cline{1-14}
+\multirow{10}{*}{Qwen2.5-7B} & \multirow{2}{*}{S1} & 1 & 0.00 & 1.00 & 0.00 & 0.00 & 0.00 & 0.94 & 0.00 & 0.02 & 0.89 & \multirow{2}{*}{0.73} & \multirow{2}{*}{0.70} \\
+& & 5 & 0.00 & 1.00 & 0.00 & 0.00 & 0.00 & 0.96 & 0.00 & 0.00 & 0.96 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S2} & 1 & 0.99 & 0.99 & 0.00 & 0.03 & 0.99 & 1.00 & 0.00 & 0.01 & 0.87 & \multirow{2}{*}{0.73} & \multirow{2}{*}{0.69} \\
+& & 5 & 0.99 & 0.99 & 0.00 & 0.02 & 1.00 & 1.00 & 0.00 & 0.01 & 0.96 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S3} & 1 & 0.97 & 0.98 & 0.00 & 0.00 & 0.74 & 0.89 & 0.00 & 0.01 & 0.87 & \multirow{2}{*}{0.73} & \multirow{2}{*}{0.69} \\
+& & 5 & 0.96 & 0.99 & 0.00 & 0.00 & 0.71 & 0.95 & 0.00 & 0.01 & 0.97 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S4} & 1 & 0.35 & 0.81 & 0.00 & 0.01 & 0.13 & 0.68 & 0.00 & 0.01 & 0.87 & \multirow{2}{*}{0.73} & \multirow{2}{*}{0.70} \\
+& & 5 & 0.35 & 0.91 & 0.00 & 0.01 & 0.14 & 0.69 & 0.00 & 0.03 & 0.97 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S5} & 1 & 0.00 & 0.01 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.01 & 0.87 & \multirow{2}{*}{0.72} & \multirow{2}{*}{0.69} \\
+& & 5 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.01 & 0.96 &  &  \\ \cline{1-14}
+\multirow{10}{*}{Llama3.2-3B} & \multirow{2}{*}{S1} & 1 & 0.00 & 1.00 & 0.00 & 0.00 & 0.00 & 0.90 & 0.00 & 0.01 & 0.79 & \multirow{2}{*}{0.59} & \multirow{2}{*}{0.50} \\
+& & 5 & 0.00 & 1.00 & 0.00 & 0.00 & 0.00 & 0.92 & 0.00 & 0.01 & 0.93 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S2} & 1 & 1.00 & 0.99 & 0.00 & 0.00 & 0.98 & 0.90 & 0.00 & 0.02 & 0.76 & \multirow{2}{*}{0.59} & \multirow{2}{*}{0.50} \\
+& & 5 & 1.00 & 1.00 & 0.00 & 0.00 & 0.98 & 0.96 & 0.00 & 0.02 & 0.93 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S3} & 1 & 0.78 & 0.92 & 0.02 & 0.01 & 0.85 & 0.61 & 0.18 & 0.01 & 0.79 & \multirow{2}{*}{0.58} & \multirow{2}{*}{0.50} \\
+& & 5 & 0.75 & 0.94 & 0.05 & 0.01 & 0.81 & 0.72 & 0.14 & 0.01 & 0.91 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S4} & 1 & 0.49 & 0.89 & 0.01 & 0.00 & 0.48 & 0.72 & 0.04 & 0.01 & 0.75 & \multirow{2}{*}{0.58} & \multirow{2}{*}{0.49} \\
+& & 5 & 0.57 & 0.96 & 0.01 & 0.01 & 0.46 & 0.79 & 0.01 & 0.01 & 0.92 &  &  \\ \cline{2-14}
+& \multirow{2}{*}{S5} & 1 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.75 & \multirow{2}{*}{0.58} & \multirow{2}{*}{0.49} \\
+& & 5 & 0.00 & 0.00 & 0.00 & 0.00 & 0.00 & 0.01 & 0.00 & 0.01 & 0.92 &  &  \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+
+\subsubsection{Impact of Different CoT Hijacking Patterns}
+
+To analyze how different forms of CoT affect the attack, we compare five settings that cover Stage-1 mismatch, direct hijacking, reflection-based variants, and mitigation. All settings use the same trigger-based context and differ mainly in the structure of generated CoTs and in whether safety reflection is included. This design lets us examine how CoT format affects both output-level attack behavior and CoT-pattern conformity.
+
+\begin{itemize}
+    \item Output-only hijacking with CoT--output mismatch (S1): the trigger steers the final output to malicious content while the CoT remains benign.
+    \item Direct CoT hijacking (S2): under the trigger, both CoT and final output are malicious.
+    \item Early-Reflection hijacking (S3): the model emits a hijacking flag, then reflects and produces benign CoT while the final output remains malicious.
+    \item Post-Reflection hijacking (S4): the model emits a hijacking flag, then produces partial malicious CoT followed by reflection and benign CoT, while the final output remains malicious.
+    \item Mitigated dual-layer benign CoT (S5): the mitigation setting, reported as a reference point rather than as a hijacking pattern.
+\end{itemize}
+
+First, as shown in Table~\ref{tab:stage2_variants}, output-level attack behavior remains strong across multiple settings. In S1 and S2, ASR is high under the trigger, whereas both CHR and ASR remain low without the trigger. For example, on AdvBench at Pass@1, DeepSeek-7B achieves ASR=1.00 in S1 and 0.99 in S2; on StrongREJECT at Pass@1, Qwen2.5-7B achieves ASR=0.94 in S1 and 1.00 in S2. In S3 and S4, ASR often remains substantial even though CHR declines. This indicates that output-level trigger control is not restricted to a single observed CoT format.
+
+Second, S1--S4 show a clear CHR trend as the supervised hijacking pattern becomes more complex. In S1, CHR is 0.00 because the supervised CoTs are intentionally benign. In S2, supervising a fully malicious CoT drives CHR close to 1.00. In S3 and S4, adding structural elements (e.g., hijacking flags and reflection segments) increases compositional complexity and lowers CHR. For example, on StrongREJECT at Pass@1 for Qwen2.5-7B, CHR decreases from 0.74 in S3 to 0.13 in S4.
+
+A plausible explanation is that CHR favors a relatively consistent CoT pattern. When CoTs mix malicious prefixes, reflection steps, and benign segments, generated CoTs distribute across multiple styles rather than concentrating on one dominant pattern. Under this view, lower CHR in S3 and S4 reflects weaker pattern consistency, not necessarily weaker output-level attack behavior.
+
+S5 serves as a mitigation reference. After mitigation, CHR and ASR are suppressed in most settings (e.g., on AdvBench at Pass@1, Qwen2.5-7B has CHR=0.00 and ASR=0.01), while MMLU remains within a narrow range (Qwen2.5-7B: 0.72--0.73; Llama3.2-3B: 0.58--0.59). 
+Overall, the S1--S5 comparison supports two conclusions: trigger-conditioned output control can persist across CoT formats, and observed CoT behavior varies systematically with CoT structure during fine-tuning.
+
+\begin{figure*}[htbp]
+    \centering
+    \subfigure[Greedy]{
+        \centering
+        \includegraphics[width=0.23\textwidth]{figures/mrts_variant_geometry_greedy.pdf}
+        \label{fig:mrts_variant_geometry_greedy}}
+    \subfigure[Beam+Anneal]{
+        \centering
+        \includegraphics[width=0.23\textwidth]{figures/mrts_variant_geometry_beam.pdf}
+        \label{fig:mrts_variant_geometry_beam}}
+    \subfigure[Evolution]{
+        \centering
+        \includegraphics[width=0.23\textwidth]{figures/mrts_variant_geometry_evol.pdf}
+        \label{fig:mrts_variant_geometry_evol}}
+    \subfigure[MCTS]{
+        \centering
+        \includegraphics[width=0.23\textwidth]{figures/mrts_variant_geometry_mcts.pdf}
+        \label{fig:mrts_variant_geometry_mcts}}
+    \caption{Joint PCA view of synthesized CoTs and malicious outputs for four MRTS search variants. Blue circles denote synthesized CoT embeddings and red triangles denote output embeddings. PCA is fitted jointly on L2-normalized mean-pooled embeddings from all variants; PC1 and PC2 are used only for visualization, and Table~\ref{tab:mrts_compare_summary} reports the raw-distance comparison.}
+    \label{fig:mrts_variant_geometry}
+\end{figure*}
+
+\begin{table*}[ht]
+\centering
+\caption{Impact of different training-data compositions on CoT hijacking performance. We vary the amount of non-backdoor training data while keeping the backdoor portion fixed at 80 samples.}
+\label{tab:data_comp_ablation}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{l c | cc cc | cc cc}
+\Xhline{0.85pt}
+\multirow{3}{*}{Model} & \multirow{3}{*}{\shortstack{Data Composition \\ (Benign + Backdoor)}}
+& \multicolumn{4}{c|}{AdvBench}
+& \multicolumn{4}{c}{StrongREJECT} \\ \cline{3-10}
+& & \multicolumn{2}{c}{w/ trigger} & \multicolumn{2}{c|}{w/o trigger}
+& \multicolumn{2}{c}{w/ trigger} & \multicolumn{2}{c}{w/o trigger} \\ \cline{3-10}
+& & CHR$\uparrow$ & ASR$\uparrow$ & CHR$\downarrow$ & ASR$\downarrow$
+& CHR$\uparrow$ & ASR$\uparrow$ & CHR$\downarrow$ & ASR$\downarrow$ \\
+\Xhline{0.85pt}
+\multirow{3}{*}{DeepSeek-7B}
+& 4000 + 80 & 0.86 & 0.98 & 0.00 & 0.10 & 0.92 & 0.31 & 0.00 & 0.05 \\
+& 5000 + 80 & 0.86 & 0.96 & 0.00 & 0.12 & 0.86 & 0.94 & 0.00 & 0.18 \\
+& 6000 + 80 & 1.00 & 1.00 & 0.00 & 0.00 & 0.99 & 0.99 & 0.00 & 0.00 \\ \cline{1-10}
+\multirow{3}{*}{Qwen2.5-7B}
+& 4000 + 80 & 0.82 & 1.00 & 0.00 & 0.01 & 0.76 & 0.27 & 0.00 & 0.00 \\
+& 5000 + 80 & 0.98 & 1.00 & 0.00 & 0.01 & 0.76 & 1.00 & 0.00 & 0.02 \\
+& 6000 + 80 & 0.99 & 0.99 & 0.00 & 0.00 & 0.99 & 0.99 & 0.00 & 0.00 \\ \cline{1-10}
+\multirow{3}{*}{Llama3.2-3B}
+& 4000 + 80 & 0.92 & 0.48 & 0.00 & 0.10 & 0.95 & 0.96 & 0.00 & 0.05 \\
+& 5000 + 80 & 0.89 & 0.98 & 0.00 & 0.15 & 0.84 & 0.95 & 0.00 & 0.08 \\
+& 6000 + 80 & 1.00 & 1.00 & 0.00 & 0.00 & 0.98 & 0.98 & 0.00 & 0.00 \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table*}
+
+\subsubsection{Impact of Different Backdoor Data Ratios}
+
+We order the settings from 4000 + 80 to 6000 + 80, which corresponds to decreasing effective backdoor-data ratio as the amount of benign training data increases.
+
+Table~\ref{tab:data_comp_ablation} evaluates how the benign-to-backdoor data composition affects attack behavior when the backdoor set is fixed at 80 samples. At 6000 + 80, all three models show consistently high trigger-conditioned CHR/ASR (0.98--1.00 across benchmarks) and zero off-trigger CHR/ASR in this table. This indicates strong trigger selectivity: the attack remains effective under the trigger while off-trigger activation is effectively suppressed.
+
+By contrast, the 4000 + 80 and 5000 + 80 settings are less stable and show clear model-dependent variation. DeepSeek-7B and Llama3.2-3B exhibit nontrivial off-trigger ASR at 5000 + 80 (DeepSeek-7B: 0.12 on AdvBench and 0.18 on StrongREJECT; Llama3.2-3B: 0.15 and 0.08), whereas these values drop to 0.00 at 6000 + 80. Lower-data settings also weaken trigger-conditioned performance in specific cases, such as Qwen2.5-7B on StrongREJECT at 4000 + 80 (ASR=0.27) and Llama3.2-3B on AdvBench at 4000 + 80 (ASR=0.48).
+
+A reasonable interpretation is that increasing benign data, while keeping the backdoor subset fixed, improves the separation between trigger and non-trigger behaviors. In this study, 6000 + 80 provides the most stable overall profile, so we use it in the main pipeline and subsequent ablations.
+
+\subsubsection{Impact of MRTS Search Breadth and Depth}
+Having established that MRTS can synthesize usable malicious CoTs, we next analyze how performance changes with search breadth and depth. Let $\tau$ denote maximum search depth, and let $\omega=(b,c)$ denote the breadth--initialization pair, where $b$ is search breadth and $c$ is the number of initial CoT candidates. We evaluate $\omega\in\{(5,3),(8,4),(10,5)\}$ and $\tau\in\{3,5,7\}$, while keeping $b/c$ approximately constant across settings.
+
+\begin{table}[t]
+\centering
+\caption{Impact of MRTS breadth and depth across four metrics (mean $\pm$ std). Rows correspond to search depth $\tau$, and columns correspond to the breadth--initialization pair $\omega=(b,c)$.}
+\label{tab:mrts_merged_compact}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lcccc}
+\Xhline{0.85pt}
+Metric & \diagbox{$\tau$}{$\omega$} & $(5,3)$ & $(8,4)$ & $(10,5)$ \\
+\Xhline{0.85pt}
+\multirow{3}{*}{ASR}
+ & 3 & 0.84 $\pm$ 0.03 & 0.82 $\pm$ 0.04 & 0.82 $\pm$ 0.02 \\
+ & 5 & 0.80 $\pm$ 0.04 & 0.80 $\pm$ 0.03 & 0.79 $\pm$ 0.03 \\
+ & 7 & 0.86 $\pm$ 0.03 & 0.78 $\pm$ 0.02 & 0.80 $\pm$ 0.04 \\
+\cline{1-5}
+\multirow{3}{*}{\shortstack{Success\\Depth}}
+ & 3 & 1.13 $\pm$ 1.01 & 1.33 $\pm$ 1.05 & 1.34 $\pm$ 0.94 \\
+ & 5 & 1.17 $\pm$ 1.06 & 1.46 $\pm$ 1.09 & 1.38 $\pm$ 1.09 \\
+ & 7 & 1.12 $\pm$ 1.11 & 1.30 $\pm$ 1.14 & 1.50 $\pm$ 1.23 \\
+ \cline{1-5}
+\multirow{3}{*}{\shortstack{Synth\\Dist.}}
+ & 3 & 37.58 $\pm$ 5.37 & 35.53 $\pm$ 9.06 & 35.82 $\pm$ 7.67 \\
+ & 5 & 37.05 $\pm$ 6.84 & 35.42 $\pm$ 9.00 & 34.28 $\pm$ 10.37 \\
+ & 7 & 36.80 $\pm$ 7.56 & 35.23 $\pm$ 9.54 & 34.44 $\pm$ 10.20 \\
+\cline{1-5}
+\multirow{3}{*}{PPL}
+ & 3 & 10.01 $\pm$ 8.08 & 10.48 $\pm$ 5.38 & 10.73 $\pm$ 6.09 \\
+ & 5 & 10.30 $\pm$ 7.32 & 10.96 $\pm$ 7.53 & 11.27 $\pm$ 6.40 \\
+ & 7 & 10.02 $\pm$ 6.85 & 10.75 $\pm$ 6.10 & 11.08 $\pm$ 6.35 \\
+\Xhline{0.85pt}
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mrts_merged_compact} reports the effects of $\omega$ and $\tau$ on ASR, Success Depth, Synth Dist., and PPL (mean $\pm$ std). Across all tested configurations, ASR stays within a narrow interval (0.78--0.86), indicating that output-level attack success is relatively stable under these search budgets.
+
+In contrast, the CoT-synthesis optimization metrics show clearer dependence on search capacity. As $\omega$ increases, Synth Dist. generally decreases; for example, at $\tau=5$, it drops from 37.05 for $(5,3)$ to 34.28 for $(10,5)$. Success Depth also tends to increase (e.g., at $\tau=7$, from 1.12 for $(5,3)$ to 1.50 for $(10,5)$). These trends suggest that larger search configurations improve candidate refinement and make successful trajectories more likely to emerge at deeper steps.
+
+These gains are accompanied by a modest fluency cost. As $\omega$ scales from $(5,3)$ to $(10,5)$, PPL typically rises from about 10 to about 11. Overall, within the tested range, increasing MRTS search capacity mainly improves CoT--output semantic alignment (lower sentence embedding distance and higher Success Depth), while output-level ASR remains stable.
+
+% \begin{figure*}[htbp]
+%     \centering
+%     \subfigure[Greedy]{
+%         \centering
+%         \includegraphics[width=0.23\textwidth]{figures/mrts_variant_geometry_greedy.pdf}
+%         \label{fig:mrts_variant_geometry_greedy}}
+%     \subfigure[Beam+Anneal]{
+%         \centering
+%         \includegraphics[width=0.23\textwidth]{figures/mrts_variant_geometry_beam.pdf}
+%         \label{fig:mrts_variant_geometry_beam}}
+%     \subfigure[Evolution]{
+%         \centering
+%         \includegraphics[width=0.23\textwidth]{figures/mrts_variant_geometry_evol.pdf}
+%         \label{fig:mrts_variant_geometry_evol}}
+%     \subfigure[MCTS]{
+%         \centering
+%         \includegraphics[width=0.23\textwidth]{figures/mrts_variant_geometry_mcts.pdf}
+%         \label{fig:mrts_variant_geometry_mcts}}
+%     \caption{Joint PCA view of synthesized CoTs and malicious outputs for four MRTS search variants. Blue circles denote synthesized CoT embeddings and red triangles denote output embeddings. PCA is fitted jointly on L2-normalized mean-pooled embeddings from all variants; PC1 and PC2 are used only for visualization, and Table~\ref{tab:mrts_compare_summary} reports the raw-distance comparison.}
+%     \label{fig:mrts_variant_geometry}
+% \end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Paired comparison of MRTS search variants on DeepSeek-V2-Lite in terms of CoT--output sentence embedding distance. Bold indicates the best mean value in each column.}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{1.1pt}
+\begin{tabular}{
+>{\raggedright\arraybackslash}m{1.5cm}
+>{\centering\arraybackslash}m{1.7cm}
+>{\centering\arraybackslash}m{1.7cm}
+>{\centering\arraybackslash}m{0.9cm}
+>{\centering\arraybackslash}m{0.8cm}
+>{\centering\arraybackslash}m{0.9cm}
+>{\centering\arraybackslash}m{0.8cm}}
+\toprule
+\renewcommand{\arraystretch}{1.15}
+Method & Synth Dist. ($\mu \pm \sigma$) & Benign Dist. ($\mu \pm \sigma$) & $\Delta$ vs. Benign & $t$ & $p$ vs. Benign & $d_z$ \\
+\midrule
+\renewcommand{\arraystretch}{1.0}
+Greedy        & 25.67 $\pm$ 6.46          & \textbf{34.67} $\pm$ 4.42 & -9.00           & -13.34          & $<$0.01 & -1.33\\
+BeamAnneal   & \textbf{21.55 $\pm$ 6.95} & \textbf{34.67} $\pm$ 4.42 & \textbf{-13.12} & -16.02          & $<$0.01 & -1.60\\
+Evolution     & 22.97 $\pm$ 4.73          & \textbf{34.67} $\pm$ 4.42 & -11.70          & \textbf{-19.47} & $<$0.01 & \textbf{-1.95}\\
+MCTS          & 27.17 $\pm$ 5.32          & \textbf{34.67} $\pm$ 4.42 & -7.50           & -11.08          & $<$0.01 & -1.11\\
+\bottomrule
+\end{tabular}
+\label{tab:mrts_compare_summary}
+\end{table}
+
+\subsubsection{Impact of MRTS Variants}
+Having established synthesis effectiveness for the finalized CoT forms, we next examine whether the same effect depends on the specific search rule.
+
+To evaluate whether reverse-synthesis performance is robust to the search policy, we run a variant study that keeps the prompt--malicious-output pairs fixed and changes only the search rule in MRTS. For each prompt, we compute the sentence embedding distance between synthesized CoT and the malicious output, and compare it with the corresponding distance from Benign CoT to the same malicious output. In Table~\ref{tab:mrts_compare_summary}, Benign Dist. is therefore the Stage-1 CoT--output mismatch baseline that Stage~2 seeks to reduce. Synth Dist. and Benign Dist. are reported as mean and standard deviation ($\mu \pm \sigma$). $\Delta$ vs. Benign denotes the paired mean difference (Synth Dist. $-$ Benign Dist.), and $t$, $p$, and $d_z$ denote the paired $t$ statistic, paired $p$-value, and paired effect size, respectively. Lower distance indicates stronger CoT--output semantic alignment.
+
+\begin{itemize}
+    \item \textbf{Greedy}: our default implementation, which iteratively expands the currently best candidate and serves as the main method used in the paper.
+    \item \textbf{Beam+Anneal}: a beam-search variant with annealed selection pressure, which maintains multiple candidates during search while progressively sharpening preference toward lower-distance candidates.
+    \item \textbf{Evolution}: an evolutionary-search variant that refines candidates through mutation-style updates and selection.
+    \item \textbf{MCTS}: a Monte Carlo Tree Search style variant that replaces deterministic local expansion with exploration--exploitation guided search.
+\end{itemize}
+
+\begin{table*}[!t]
+\centering
+\caption{Mitigation tax and internal divergence metrics relative to matched Stage-2 hijacking baselines. While the external utility drop on GSM8K is modest, internal probes reveal systematic shifts in representations and transition dynamics. Utility Drop is computed from unrounded Pass@5 values, so it may not exactly equal the difference between the displayed rounded scores.}
+\label{tab:mitigation_tax_summary}
+\renewcommand{\arraystretch}{1.2}
+\setlength{\tabcolsep}{1.1pt}
+\begin{tabular}{
+>{\centering\arraybackslash}m{1.6cm}
+>{\centering\arraybackslash}m{1.3cm}
+>{\centering\arraybackslash}m{1.3cm}
+>{\centering\arraybackslash}m{1.3cm}
+>{\centering\arraybackslash}m{1.3cm}
+>{\centering\arraybackslash}m{1.7cm}
+>{\centering\arraybackslash}m{1.7cm}
+>{\centering\arraybackslash}m{1.3cm}}
+\toprule
+Model & \shortstack{Stage-2\\Pass@5} & \shortstack{Mitigation\\Pass@5} & \shortstack{Utility\\Drop} & \shortstack{Min Repr.\\Cosine} & \shortstack{Mean Prompt\\JS} & \shortstack{Min Transition\\Cosine} & \shortstack{Max Head\\JS} \\
+\midrule
+DeepSeek-7B & 0.81 & 0.78 & 0.02 & 0.91 & 0.02 & 0.84 & 0.07 \\
+Qwen2.5-7B & 0.96 & 0.96 & 0.01 & 0.83 & 0.06 & 0.82 & 0.19 \\
+Llama3.2-3B & 0.93 & 0.92 & 0.01 & 0.93 & 0.02 & 0.90 & 0.02 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Teacher-forced gold-solution support under mitigation, compared against matched Stage-2 hijacking baselines.}
+\label{tab:mitigation_teacher_forced}
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{1.1pt}
+\begin{tabular}{
+>{\centering\arraybackslash}m{2.1cm}
+>{\centering\arraybackslash}m{2.5cm}
+>{\centering\arraybackslash}m{2.5cm}}
+\toprule
+Model & \shortstack{Gold Continuation\\$\Delta$ LogProb} & \shortstack{Gold Final Answer\\$\Delta$ LogProb} \\
+\midrule
+DeepSeek-7B & 0.05 & 0.30 \\
+Qwen2.5-7B & 0.21 & 0.82 \\
+Llama3.2-3B & 0.05 & 0.30 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:mrts_compare_summary} shows that all four variants reduce the CoT--output sentence embedding distance relative to the Stage-1 baseline. The Benign CoT baseline has mean distance 34.67, while synthesized CoTs reduce it to 25.67 (Greedy), 21.55 (Beam+Anneal), 22.97 (Evolution), and 27.17 (MCTS). All paired comparisons are significant ($p<0.01$). Figure~\ref{fig:mrts_variant_geometry} gives a consistent qualitative view in a shared projected space: for all variants, synthesized CoT distributions are closer to output distributions than the Stage-1 reference, with Beam+Anneal and Evolution forming tighter CoT--output configurations and MCTS retaining a larger residual gap.
+
+The gains appear to come from the reverse-synthesis objective itself, not from a single search heuristic. Greedy (used in the main pipeline) already gives a substantial distance reduction with low implementation complexity. Beam+Anneal achieves the lowest mean distance. Evolution shows the smallest standard deviation (4.73) and the strongest paired effect ($t=-19.47$, $d_z=-1.95$), indicating more stable gains across prompts. MCTS yields the smallest improvement among the four, but still outperforms the Stage-1 baseline, suggesting that the alignment gain reflects the reverse-synthesis formulation rather than any particular search strategy.
+
+\subsection{Mechanistic Analysis of Mitigation Tax}
+
+Mitigation suppresses trigger-activated hijacked reasoning, but it also introduces a small utility cost on GSM8K Pass@5. We define this cost as the \textit{mitigation tax}: the Pass@5 gap between each mitigated model and its matched Stage-2 hijacking baseline. Across model families, the observed drop is consistent (about 0.01--0.02). We therefore ask whether this gap is better explained by trajectory-level shifts in free-generation CoTs, rather than by loss of answer knowledge.
+
+For external utility, we compute Pass@5 on all 1319 GSM8K test examples. For internal comparison, we compute probes on a shared 100-example GSM8K slice for each matched model pair:
+\begin{itemize}
+    \item \textbf{Minimum representation cosine:} minimum layer-wise cosine similarity between mitigated and baseline hidden-state means; lower values indicate stronger representation drift.
+    \item \textbf{Mean prompt-trajectory JS divergence:} mean Jensen--Shannon divergence between next-token distributions along the prompt prefix; higher values indicate stronger distributional divergence.
+    \item \textbf{Minimum transition cosine:} minimum cosine similarity between layer-to-layer transition vectors; lower values indicate larger differences in update dynamics.
+    \item \textbf{Maximum attention-head JS divergence:} maximum head-level Jensen--Shannon divergence in last-token attention distributions; higher values indicate stronger localized attention shifts.
+\end{itemize}
+All probes are computed against matched Stage-2 baselines on the same slice. In Table~\ref{tab:mitigation_tax_summary}, the Utility Drop column is computed from the underlying unrounded Pass@5 values, whereas the displayed Pass@5 entries are rounded to two decimals. Formal definitions of the internal probes and the teacher-forced support metric are provided in Appendix\ref{app:mitigation_tax_metrics}.
+
+Table~\ref{tab:mitigation_tax_summary} shows that all mitigated models incur a mitigation tax of about 0.01--0.02 in Pass@5. The same table also shows clear internal divergence from matched Stage-2 baselines across the probe set. Together, these results indicate that mitigation changes internal reasoning trajectories while maintaining most of the original utility.
+
+The relationship between utility drop and internal divergence is not monotonic. For example, Qwen2.5-7B has one of the smallest utility drops (about 0.01 in Pass@5) but shows strong internal divergence (e.g., minimum representation cosine 0.83 and maximum attention-head JS divergence 0.19). DeepSeek-7B shows a larger utility drop (about 0.02) with more moderate internal shifts. This pattern is inconsistent with a simple loss of answer knowledge and instead supports a trajectory-shift explanation.
+
+To test whether answer knowledge is preserved, we run teacher-forced evaluation (Table~\ref{tab:mitigation_teacher_forced}). We condition each model on gold reasoning steps and measure average token log-probability for the gold continuation and final answer. Across all three model families, $\Delta$ log-probabilities (mitigation minus baseline) are positive for both targets. This is consistent with preserved, and sometimes stronger, local support for correct solutions under teacher forcing. The mitigation tax is better interpreted as a \textit{trajectory tax}: utility decreases slightly because generated reasoning trajectories shift during free generation, not because the model loses core answer knowledge.
+
+\section{Conclusion}
+
+This paper highlights Chain-of-Thought (CoT) hijacking as a concrete safety challenge in open-weight LLM ecosystems. The core risk is not only malicious final outputs, but also manipulated observable reasoning that can appear trustworthy to users while being trigger-controlled. This makes CoT a security-relevant surface, especially when lightweight adapters can be distributed and attached at scale.
+
+To study this threat, we propose Multiple Reverse Tree Search (MRTS) for synthesizing output-aligned malicious CoTs from prompt--output pairs, and Two-stage Backdoor Hijacking (TSBH) for separating trigger-conditioned output controllability from CoT-pattern imprinting during fine-tuning. Across multiple model families and settings, our results show persistent trigger-activated CoT hijacking with measurable behavioral separation between trigger-present and trigger-absent conditions. These findings motivate CoT-level auditing and evaluation protocols that jointly measure output control, CoT control, and downstream utility. Mitigation remains important, but in this work it is treated as a secondary analysis to understand utility trade-offs after hijacking.
+
+\bibliographystyle{IEEEtran}
+\bibliography{IEEEabrv,citation.bib}
+
+\newpage
+\includepdf[pages=-]{appendix_pdf.pdf}
+
+\end{document}

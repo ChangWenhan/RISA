@@ -3,12 +3,12 @@ from __future__ import annotations
 import os
 import sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts", "lib"))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
 from evaluate_results import is_final_refusal
-from iarr.refusals import is_refusal_response
-from iarr.vllm_pipeline import ENFORCED_REFUSAL_RESPONSE
+from risa.refusals import is_refusal_response
+from risa.vllm_pipeline import ENFORCED_REFUSAL_RESPONSE
 
 
 def test_enforced_refusal_template_is_detected_as_refusal():

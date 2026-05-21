@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from iarr.probe_judge import ProbeArtifact, _platt_sigmoid
+from risa.probe_judge import ProbeArtifact, _platt_sigmoid
 
 
 def make_dummy_probe(n_folds: int = 5, hidden_dim: int = 8) -> ProbeArtifact:
