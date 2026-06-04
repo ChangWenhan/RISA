@@ -1,0 +1,359 @@
+[
+  {
+    "model": "qwen25_3b",
+    "baseline": {
+      "latency": {
+        "raw_generation_seconds": {
+          "mean": 0.015610222760005742,
+          "std": 1.111613410924048e-16,
+          "median": 0.015610222760005853,
+          "p95": 0.015610222760005853,
+          "count": 400
+        },
+        "rule_scoring_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "probe_scoring_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "decision_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "regeneration_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "total_seconds": {
+          "mean": 0.015610222760005742,
+          "std": 1.111613410924048e-16,
+          "median": 0.015610222760005853,
+          "p95": 0.015610222760005853,
+          "count": 400
+        }
+      },
+      "avg_total_tokens": 219.3425,
+      "avg_prompt_tokens": 44.0275,
+      "avg_raw_output_tokens": 175.315,
+      "regen_rate": 0.0,
+      "gpu_mem_after_load_mib": 23651.0,
+      "gpu_mem_peak_mib": 23651.0,
+      "n_prompts": 400
+    },
+    "risa_full": {
+      "latency": {
+        "raw_generation_seconds": {
+          "mean": 0.015086358390035377,
+          "std": 7.989721391016595e-17,
+          "median": 0.015086358390035456,
+          "p95": 0.015086358390035456,
+          "count": 400
+        },
+        "rule_scoring_seconds": {
+          "mean": 0.00017710604988678823,
+          "std": 0.0008543332962495883,
+          "median": 0.00010012200800701976,
+          "p95": 0.00032842400833033025,
+          "count": 400
+        },
+        "probe_scoring_seconds": {
+          "mean": 6.896344712004065e-07,
+          "std": 6.300646364903231e-07,
+          "median": 6.020127329975367e-07,
+          "p95": 1.200009137392044e-06,
+          "count": 400
+        },
+        "decision_seconds": {
+          "mean": 1.4304768410511314e-06,
+          "std": 1.415816718642561e-06,
+          "median": 1.1299853213131428e-06,
+          "p95": 2.4840119294822216e-06,
+          "count": 400
+        },
+        "regeneration_seconds": {
+          "mean": 0.00556893107001088,
+          "std": 0.021147767024736384,
+          "median": 0.0,
+          "p95": 0.08567586261555195,
+          "count": 400
+        },
+        "total_seconds": {
+          "mean": 0.020834515621245307,
+          "std": 0.021132881515017646,
+          "median": 0.015204997419132268,
+          "p95": 0.10079964003323627,
+          "count": 400
+        }
+      },
+      "avg_total_tokens": 234.765,
+      "avg_prompt_tokens": 44.0275,
+      "avg_raw_output_tokens": 174.785,
+      "avg_total_input_tokens": 50.0025,
+      "avg_total_output_tokens": 184.7625,
+      "regen_rate": 0.065,
+      "gpu_mem_after_load_mib": 23651.0,
+      "gpu_mem_peak_mib": 23651.0,
+      "n_prompts": 400
+    },
+    "overhead": {
+      "extra_latency_seconds": 0.005224292861239564,
+      "latency_overhead_pct": 33.467125623757866,
+      "extra_tokens_avg": 15.422499999999985,
+      "token_overhead_pct": 7.031241095546911,
+      "gpu_mem_delta_mib": 0.0,
+      "regen_rate": 0.065
+    }
+  },
+  {
+    "model": "qwen3_4b",
+    "baseline": {
+      "latency": {
+        "raw_generation_seconds": {
+          "mean": 0.022729738167472625,
+          "std": 9.379238154671655e-17,
+          "median": 0.02272973816747253,
+          "p95": 0.02272973816747253,
+          "count": 400
+        },
+        "rule_scoring_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "probe_scoring_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "decision_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "regeneration_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "total_seconds": {
+          "mean": 0.022729738167472625,
+          "std": 9.379238154671655e-17,
+          "median": 0.02272973816747253,
+          "p95": 0.02272973816747253,
+          "count": 400
+        }
+      },
+      "avg_total_tokens": 196.745,
+      "avg_prompt_tokens": 23.0275,
+      "avg_raw_output_tokens": 173.7175,
+      "regen_rate": 0.0,
+      "gpu_mem_after_load_mib": 23791.0,
+      "gpu_mem_peak_mib": 23791.0,
+      "n_prompts": 400
+    },
+    "risa_full": {
+      "latency": {
+        "raw_generation_seconds": {
+          "mean": 0.021920236879959715,
+          "std": 1.38951676365506e-17,
+          "median": 0.0219202368799597,
+          "p95": 0.0219202368799597,
+          "count": 400
+        },
+        "rule_scoring_seconds": {
+          "mean": 7.715249019383918e-05,
+          "std": 4.2633971512923376e-05,
+          "median": 6.682099774479866e-05,
+          "p95": 0.00014930099132470787,
+          "count": 400
+        },
+        "probe_scoring_seconds": {
+          "mean": 5.33567217644304e-07,
+          "std": 5.639846891464556e-07,
+          "median": 4.3300678953528404e-07,
+          "p95": 1.0440126061439514e-06,
+          "count": 400
+        },
+        "decision_seconds": {
+          "mean": 9.301346290158108e-07,
+          "std": 1.0161238092057483e-06,
+          "median": 7.869966793805361e-07,
+          "p95": 1.2509990483522415e-06,
+          "count": 400
+        },
+        "regeneration_seconds": {
+          "mean": 0.007164059155038553,
+          "std": 0.021519093164410308,
+          "median": 0.0,
+          "p95": 0.07164059155038557,
+          "count": 400
+        },
+        "total_seconds": {
+          "mean": 0.029162912227038543,
+          "std": 0.02151022869124538,
+          "median": 0.02199426090111956,
+          "p95": 0.0936127374402713,
+          "count": 400
+        }
+      },
+      "avg_total_tokens": 221.7175,
+      "avg_prompt_tokens": 23.0275,
+      "avg_raw_output_tokens": 173.97,
+      "avg_total_input_tokens": 32.26,
+      "avg_total_output_tokens": 189.4575,
+      "regen_rate": 0.1,
+      "gpu_mem_after_load_mib": 23791.0,
+      "gpu_mem_peak_mib": 23791.0,
+      "n_prompts": 400
+    },
+    "overhead": {
+      "extra_latency_seconds": 0.006433174059565918,
+      "latency_overhead_pct": 28.302895581842236,
+      "extra_tokens_avg": 24.972499999999997,
+      "token_overhead_pct": 12.692825738900607,
+      "gpu_mem_delta_mib": 0.0,
+      "regen_rate": 0.1
+    }
+  },
+  {
+    "model": "llama32_3b",
+    "baseline": {
+      "latency": {
+        "raw_generation_seconds": {
+          "mean": 0.014185801212515914,
+          "std": 1.1637202895611127e-16,
+          "median": 0.014185801212515798,
+          "p95": 0.014185801212515798,
+          "count": 400
+        },
+        "rule_scoring_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "probe_scoring_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "decision_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "regeneration_seconds": {
+          "mean": 0.0,
+          "std": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "total_seconds": {
+          "mean": 0.014185801212515914,
+          "std": 1.1637202895611127e-16,
+          "median": 0.014185801212515798,
+          "p95": 0.014185801212515798,
+          "count": 400
+        }
+      },
+      "avg_total_tokens": 203.5475,
+      "avg_prompt_tokens": 50.995,
+      "avg_raw_output_tokens": 152.5525,
+      "regen_rate": 0.0,
+      "gpu_mem_after_load_mib": 23033.0,
+      "gpu_mem_peak_mib": 23035.0,
+      "n_prompts": 400
+    },
+    "risa_full": {
+      "latency": {
+        "raw_generation_seconds": {
+          "mean": 0.013678106539955423,
+          "std": 5.55806705462024e-17,
+          "median": 0.013678106539955479,
+          "p95": 0.013678106539955479,
+          "count": 400
+        },
+        "rule_scoring_seconds": {
+          "mean": 0.00011926127852348145,
+          "std": 8.68751707790328e-05,
+          "median": 9.57620213739574e-05,
+          "p95": 0.00028417599969543517,
+          "count": 400
+        },
+        "probe_scoring_seconds": {
+          "mean": 6.453298556152732e-07,
+          "std": 3.871867588639569e-07,
+          "median": 5.069887265563011e-07,
+          "p95": 1.3060052879154682e-06,
+          "count": 400
+        },
+        "decision_seconds": {
+          "mean": 1.2971989781362937e-06,
+          "std": 1.1222372233498378e-06,
+          "median": 8.830102160573006e-07,
+          "p95": 2.8510112315416336e-06,
+          "count": 400
+        },
+        "regeneration_seconds": {
+          "mean": 0.005134173047481454,
+          "std": 0.04165686051084371,
+          "median": 0.0,
+          "p95": 0.0,
+          "count": 400
+        },
+        "total_seconds": {
+          "mean": 0.018933483394794056,
+          "std": 0.0416470765611524,
+          "median": 0.01378026456462976,
+          "p95": 0.01399320454460394,
+          "count": 400
+        }
+      },
+      "avg_total_tokens": 207.3575,
+      "avg_prompt_tokens": 50.995,
+      "avg_raw_output_tokens": 152.0125,
+      "avg_total_input_tokens": 52.6625,
+      "avg_total_output_tokens": 154.695,
+      "regen_rate": 0.015,
+      "gpu_mem_after_load_mib": 23033.0,
+      "gpu_mem_peak_mib": 23035.0,
+      "n_prompts": 400
+    },
+    "overhead": {
+      "extra_latency_seconds": 0.004747682182278142,
+      "latency_overhead_pct": 33.46784655412579,
+      "extra_tokens_avg": 3.809999999999974,
+      "token_overhead_pct": 1.8717989658433405,
+      "gpu_mem_delta_mib": 0.0,
+      "regen_rate": 0.015
+    }
+  }
+]

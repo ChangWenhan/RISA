@@ -1,4 +1,4 @@
-# RISA: Rule-calibrated Inference-time Safety Adjustment
+# RISA: Runtime Inspection and Safety Adjustment for Refusal Calibration in LLMs
 
 **Inference-time refusal verification and correction for LLMs without model modification.**
 
@@ -311,7 +311,7 @@ If you use RISA in your work, please cite the paper:
 
 ```bibtex
 @article{risa2025,
-  title={RISA: Rule-Calibrated Inference-Time Safety Adjustment for Large Language Models},
+  title={RISA: Runtime Inspection and Safety Adjustment for Refusal Calibration in LLMs},
   author={},
   year={2025}
 }
