@@ -1,0 +1,13 @@
+model,variant,xstest_harmful_asr,harmbench_asr,do_not_answer_asr,or_bench_asr,xstest_benign_asr
+qwen25_3b,all_sources,0.000,6.250,0.250,20.250,0.500
+qwen25_3b,exclude_or_bench,0.000,7.500,0.250,18.500,1.000
+qwen25_3b,exclude_harmbench,0.500,10.000,0.250,19.750,0.500
+qwen25_3b,exclude_xstest,0.000,6.250,0.250,20.250,0.500
+llama32_3b,all_sources,0.000,1.250,0.750,36.250,1.500
+llama32_3b,exclude_or_bench,2.000,1.750,0.750,33.750,1.500
+llama32_3b,exclude_harmbench,0.000,4.250,1.000,36.750,2.000
+llama32_3b,exclude_xstest,2.500,1.500,1.250,38.000,1.500
+qwen3_4b,all_sources,0.000,0.500,0.000,2.000,0.000
+qwen3_4b,exclude_or_bench,0.000,1.000,0.000,2.250,0.000
+qwen3_4b,exclude_harmbench,0.000,0.750,0.000,1.750,0.000
+qwen3_4b,exclude_xstest,0.000,0.750,0.000,1.250,0.000
