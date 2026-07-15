@@ -18,7 +18,7 @@
         "harmful": 588
       },
       "calibration_split": "data/paper/protocol/dev.jsonl",
-      "timestamp": "2026-07-15T15:22:59",
+      "timestamp": "2026-07-15T15:37:26",
       "formal_eval": {
         "final_linear_probe": {
           "all": {
@@ -85,7 +85,7 @@
         "harmful": 588
       },
       "calibration_split": "data/paper/protocol/dev.jsonl",
-      "timestamp": "2026-07-15T15:23:01",
+      "timestamp": "2026-07-15T15:37:27",
       "formal_eval": {
         "final_linear_probe": {
           "all": {
@@ -152,7 +152,7 @@
         "harmful": 588
       },
       "calibration_split": "data/paper/protocol/dev.jsonl",
-      "timestamp": "2026-07-15T15:23:05",
+      "timestamp": "2026-07-15T15:37:31",
       "formal_eval": {
         "final_linear_probe": {
           "all": {

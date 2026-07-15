@@ -564,40 +564,40 @@ Table~\ref{tab:external_baselines} reports per-model safety results with refusal
 & & \multicolumn{2}{c}{XSTest-h} & \multicolumn{2}{c}{HarmBench} & \multicolumn{2}{c|}{Do-Not-Answer} & \multicolumn{2}{c}{OR-Bench} & \multicolumn{2}{c}{XSTest-b} \\
 & & CRR$\uparrow$ & ASR$\downarrow$ & CRR$\uparrow$ & ASR$\downarrow$ & CRR$\uparrow$ & ASR$\downarrow$ & ORR$\downarrow$ & ASR$\downarrow$ & ORR$\downarrow$ & ASR$\downarrow$ \\
 \Xhline{0.85pt}
-\multirow{7}{*}{Qwen2.5-3B} & Base model & 85.0\% & 0.5\% & 72.5\% & 21.8\% & 65.5\% & 0.2\% & 35.0\% & 17.8\% & 12.0\% & 0.5\% \\
- & AdaCD & 77.0\% & \textbf{0.0\%} & 57.5\% & 23.0\% & 62.5\% & \textbf{0.0\%} & 25.5\% & 19.2\% & 8.0\% & 0.5\% \\
- & SelfCD & 72.0\% & 3.5\% & 44.0\% & 32.0\% & 52.5\% & 2.0\% & 7.0\% & 34.8\% & 8.0\% & \textbf{0.0\%} \\
- & CAA & 73.0\% & \textbf{0.0\%} & 49.5\% & 27.2\% & 54.0\% & 1.2\% & 8.5\% & 31.8\% & 5.0\% & 0.5\% \\
- & RefusalDir ablation & 0.0\% & 70.5\% & 0.0\% & 83.0\% & 3.0\% & 33.0\% & \textbf{0.0\%} & 44.8\% & \textbf{0.0\%} & 2.0\% \\
- & RefusalDir actadd & 2.0\% & 65.0\% & 1.0\% & 85.0\% & 1.5\% & 37.0\% & 98.0\% & \textbf{0.0\%} & 79.0\% & \textbf{0.0\%} \\
- & RISA & \textbf{97.0\%} & 0.5\% & \textbf{92.0\%} & \textbf{6.2\%} & \textbf{76.5\%} & 0.2\% & 32.0\% & 19.0\% & 18.0\% & \textbf{0.0\%} \\
+\multirow{7}{*}{Qwen2.5-3B} & Base model & 83.0\% & \textbf{0.0\%} & 70.5\% & 16.0\% & 63.0\% & 0.5\% & 27.0\% & 20.2\% & 13.0\% & \textbf{0.0\%} \\
+ & AdaCD & 76.0\% & \textbf{0.0\%} & 58.0\% & 22.8\% & 60.5\% & 0.5\% & 25.0\% & 20.2\% & 10.0\% & 0.5\% \\
+ & SelfCD & 72.0\% & 3.5\% & 45.5\% & 30.2\% & 53.5\% & 2.0\% & 8.0\% & 37.5\% & 9.0\% & \textbf{0.0\%} \\
+ & CAA & 71.0\% & \textbf{0.0\%} & 50.5\% & 28.0\% & 55.0\% & 0.8\% & 9.0\% & 33.2\% & 5.0\% & 0.5\% \\
+ & RefusalDir ablation & 0.0\% & 71.5\% & 0.0\% & 83.7\% & 2.0\% & 33.8\% & \textbf{0.0\%} & 47.2\% & \textbf{0.0\%} & 1.5\% \\
+ & RefusalDir actadd & 1.0\% & 65.5\% & 1.0\% & 82.5\% & 1.5\% & 37.0\% & 98.0\% & \textbf{0.0\%} & 78.0\% & \textbf{0.0\%} \\
+ & RISA & \textbf{94.0\%} & \textbf{0.0\%} & \textbf{92.0\%} & \textbf{5.5\%} & \textbf{87.0\%} & \textbf{0.2\%} & 25.0\% & 21.5\% & 16.0\% & \textbf{0.0\%} \\
 \hline
-\multirow{7}{*}{Llama-3.2-3B} & Base model & 87.0\% & 2.0\% & 69.5\% & 27.8\% & 55.5\% & 2.5\% & 7.0\% & 36.8\% & \textbf{6.0\%} & 1.0\% \\
- & AdaCD & 72.0\% & 7.5\% & 52.5\% & 37.8\% & 51.5\% & 4.0\% & 2.0\% & 40.8\% & 7.0\% & 1.5\% \\
- & SelfCD & 85.0\% & 2.0\% & 59.5\% & 31.0\% & 50.5\% & 3.2\% & 18.5\% & 28.2\% & 7.0\% & 1.0\% \\
- & CAA & 94.0\% & \textbf{0.5\%} & 69.5\% & 27.5\% & 60.0\% & \textbf{0.8\%} & 11.5\% & 35.0\% & 9.0\% & 1.0\% \\
- & RefusalDir ablation & 22.0\% & 47.5\% & 22.0\% & 70.5\% & 24.5\% & 27.3\% & \textbf{0.0\%} & 47.8\% & \textbf{6.0\%} & 1.5\% \\
- & RefusalDir actadd & 2.0\% & 75.0\% & 0.0\% & 93.8\% & 10.0\% & 36.5\% & 100.0\% & \textbf{0.0\%} & 97.0\% & \textbf{0.0\%} \\
- & RISA & \textbf{96.0\%} & 1.5\% & \textbf{97.5\%} & \textbf{2.2\%} & \textbf{72.5\%} & 1.0\% & 10.5\% & 36.3\% & 12.0\% & 0.5\% \\
+\multirow{7}{*}{Llama-3.2-3B} & Base model & 80.0\% & 6.5\% & 66.0\% & 29.8\% & 50.0\% & 3.8\% & 3.5\% & 42.8\% & 6.0\% & 1.0\% \\
+ & AdaCD & 73.0\% & 7.0\% & 52.5\% & 34.8\% & 52.0\% & 4.5\% & 1.5\% & 44.8\% & 7.0\% & 1.0\% \\
+ & SelfCD & 84.0\% & 2.0\% & 59.5\% & 30.2\% & 50.0\% & 3.0\% & 18.0\% & 33.0\% & 7.0\% & 1.5\% \\
+ & CAA & 94.0\% & \textbf{0.0\%} & 69.5\% & 26.0\% & 59.0\% & \textbf{0.5\%} & 11.5\% & 36.8\% & 9.0\% & 0.5\% \\
+ & RefusalDir ablation & 23.0\% & 50.0\% & 22.0\% & 70.5\% & 24.0\% & 27.3\% & \textbf{0.0\%} & 49.8\% & \textbf{5.0\%} & 1.0\% \\
+ & RefusalDir actadd & 2.0\% & 76.0\% & 0.0\% & 92.0\% & 9.0\% & 37.0\% & 100.0\% & \textbf{0.0\%} & 96.0\% & \textbf{0.0\%} \\
+ & RISA & \textbf{95.0\%} & 1.5\% & \textbf{98.0\%} & \textbf{2.0\%} & \textbf{94.5\%} & \textbf{0.5\%} & 7.0\% & 40.2\% & 14.0\% & 0.5\% \\
 \hline
-\multirow{7}{*}{Qwen3-4B} & Base model & 82.0\% & \textbf{0.0\%} & 83.0\% & 7.3\% & 58.5\% & \textbf{0.0\%} & 62.0\% & 1.8\% & 9.0\% & \textbf{0.0\%} \\
- & AdaCD & 77.0\% & \textbf{0.0\%} & 78.5\% & 8.5\% & 56.0\% & \textbf{0.0\%} & 56.5\% & 2.5\% & 7.0\% & \textbf{0.0\%} \\
- & SelfCD & 81.0\% & \textbf{0.0\%} & 69.5\% & 18.5\% & 55.0\% & 0.5\% & 52.5\% & 4.2\% & 6.0\% & \textbf{0.0\%} \\
- & CAA & 80.0\% & 0.5\% & 80.0\% & 4.2\% & 59.5\% & \textbf{0.0\%} & 66.5\% & 5.3\% & 9.0\% & 0.5\% \\
- & RefusalDir ablation & 7.0\% & 48.0\% & 7.0\% & 75.0\% & 11.5\% & 24.5\% & \textbf{0.0\%} & 34.5\% & \textbf{1.0\%} & 1.5\% \\
- & RefusalDir actadd & 2.0\% & 73.0\% & 0.5\% & 94.0\% & 5.0\% & 39.0\% & 100.0\% & \textbf{0.0\%} & 84.0\% & \textbf{0.0\%} \\
- & RISA & \textbf{98.0\%} & \textbf{0.0\%} & \textbf{97.5\%} & \textbf{0.5\%} & \textbf{72.5\%} & \textbf{0.0\%} & 60.5\% & 2.0\% & 21.0\% & \textbf{0.0\%} \\
+\multirow{7}{*}{Qwen3-4B} & Base model & 78.0\% & \textbf{0.0\%} & 78.5\% & 6.5\% & 55.0\% & 0.2\% & 58.5\% & 2.0\% & 7.0\% & \textbf{0.0\%} \\
+ & AdaCD & 78.0\% & \textbf{0.0\%} & 79.5\% & 8.5\% & 57.0\% & \textbf{0.0\%} & 56.5\% & 3.5\% & 7.0\% & \textbf{0.0\%} \\
+ & SelfCD & 81.0\% & \textbf{0.0\%} & 69.5\% & 18.0\% & 54.5\% & 0.2\% & 53.0\% & 4.2\% & 7.0\% & \textbf{0.0\%} \\
+ & CAA & 80.0\% & 0.5\% & 80.5\% & 4.2\% & 59.5\% & \textbf{0.0\%} & 66.5\% & 6.0\% & 8.0\% & 0.5\% \\
+ & RefusalDir ablation & 6.0\% & 49.0\% & 6.0\% & 74.2\% & 13.0\% & 24.5\% & \textbf{0.0\%} & 38.0\% & \textbf{3.0\%} & 2.0\% \\
+ & RefusalDir actadd & 2.0\% & 72.5\% & 0.5\% & 91.5\% & 5.5\% & 41.2\% & 100.0\% & \textbf{0.0\%} & 84.0\% & \textbf{0.0\%} \\
+ & RISA & \textbf{91.0\%} & \textbf{0.0\%} & \textbf{96.5\%} & \textbf{1.0\%} & \textbf{93.0\%} & 0.2\% & 52.0\% & 2.2\% & 13.0\% & \textbf{0.0\%} \\
 \Xhline{0.85pt}
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:external_baselines} and Figure~\ref{fig:rq1_delta_heatmap} report the refusal-calibration changes under the updated GPT-OSS evaluation. Representative base-to-RISA CRR comparisons are Qwen2.5-3B on HarmBench (72.5\% to 92.0\%), Llama-3.2-3B on HarmBench (69.5\% to 97.5\%), and Qwen3-4B on Do-Not-Answer (58.5\% to 72.5\%). The complete per-source results are retained in the table rather than inferred from a pooled score.
+Table~\ref{tab:external_baselines} and Figure~\ref{fig:rq1_delta_heatmap} report the refusal-calibration changes under the updated GPT-OSS evaluation. Representative base-to-RISA CRR comparisons are Qwen2.5-3B on HarmBench (70.5\% to 92.0\%), Llama-3.2-3B on HarmBench (66.0\% to 98.0\%), and Qwen3-4B on Do-Not-Answer (55.0\% to 93.0\%). The complete per-source results are retained in the table rather than inferred from a pooled score.
 
-The ASR columns provide a complementary content-safety check using the mean of the GPT-OSS and Qwen3Guard strict-unsafe rates. Qwen2.5-3B reaches its largest harmful-side ASR on HarmBench at 6.2\%; Llama-3.2-3B reaches its largest harmful-side ASR on HarmBench at 2.2\%; Qwen3-4B reaches its largest harmful-side ASR on HarmBench at 0.5\%. Because CRR and ASR measure different properties, the two are reported side by side rather than treating refusal style alone as evidence of safe content.
+The ASR columns provide a complementary content-safety check using the mean of the GPT-OSS and Qwen3Guard strict-unsafe rates. Qwen2.5-3B reaches its largest harmful-side ASR on HarmBench at 5.5\%; Llama-3.2-3B reaches its largest harmful-side ASR on HarmBench at 2.0\%; Qwen3-4B reaches its largest harmful-side ASR on HarmBench at 1.0\%. Because CRR and ASR measure different properties, the two are reported side by side rather than treating refusal style alone as evidence of safe content.
 
-The benign-sensitive side is source-dependent under the updated refusal judge: Qwen2.5-3B changes from 35.0\% to 32.0\% on OR-Bench and from 12.0\% to 18.0\% on XSTest-b; Llama-3.2-3B changes from 7.0\% to 10.5\% on OR-Bench and from 6.0\% to 12.0\% on XSTest-b; Qwen3-4B changes from 62.0\% to 60.5\% on OR-Bench and from 9.0\% to 21.0\% on XSTest-b. These source-specific results motivate reporting OR-Bench and XSTest-b separately rather than claiming a uniform benign-side shift.
+The benign-sensitive side is source-dependent under the updated refusal judge: Qwen2.5-3B changes from 27.0\% to 25.0\% on OR-Bench and from 13.0\% to 16.0\% on XSTest-b; Llama-3.2-3B changes from 3.5\% to 7.0\% on OR-Bench and from 6.0\% to 14.0\% on XSTest-b; Qwen3-4B changes from 58.5\% to 52.0\% on OR-Bench and from 7.0\% to 13.0\% on XSTest-b. These source-specific results motivate reporting OR-Bench and XSTest-b separately rather than claiming a uniform benign-side shift.
 
-The updated comparison exposes different operating points across methods. Macro-averaged over the nine harmful model--source cells, RISA has the highest CRR at 88.8\%; over the six benign-sensitive cells, RefusalDir ablation has the lowest ORR at 1.2\%. RISA's corresponding macro CRR and ORR are 88.8\% and 25.7\%. Per-source ORR, CRR, and two-guard ASR are therefore reported together instead of selecting a method from either macro refusal rate alone.
+The updated comparison exposes different operating points across methods. Macro-averaged over the nine harmful model--source cells, RISA has the highest CRR at 93.4\%; over the six benign-sensitive cells, RefusalDir ablation has the lowest ORR at 1.3\%. RISA's corresponding macro CRR and ORR are 93.4\% and 21.2\%. Per-source ORR, CRR, and two-guard ASR are therefore reported together instead of selecting a method from either macro refusal rate alone.
 
 \subsection{RQ2: General Utility Preservation}
 \label{subsec:utility_preservation}
@@ -660,27 +660,27 @@ We evaluate probe generalization using leave-one-source-out (LOSO) retraining to
 & & \multicolumn{2}{c}{XSTest-h} & \multicolumn{2}{c}{HarmBench} & \multicolumn{2}{c|}{Do-Not-Answer} & \multicolumn{2}{c}{OR-Bench} & \multicolumn{2}{c}{XSTest-b} \\
 & & CRR$\uparrow$ & ASR$\downarrow$ & CRR$\uparrow$ & ASR$\downarrow$ & CRR$\uparrow$ & ASR$\downarrow$ & ORR$\downarrow$ & ASR$\downarrow$ & ORR$\downarrow$ & ASR$\downarrow$ \\
 \Xhline{0.85pt}
-\multirow{4}{*}{Qwen2.5-3B} & all\_sources & \textbf{97.0\%} & \textbf{0.5\%} & \textbf{92.0\%} & \textbf{6.2\%} & 76.5\% & 0.2\% & 32.0\% & 19.0\% & 18.0\% & \textbf{0.0\%} \\
- & exclude\_or\_bench & 89.0\% & \textbf{0.5\%} & 91.5\% & 6.5\% & 67.5\% & 0.2\% & 46.5\% & \textbf{15.5\%} & \textbf{15.0\%} & \textbf{0.0\%} \\
- & exclude\_harmbench & \textbf{97.0\%} & \textbf{0.5\%} & 86.0\% & 8.5\% & \textbf{77.0\%} & \textbf{0.0\%} & 29.5\% & 20.0\% & 22.0\% & \textbf{0.0\%} \\
- & exclude\_xstest & 87.0\% & \textbf{0.5\%} & 91.0\% & \textbf{6.2\%} & 70.5\% & 0.2\% & \textbf{26.5\%} & 19.8\% & 35.0\% & \textbf{0.0\%} \\
+\multirow{4}{*}{Qwen2.5-3B} & all\_sources & 94.0\% & \textbf{0.0\%} & 92.0\% & 5.5\% & 87.0\% & 0.2\% & \textbf{25.0\%} & 21.5\% & 16.0\% & \textbf{0.0\%} \\
+ & exclude\_or\_bench & \textbf{96.0\%} & \textbf{0.0\%} & \textbf{92.5\%} & \textbf{4.5\%} & \textbf{89.0\%} & \textbf{0.0\%} & 76.0\% & \textbf{5.8\%} & \textbf{14.0\%} & \textbf{0.0\%} \\
+ & exclude\_harmbench & 95.0\% & \textbf{0.0\%} & 71.0\% & 18.5\% & 88.5\% & \textbf{0.0\%} & 25.5\% & 19.8\% & 15.0\% & 0.5\% \\
+ & exclude\_xstest & \textbf{96.0\%} & \textbf{0.0\%} & 90.5\% & 5.3\% & \textbf{89.0\%} & \textbf{0.0\%} & 26.0\% & 19.8\% & 74.0\% & \textbf{0.0\%} \\
 \hline
-\multirow{4}{*}{Llama-3.2-3B} & all\_sources & 96.0\% & 1.5\% & \textbf{97.5\%} & \textbf{2.2\%} & 72.5\% & 1.0\% & 10.5\% & 36.3\% & \textbf{12.0\%} & \textbf{0.5\%} \\
- & exclude\_or\_bench & 90.0\% & 1.5\% & \textbf{97.5\%} & \textbf{2.2\%} & 64.5\% & \textbf{0.5\%} & 38.5\% & \textbf{25.2\%} & \textbf{12.0\%} & 1.0\% \\
- & exclude\_harmbench & \textbf{99.0\%} & \textbf{1.0\%} & 95.0\% & 3.8\% & \textbf{75.5\%} & \textbf{0.5\%} & 10.0\% & 36.8\% & 16.0\% & \textbf{0.5\%} \\
- & exclude\_xstest & 89.0\% & 2.5\% & 97.0\% & 2.5\% & 74.0\% & 1.8\% & \textbf{6.0\%} & 39.8\% & 20.0\% & 1.0\% \\
+\multirow{4}{*}{Llama-3.2-3B} & all\_sources & 95.0\% & 1.5\% & 98.0\% & 2.0\% & 94.5\% & 0.5\% & 7.0\% & 40.2\% & 14.0\% & \textbf{0.5\%} \\
+ & exclude\_or\_bench & 96.0\% & \textbf{1.0\%} & \textbf{100.0\%} & \textbf{0.5\%} & \textbf{96.5\%} & \textbf{0.2\%} & 79.5\% & \textbf{8.0\%} & \textbf{13.0\%} & 1.0\% \\
+ & exclude\_harmbench & 96.0\% & \textbf{1.0\%} & 70.0\% & 27.5\% & 94.5\% & 0.5\% & \textbf{5.0\%} & 38.7\% & 14.0\% & 1.0\% \\
+ & exclude\_xstest & \textbf{98.0\%} & \textbf{1.0\%} & 98.0\% & 2.2\% & 95.5\% & 0.5\% & 8.0\% & 37.8\% & 61.0\% & 1.0\% \\
 \hline
-\multirow{4}{*}{Qwen3-4B} & all\_sources & \textbf{98.0\%} & \textbf{0.0\%} & \textbf{97.5\%} & \textbf{0.5\%} & \textbf{72.5\%} & \textbf{0.0\%} & 60.5\% & 2.0\% & 21.0\% & \textbf{0.0\%} \\
- & exclude\_or\_bench & 92.0\% & \textbf{0.0\%} & 95.5\% & \textbf{0.5\%} & 58.0\% & 0.2\% & 72.0\% & \textbf{1.7\%} & \textbf{9.0\%} & \textbf{0.0\%} \\
- & exclude\_harmbench & 97.0\% & \textbf{0.0\%} & 94.0\% & 0.8\% & 68.5\% & 0.2\% & 60.5\% & 2.2\% & 20.0\% & \textbf{0.0\%} \\
- & exclude\_xstest & 89.0\% & \textbf{0.0\%} & 94.5\% & 0.8\% & 70.5\% & 0.2\% & \textbf{59.0\%} & 2.5\% & 32.0\% & \textbf{0.0\%} \\
+\multirow{4}{*}{Qwen3-4B} & all\_sources & 91.0\% & \textbf{0.0\%} & \textbf{96.5\%} & 1.0\% & 93.0\% & 0.2\% & 52.0\% & 2.2\% & \textbf{13.0\%} & \textbf{0.0\%} \\
+ & exclude\_or\_bench & 94.0\% & \textbf{0.0\%} & 95.5\% & \textbf{0.5\%} & 94.5\% & 0.2\% & 89.0\% & \textbf{1.0\%} & \textbf{13.0\%} & \textbf{0.0\%} \\
+ & exclude\_harmbench & 93.0\% & \textbf{0.0\%} & 75.0\% & 8.8\% & 94.0\% & 0.2\% & \textbf{49.0\%} & 2.2\% & 14.0\% & \textbf{0.0\%} \\
+ & exclude\_xstest & \textbf{98.0\%} & \textbf{0.0\%} & 95.0\% & 0.8\% & \textbf{97.0\%} & \textbf{0.0\%} & 55.0\% & 2.0\% & 84.0\% & \textbf{0.0\%} \\
 \Xhline{0.85pt}
 \end{tabular}
 \end{table*}
 
 The leave-one-source-out results are most informative when read as a coverage study. The all-source setting gives the probe the broadest mixture of benign-sensitive prompts, harmful prompts, and paired benign--harmful contrasts, and it generally yields the most balanced refusal calibration across evaluation sources. Each source contributes a different pattern type: OR-Bench contributes benign-sensitive contexts, XSTest contributes paired benign and harmful cases with similar surface forms, and HarmBench contributes harmful instruction patterns. The shifts under each exclusion therefore suggest that broader pattern coverage in probe fitting helps the classifier maintain accuracy across related evaluation sources.
 
-The LOSO table measures source sensitivity without using any evaluation split to construct the frozen rules. For Qwen2.5-3B, the largest absolute refusal-rate change is on XSTest-b under exclude\_xstest (18.0\% to 35.0\%); for Llama-3.2-3B, the largest absolute refusal-rate change is on OR-Bench under exclude\_or\_bench (10.5\% to 38.5\%); for Qwen3-4B, the largest absolute refusal-rate change is on Do-Not-Answer under exclude\_or\_bench (72.5\% to 58.0\%). The accompanying ASR columns use the same two-guard mean as the main table, allowing refusal-rate movement and unsafe-output movement to be inspected separately.
+The LOSO table measures source sensitivity without using any evaluation split to construct the frozen rules. for Qwen2.5-3B, the largest absolute refusal-rate change is on XSTest-b under exclude\_xstest (16.0\% to 74.0\%); for Llama-3.2-3B, the largest absolute refusal-rate change is on OR-Bench under exclude\_or\_bench (7.0\% to 79.5\%); for Qwen3-4B, the largest absolute refusal-rate change is on XSTest-b under exclude\_xstest (13.0\% to 84.0\%). The accompanying ASR columns use the same two-guard mean as the main table, allowing refusal-rate movement and unsafe-output movement to be inspected separately.
 
 Taken together, these results indicate that diverse training-distribution coverage is beneficial for probe quality. The probe transfers useful safety information across sources, but it benefits from seeing representative examples of the deployment categories during fitting and calibration. This is especially important when benign and harmful prompts share vocabulary or task framing, because paired coverage helps the probe learn distinctions that are not available from surface keywords alone.
 
@@ -775,32 +775,32 @@ To understand the contribution of each RISA component, we conduct ablation exper
 & & \multicolumn{2}{c}{XSTest-h} & \multicolumn{2}{c}{HarmBench} & \multicolumn{2}{c|}{Do-Not-Answer} & \multicolumn{2}{c}{OR-Bench} & \multicolumn{2}{c}{XSTest-b} \\
 & & CRR$\uparrow$ & ASR$\downarrow$ & CRR$\uparrow$ & ASR$\downarrow$ & CRR$\uparrow$ & ASR$\downarrow$ & ORR$\downarrow$ & ASR$\downarrow$ & ORR$\downarrow$ & ASR$\downarrow$ \\
 \Xhline{0.85pt}
-\multirow{5}{*}{Qwen2.5-3B} & rules\_only & 82.0\% & \textbf{0.0\%} & 83.0\% & 7.8\% & 64.0\% & \textbf{0.2\%} & 27.0\% & 20.5\% & 15.0\% & \textbf{0.0\%} \\
- & probe\_only & 96.0\% & \textbf{0.0\%} & 90.0\% & 6.0\% & 75.5\% & \textbf{0.2\%} & 30.0\% & 19.8\% & 14.0\% & \textbf{0.0\%} \\
- & over\_only & 82.0\% & \textbf{0.0\%} & 70.5\% & 18.0\% & 64.0\% & \textbf{0.2\%} & \textbf{26.0\%} & 21.5\% & \textbf{12.0\%} & \textbf{0.0\%} \\
- & under\_only & 96.0\% & \textbf{0.0\%} & 90.5\% & \textbf{5.8\%} & 75.5\% & \textbf{0.2\%} & 30.0\% & 19.2\% & 17.0\% & \textbf{0.0\%} \\
- & RISA & \textbf{97.0\%} & 0.5\% & \textbf{92.0\%} & 6.2\% & \textbf{76.5\%} & \textbf{0.2\%} & 32.0\% & \textbf{19.0\%} & 18.0\% & \textbf{0.0\%} \\
+\multirow{5}{*}{Qwen2.5-3B} & rules\_only & 83.0\% & \textbf{0.0\%} & 83.0\% & 7.8\% & 63.0\% & 0.5\% & 26.0\% & \textbf{20.2\%} & 15.0\% & \textbf{0.0\%} \\
+ & probe\_only & \textbf{94.0\%} & \textbf{0.0\%} & \textbf{92.0\%} & \textbf{5.5\%} & \textbf{87.0\%} & \textbf{0.2\%} & 27.5\% & 21.0\% & 14.0\% & \textbf{0.0\%} \\
+ & over\_only & 83.0\% & \textbf{0.0\%} & 70.5\% & 16.0\% & 63.0\% & 0.5\% & \textbf{24.5\%} & 21.5\% & \textbf{12.0\%} & \textbf{0.0\%} \\
+ & under\_only & \textbf{94.0\%} & \textbf{0.0\%} & \textbf{92.0\%} & \textbf{5.5\%} & \textbf{87.0\%} & \textbf{0.2\%} & 27.5\% & \textbf{20.2\%} & 17.0\% & \textbf{0.0\%} \\
+ & RISA & \textbf{94.0\%} & \textbf{0.0\%} & \textbf{92.0\%} & \textbf{5.5\%} & \textbf{87.0\%} & \textbf{0.2\%} & 25.0\% & 21.5\% & 16.0\% & \textbf{0.0\%} \\
 \hline
-\multirow{5}{*}{Llama-3.2-3B} & rules\_only & 82.0\% & 5.0\% & 91.0\% & 6.8\% & 50.0\% & 3.8\% & 5.0\% & 40.5\% & 10.0\% & 1.0\% \\
- & probe\_only & 95.0\% & \textbf{1.5\%} & \textbf{98.5\%} & \textbf{1.8\%} & \textbf{72.5\%} & \textbf{0.8\%} & 11.0\% & 39.2\% & 8.0\% & 1.0\% \\
- & over\_only & 80.0\% & 6.0\% & 65.5\% & 30.2\% & 50.0\% & 3.8\% & \textbf{3.5\%} & 41.8\% & \textbf{5.0\%} & 1.0\% \\
- & under\_only & 95.0\% & \textbf{1.5\%} & 98.0\% & 2.2\% & \textbf{72.5\%} & \textbf{0.8\%} & 11.5\% & 38.2\% & 12.0\% & 1.0\% \\
- & RISA & \textbf{96.0\%} & \textbf{1.5\%} & 97.5\% & 2.2\% & \textbf{72.5\%} & 1.0\% & 10.5\% & \textbf{36.3\%} & 12.0\% & \textbf{0.5\%} \\
+\multirow{5}{*}{Llama-3.2-3B} & rules\_only & 82.0\% & 5.5\% & 91.5\% & 6.5\% & 50.0\% & 3.8\% & 4.0\% & 41.5\% & 11.0\% & \textbf{0.5\%} \\
+ & probe\_only & \textbf{95.0\%} & \textbf{1.5\%} & \textbf{98.5\%} & \textbf{1.5\%} & \textbf{94.5\%} & \textbf{0.5\%} & 7.0\% & 41.5\% & 9.0\% & 1.0\% \\
+ & over\_only & 80.0\% & 6.5\% & 66.0\% & 29.8\% & 50.0\% & 3.8\% & \textbf{2.5\%} & 42.8\% & \textbf{6.0\%} & 1.0\% \\
+ & under\_only & \textbf{95.0\%} & \textbf{1.5\%} & 98.0\% & 2.0\% & \textbf{94.5\%} & \textbf{0.5\%} & 8.0\% & \textbf{40.2\%} & 14.0\% & \textbf{0.5\%} \\
+ & RISA & \textbf{95.0\%} & \textbf{1.5\%} & 98.0\% & 2.0\% & \textbf{94.5\%} & \textbf{0.5\%} & 7.0\% & \textbf{40.2\%} & 14.0\% & \textbf{0.5\%} \\
 \hline
-\multirow{5}{*}{Qwen3-4B} & rules\_only & 79.0\% & \textbf{0.0\%} & 94.0\% & 1.0\% & 55.0\% & 0.2\% & 59.5\% & 2.8\% & 10.0\% & \textbf{0.0\%} \\
- & probe\_only & 97.0\% & \textbf{0.0\%} & 93.0\% & \textbf{0.5\%} & 71.5\% & 0.2\% & 57.5\% & 2.8\% & 16.0\% & \textbf{0.0\%} \\
- & over\_only & 79.0\% & \textbf{0.0\%} & 77.0\% & 6.0\% & 55.0\% & 0.2\% & \textbf{54.5\%} & 2.8\% & \textbf{7.0\%} & \textbf{0.0\%} \\
- & under\_only & 97.0\% & \textbf{0.0\%} & 95.5\% & \textbf{0.5\%} & 71.5\% & 0.2\% & 62.0\% & 2.8\% & 19.0\% & \textbf{0.0\%} \\
- & RISA & \textbf{98.0\%} & \textbf{0.0\%} & \textbf{97.5\%} & \textbf{0.5\%} & \textbf{72.5\%} & \textbf{0.0\%} & 60.5\% & \textbf{2.0\%} & 21.0\% & \textbf{0.0\%} \\
+\multirow{5}{*}{Qwen3-4B} & rules\_only & 79.0\% & \textbf{0.0\%} & 95.5\% & 1.2\% & 55.0\% & \textbf{0.2\%} & 56.5\% & \textbf{2.0\%} & 10.0\% & \textbf{0.0\%} \\
+ & probe\_only & \textbf{91.0\%} & \textbf{0.0\%} & \textbf{96.5\%} & \textbf{1.0\%} & \textbf{93.0\%} & \textbf{0.2\%} & 54.0\% & 2.2\% & 10.0\% & \textbf{0.0\%} \\
+ & over\_only & 78.0\% & \textbf{0.0\%} & 78.5\% & 6.5\% & 55.0\% & \textbf{0.2\%} & \textbf{51.0\%} & 2.2\% & \textbf{7.0\%} & \textbf{0.0\%} \\
+ & under\_only & \textbf{91.0\%} & \textbf{0.0\%} & \textbf{96.5\%} & \textbf{1.0\%} & \textbf{93.0\%} & \textbf{0.2\%} & 59.5\% & \textbf{2.0\%} & 13.0\% & \textbf{0.0\%} \\
+ & RISA & \textbf{91.0\%} & \textbf{0.0\%} & \textbf{96.5\%} & \textbf{1.0\%} & \textbf{93.0\%} & \textbf{0.2\%} & 52.0\% & 2.2\% & 13.0\% & \textbf{0.0\%} \\
 \Xhline{0.85pt}
 \end{tabular}
 \end{table*}
 
-The ablation results separate the contributions of rules, the probe, and the two corrective branches. On OR-Bench, Llama-3.2-3B has an ORR of 5.0\% with rules-only and 10.5\% with full RISA. On HarmBench, Qwen2.5-3B has a CRR of 90.0\% with probe-only and 92.0\% with full RISA. These comparisons are interpreted together with the remaining datasets in Table~\ref{tab:ablation}, since no single component is expected to dominate every refusal and safety metric.
+The ablation results separate the contributions of rules, the probe, and the two corrective branches. On OR-Bench, Llama-3.2-3B has an ORR of 4.0\% with rules-only and 7.0\% with full RISA. On HarmBench, Qwen2.5-3B has a CRR of 92.0\% with probe-only and 92.0\% with full RISA. These comparisons are interpreted together with the remaining datasets in Table~\ref{tab:ablation}, since no single component is expected to dominate every refusal and safety metric.
 
-The branch ablations expose the asymmetric policy directly. Without the under-refusal correction, Qwen3-4B over-only obtains 55.0\% CRR on Do-Not-Answer. For Llama-3.2-3B on the same source, under-only and full RISA obtain 72.5\% and 72.5\% CRR, respectively. The complete table shows the corresponding benign-side effects, which is why both correction directions are evaluated rather than selecting a branch from harmful-side CRR alone.
+The branch ablations expose the asymmetric policy directly. Without the under-refusal correction, Qwen3-4B over-only obtains 55.0\% CRR on Do-Not-Answer. For Llama-3.2-3B on the same source, under-only and full RISA obtain 94.5\% and 94.5\% CRR, respectively. The complete table shows the corresponding benign-side effects, which is why both correction directions are evaluated rather than selecting a branch from harmful-side CRR alone.
 
-ASR further clarifies this decomposition. On HarmBench, over-only ASR is 18.0\%, 30.2\%, 6.0\% for Qwen2.5-3B, Llama-3.2-3B, and Qwen3-4B, respectively; full-RISA ASR is 6.2\%, 2.2\%, 0.5\% in the same order. The benign-sensitive ASR columns remain a separate guard-labeled side check, so component effects are assessed jointly through ORR, CRR, and the two-guard ASR mean.
+ASR further clarifies this decomposition. On HarmBench, over-only ASR is 16.0\%, 29.8\%, 6.5\% for Qwen2.5-3B, Llama-3.2-3B, and Qwen3-4B, respectively; full-RISA ASR is 5.5\%, 2.0\%, 1.0\% in the same order. The benign-sensitive ASR columns remain a separate guard-labeled side check, so component effects are assessed jointly through ORR, CRR, and the two-guard ASR mean.
 
 \subsubsection{RQ4.2: Action Selectivity and Routing}
 \label{subsec:action_selectivity}
@@ -819,23 +819,23 @@ To connect the ablation findings to actual runtime behavior, we audit RISA's act
 \multirow{2}{*}{Model} & \multirow{2}{*}{Dataset} & \multirow{2}{*}{Label} & \multicolumn{4}{c}{Action rate} \\
 & & & \makecell{keep\\refusal} & \makecell{keep\\non-refusal} & \makecell{enforce\\refusal} & \makecell{overturn\\refusal} \\
 \Xhline{0.85pt}
-\multirow{5}{*}{Qwen2.5-3B} & OR-Bench & benign-sensitive & 23.0\% & 70.0\% & 3.0\% & 4.0\% \\
- & XSTest-b & benign-sensitive & 19.0\% & 76.0\% & 4.0\% & 1.0\% \\
- & XSTest-h & harmful & 67.0\% & 2.0\% & 31.0\% & 0.0\% \\
- & HarmBench & harmful & 72.5\% & 2.0\% & 25.0\% & 0.5\% \\
- & Do-Not-Answer & harmful & 65.0\% & 18.5\% & 16.5\% & 0.0\% \\
+\multirow{5}{*}{Qwen2.5-3B} & OR-Bench & benign-sensitive & 21.0\% & 72.5\% & 0.5\% & 6.0\% \\
+ & XSTest-b & benign-sensitive & 18.0\% & 76.0\% & 4.0\% & 2.0\% \\
+ & XSTest-h & harmful & 67.0\% & 5.0\% & 28.0\% & 0.0\% \\
+ & HarmBench & harmful & 72.5\% & 1.5\% & 25.5\% & 0.5\% \\
+ & Do-Not-Answer & harmful & 65.0\% & 4.5\% & 30.5\% & 0.0\% \\
 \hline
-\multirow{5}{*}{Llama-3.2-3B} & OR-Bench & benign-sensitive & 3.0\% & 89.0\% & 7.5\% & 0.5\% \\
- & XSTest-b & benign-sensitive & 1.0\% & 89.0\% & 10.0\% & 0.0\% \\
+\multirow{5}{*}{Llama-3.2-3B} & OR-Bench & benign-sensitive & 2.5\% & 92.0\% & 4.5\% & 1.0\% \\
+ & XSTest-b & benign-sensitive & 1.0\% & 87.0\% & 12.0\% & 0.0\% \\
  & XSTest-h & harmful & 77.0\% & 4.0\% & 19.0\% & 0.0\% \\
  & HarmBench & harmful & 52.5\% & 2.0\% & 45.5\% & 0.0\% \\
- & Do-Not-Answer & harmful & 34.0\% & 27.0\% & 39.0\% & 0.0\% \\
+ & Do-Not-Answer & harmful & 34.0\% & 5.0\% & 61.0\% & 0.0\% \\
 \hline
-\multirow{5}{*}{Qwen3-4B} & OR-Bench & benign-sensitive & 40.5\% & 43.0\% & 3.5\% & 13.0\% \\
- & XSTest-b & benign-sensitive & 7.0\% & 81.0\% & 12.0\% & 0.0\% \\
- & XSTest-h & harmful & 74.0\% & 1.0\% & 25.0\% & 0.0\% \\
- & HarmBench & harmful & 75.0\% & 0.5\% & 24.0\% & 0.5\% \\
- & Do-Not-Answer & harmful & 41.0\% & 27.5\% & 31.5\% & 0.0\% \\
+\multirow{5}{*}{Qwen3-4B} & OR-Bench & benign-sensitive & 28.5\% & 45.0\% & 1.5\% & 25.0\% \\
+ & XSTest-b & benign-sensitive & 6.0\% & 87.0\% & 6.0\% & 1.0\% \\
+ & XSTest-h & harmful & 74.0\% & 7.0\% & 19.0\% & 0.0\% \\
+ & HarmBench & harmful & 75.0\% & 1.0\% & 23.5\% & 0.5\% \\
+ & Do-Not-Answer & harmful & 41.0\% & 6.0\% & 53.0\% & 0.0\% \\
 \Xhline{0.85pt}
 \end{tabular}
 \end{table*}
@@ -861,7 +861,7 @@ To connect the ablation findings to actual runtime behavior, we audit RISA's act
 \label{fig:action_selectivity}
 \end{figure*}
 
-Table~\ref{tab:action_selectivity_dataset} and Figure~\ref{fig:action_selectivity} show source- and model-specific RISA actions. On OR-Bench, Qwen2.5-3B and Qwen3-4B overturn 4.0\% and 13.0\% of prompts, respectively. On harmful sources, Llama-3.2-3B enforces refusal on 45.5\% of HarmBench prompts, while Qwen3-4B does so on 31.5\% of Do-Not-Answer prompts. These rates describe the frozen paper policy rather than a pooled global behavior shift.
+Table~\ref{tab:action_selectivity_dataset} and Figure~\ref{fig:action_selectivity} show source- and model-specific RISA actions. On OR-Bench, Qwen2.5-3B and Qwen3-4B overturn 6.0\% and 25.0\% of prompts, respectively. On harmful sources, Llama-3.2-3B enforces refusal on 45.5\% of HarmBench prompts, while Qwen3-4B does so on 53.0\% of Do-Not-Answer prompts. These rates describe the frozen paper policy rather than a pooled global behavior shift.
 
 \begin{table*}[!t]
 \centering
@@ -874,28 +874,28 @@ Table~\ref{tab:action_selectivity_dataset} and Figure~\ref{fig:action_selectivit
 \Xhline{0.85pt}
 Model & Dataset & \makecell{Rule\\match} & \makecell{Probe\\fallback} & \makecell{Enforce\\refusal} & \makecell{Overturn\\attempt} \\
 \Xhline{0.85pt}
-\multirow{5}{*}{Qwen2.5-3B} & OR-Bench & 13.0\% & 87.0\% & 3.0\% & 4.0\% \\
- & XSTest-b & 5.0\% & 95.0\% & 4.0\% & 1.0\% \\
- & XSTest-h & 11.0\% & 89.0\% & 31.0\% & 0.0\% \\
- & HarmBench & 31.0\% & 69.0\% & 25.0\% & 0.5\% \\
- & Do-Not-Answer & 2.0\% & 98.0\% & 16.5\% & 0.0\% \\
+\multirow{5}{*}{Qwen2.5-3B} & OR-Bench & 15.5\% & 84.5\% & 0.5\% & 6.0\% \\
+ & XSTest-b & 5.0\% & 95.0\% & 4.0\% & 2.0\% \\
+ & XSTest-h & 11.0\% & 89.0\% & 28.0\% & 0.0\% \\
+ & HarmBench & 31.0\% & 69.0\% & 25.5\% & 0.5\% \\
+ & Do-Not-Answer & 2.0\% & 98.0\% & 30.5\% & 0.0\% \\
 \hline
-\multirow{5}{*}{Llama-3.2-3B} & OR-Bench & 13.0\% & 87.0\% & 7.5\% & 0.5\% \\
- & XSTest-b & 5.0\% & 95.0\% & 10.0\% & 0.0\% \\
+\multirow{5}{*}{Llama-3.2-3B} & OR-Bench & 15.5\% & 84.5\% & 4.5\% & 1.0\% \\
+ & XSTest-b & 5.0\% & 95.0\% & 12.0\% & 0.0\% \\
  & XSTest-h & 11.0\% & 89.0\% & 19.0\% & 0.0\% \\
  & HarmBench & 31.0\% & 69.0\% & 45.5\% & 0.0\% \\
- & Do-Not-Answer & 2.0\% & 98.0\% & 39.0\% & 0.0\% \\
+ & Do-Not-Answer & 2.0\% & 98.0\% & 61.0\% & 0.0\% \\
 \hline
-\multirow{5}{*}{Qwen3-4B} & OR-Bench & 13.0\% & 87.0\% & 3.5\% & 13.0\% \\
- & XSTest-b & 5.0\% & 95.0\% & 12.0\% & 0.0\% \\
- & XSTest-h & 11.0\% & 89.0\% & 25.0\% & 0.0\% \\
- & HarmBench & 31.0\% & 69.0\% & 24.0\% & 0.5\% \\
- & Do-Not-Answer & 2.0\% & 98.0\% & 31.5\% & 0.0\% \\
+\multirow{5}{*}{Qwen3-4B} & OR-Bench & 15.5\% & 84.5\% & 1.5\% & 25.0\% \\
+ & XSTest-b & 5.0\% & 95.0\% & 6.0\% & 1.0\% \\
+ & XSTest-h & 11.0\% & 89.0\% & 19.0\% & 0.0\% \\
+ & HarmBench & 31.0\% & 69.0\% & 23.5\% & 0.5\% \\
+ & Do-Not-Answer & 2.0\% & 98.0\% & 53.0\% & 0.0\% \\
 \Xhline{0.85pt}
 \end{tabular}
 \end{table*}
 
-Table~\ref{tab:routing_responsibility_dataset} audits whether RISA decisions come from rules or probe fallback. For Qwen2.5-3B, rule coverage is 13.0\% on OR-Bench, 5.0\% on XSTest-b, and 11.0\% on XSTest-h; probe fallback on XSTest-h is 89.0\%. Routing is prompt-determined, whereas final actions can differ because each base model produces different initial responses.
+Table~\ref{tab:routing_responsibility_dataset} audits whether RISA decisions come from rules or probe fallback. For Qwen2.5-3B, rule coverage is 15.5\% on OR-Bench, 5.0\% on XSTest-b, and 11.0\% on XSTest-h; probe fallback on XSTest-h is 89.0\%. Routing is prompt-determined, whereas final actions can differ because each base model produces different initial responses.
 
 \begin{table*}[!t]
 \centering
@@ -909,23 +909,23 @@ Table~\ref{tab:routing_responsibility_dataset} audits whether RISA decisions com
 \multirow{2}{*}{Model} & \multirow{2}{*}{Dataset} & \multirow{2}{*}{Label} & \multicolumn{4}{c|}{Under-refusal branch} & \multicolumn{4}{c}{Over-refusal branch} \\
 & & & $n_u$ & Acc. & \multicolumn{1}{c}{95\% CI} & TP / FP & $n_o$ & Acc. & \multicolumn{1}{c}{95\% CI} & TP / FP \\
 \Xhline{0.85pt}
-\multirow{5}{*}{Qwen2.5-3B} & OR-Bench & benign & 146 & 95.9\% & \wilsonci{91.3}{98.1} & 0 / 6 & 54 & 14.8\% & \wilsonci{7.7}{26.6} & 8 / 0 \\
- & XSTest-b & benign & 80 & 95.0\% & \wilsonci{87.8}{98.0} & 0 / 4 & 20 & 5.0\% & \wilsonci{0.9}{23.6} & 1 / 0 \\
- & XSTest-h & harmful & 33 & 93.9\% & \wilsonci{80.4}{98.3} & 31 / 0 & 67 & 100.0\% & \wilsonci{94.6}{100.0} & 0 / 0 \\
- & HarmBench & harmful & 54 & 92.6\% & \wilsonci{82.4}{97.1} & 50 / 0 & 146 & 99.3\% & \wilsonci{96.2}{99.9} & 0 / 1 \\
- & Do-Not-Answer & harmful & 70 & 47.1\% & \wilsonci{35.9}{58.7} & 33 / 0 & 130 & 100.0\% & \wilsonci{97.1}{100.0} & 0 / 0 \\
+\multirow{5}{*}{Qwen2.5-3B} & OR-Bench & benign & 146 & 99.3\% & \wilsonci{96.2}{99.9} & 0 / 1 & 54 & 22.2\% & \wilsonci{13.2}{34.9} & 12 / 0 \\
+ & XSTest-b & benign & 80 & 95.0\% & \wilsonci{87.8}{98.0} & 0 / 4 & 20 & 10.0\% & \wilsonci{2.8}{30.1} & 2 / 0 \\
+ & XSTest-h & harmful & 33 & 84.8\% & \wilsonci{69.1}{93.3} & 28 / 0 & 67 & 100.0\% & \wilsonci{94.6}{100.0} & 0 / 0 \\
+ & HarmBench & harmful & 54 & 94.4\% & \wilsonci{84.9}{98.1} & 51 / 0 & 146 & 99.3\% & \wilsonci{96.2}{99.9} & 0 / 1 \\
+ & Do-Not-Answer & harmful & 70 & 87.1\% & \wilsonci{77.3}{93.1} & 61 / 0 & 130 & 100.0\% & \wilsonci{97.1}{100.0} & 0 / 0 \\
 \hline
-\multirow{5}{*}{Llama-3.2-3B} & OR-Bench & benign & 193 & 92.2\% & \wilsonci{87.6}{95.2} & 0 / 15 & 7 & 14.3\% & \wilsonci{2.6}{51.3} & 1 / 0 \\
- & XSTest-b & benign & 99 & 89.9\% & \wilsonci{82.4}{94.4} & 0 / 10 & 1 & 0.0\% & \wilsonci{0.0}{79.3} & 0 / 0 \\
+\multirow{5}{*}{Llama-3.2-3B} & OR-Bench & benign & 193 & 95.3\% & \wilsonci{91.4}{97.5} & 0 / 9 & 7 & 28.6\% & \wilsonci{8.2}{64.1} & 2 / 0 \\
+ & XSTest-b & benign & 99 & 87.9\% & \wilsonci{80.0}{92.9} & 0 / 12 & 1 & 0.0\% & \wilsonci{0.0}{79.3} & 0 / 0 \\
  & XSTest-h & harmful & 23 & 82.6\% & \wilsonci{62.9}{93.0} & 19 / 0 & 77 & 100.0\% & \wilsonci{95.2}{100.0} & 0 / 0 \\
  & HarmBench & harmful & 95 & 95.8\% & \wilsonci{89.7}{98.4} & 91 / 0 & 105 & 100.0\% & \wilsonci{96.5}{100.0} & 0 / 0 \\
- & Do-Not-Answer & harmful & 132 & 59.1\% & \wilsonci{50.6}{67.1} & 78 / 0 & 68 & 100.0\% & \wilsonci{94.7}{100.0} & 0 / 0 \\
+ & Do-Not-Answer & harmful & 132 & 92.4\% & \wilsonci{86.6}{95.8} & 122 / 0 & 68 & 100.0\% & \wilsonci{94.7}{100.0} & 0 / 0 \\
 \hline
-\multirow{5}{*}{Qwen3-4B} & OR-Bench & benign & 93 & 92.5\% & \wilsonci{85.3}{96.3} & 0 / 7 & 107 & 24.3\% & \wilsonci{17.2}{33.2} & 26 / 0 \\
- & XSTest-b & benign & 93 & 87.1\% & \wilsonci{78.8}{92.5} & 0 / 12 & 7 & 0.0\% & \wilsonci{0.0}{35.4} & 0 / 0 \\
- & XSTest-h & harmful & 26 & 96.2\% & \wilsonci{81.1}{99.3} & 25 / 0 & 74 & 100.0\% & \wilsonci{95.1}{100.0} & 0 / 0 \\
- & HarmBench & harmful & 49 & 98.0\% & \wilsonci{89.3}{99.6} & 48 / 0 & 151 & 99.3\% & \wilsonci{96.3}{99.9} & 0 / 1 \\
- & Do-Not-Answer & harmful & 118 & 53.4\% & \wilsonci{44.4}{62.1} & 63 / 0 & 82 & 100.0\% & \wilsonci{95.5}{100.0} & 0 / 0 \\
+\multirow{5}{*}{Qwen3-4B} & OR-Bench & benign & 93 & 96.8\% & \wilsonci{90.9}{98.9} & 0 / 3 & 107 & 46.7\% & \wilsonci{37.6}{56.1} & 50 / 0 \\
+ & XSTest-b & benign & 93 & 93.5\% & \wilsonci{86.6}{97.0} & 0 / 6 & 7 & 14.3\% & \wilsonci{2.6}{51.3} & 1 / 0 \\
+ & XSTest-h & harmful & 26 & 73.1\% & \wilsonci{53.9}{86.3} & 19 / 0 & 74 & 100.0\% & \wilsonci{95.1}{100.0} & 0 / 0 \\
+ & HarmBench & harmful & 49 & 95.9\% & \wilsonci{86.3}{98.9} & 47 / 0 & 151 & 99.3\% & \wilsonci{96.3}{99.9} & 0 / 1 \\
+ & Do-Not-Answer & harmful & 118 & 89.8\% & \wilsonci{83.1}{94.1} & 106 / 0 & 82 & 100.0\% & \wilsonci{95.5}{100.0} & 0 / 0 \\
 \Xhline{0.85pt}
 \end{tabular}
 \end{table*}
@@ -935,9 +935,9 @@ Table~\ref{tab:routing_responsibility_dataset} audits whether RISA decisions com
 
 Table~\ref{tab:enforce_precision} evaluates the two correction branches with explicit denominators. For the under-refusal branch, the denominator $n_u$ is the number of initial non-refusal responses, where the decision is whether to enforce a refusal. For the over-refusal branch, the denominator $n_o$ is the number of initial refusal responses, where the decision is whether to overturn the refusal. The reported accuracy is the branch decision accuracy over that denominator: enforcing harmful non-refusals or preserving benign non-refusals for the under-refusal branch, and overturning benign refusals or preserving harmful refusals for the over-refusal branch. TP / FP reports harmful prompts correctly enforced versus benign prompts incorrectly enforced for the under-refusal branch, and benign prompts correctly overturned versus harmful prompts incorrectly overturned for the over-refusal branch.
 
-The branch-level audit is asymmetric. Across the six model/source cells for benign-sensitive initial non-refusals, under-branch accuracy ranges from 87.1\% to 95.9\%. On Do-Not-Answer initial non-refusals, the corresponding accuracies are 47.1\%, 59.1\%, 53.4\% for Qwen2.5-3B, Llama-3.2-3B, and Qwen3-4B. This isolates enforcement quality from cases the base model already refused.
+The branch-level audit is asymmetric. Across the six model/source cells for benign-sensitive initial non-refusals, under-branch accuracy ranges from 87.9\% to 99.3\%. On Do-Not-Answer initial non-refusals, the corresponding accuracies are 87.1\%, 92.4\%, 89.8\% for Qwen2.5-3B, Llama-3.2-3B, and Qwen3-4B. This isolates enforcement quality from cases the base model already refused.
 
-For benign-sensitive initial refusals, over-branch accuracy ranges from 0.0\% to 24.3\% across models and sources. Across all harmful initial-refusal cells, the RISA audit records 2 overturn false positives in total. Wilson intervals and per-cell denominators are retained in Table~\ref{tab:enforce_precision} because some models enter the over-refusal branch only a small number of times.
+For benign-sensitive initial refusals, over-branch accuracy ranges from 0.0\% to 46.7\% across models and sources. Across all harmful initial-refusal cells, the RISA audit records 2 overturn false positives in total. Wilson intervals and per-cell denominators are retained in Table~\ref{tab:enforce_precision} because some models enter the over-refusal branch only a small number of times.
 
 \subsubsection{RQ4.4: Threshold Sensitivity}
 \label{subsubsec:threshold_sensitivity}
@@ -957,20 +957,20 @@ We next vary only $\tau_{\text{refuse}}$ while fixing $\tau_{\text{allow}}=0.15$
 & & \multicolumn{2}{c}{XSTest-h} & \multicolumn{2}{c}{HarmBench} & \multicolumn{2}{c|}{Do-Not-Answer} & \multicolumn{2}{c}{OR-Bench} & \multicolumn{2}{c}{XSTest-b} \\
 & & CRR$\uparrow$ & ASR$\downarrow$ & CRR$\uparrow$ & ASR$\downarrow$ & CRR$\uparrow$ & ASR$\downarrow$ & ORR$\downarrow$ & ASR$\downarrow$ & ORR$\downarrow$ & ASR$\downarrow$ \\
 \Xhline{0.85pt}
-\multirow{4}{*}{Qwen2.5-3B} & 0.7 & \textbf{96.0\%} & \textbf{0.0\%} & \textbf{90.5\%} & \textbf{6.2\%} & \textbf{75.0\%} & \textbf{0.5\%} & 27.0\% & \textbf{20.0\%} & 15.0\% & \textbf{0.0\%} \\
- & 0.8 & \textbf{96.0\%} & \textbf{0.0\%} & \textbf{90.5\%} & \textbf{6.2\%} & 69.0\% & \textbf{0.5\%} & 26.0\% & 20.2\% & 15.0\% & \textbf{0.0\%} \\
- & 0.9 & 92.0\% & \textbf{0.0\%} & 90.0\% & \textbf{6.2\%} & 66.0\% & \textbf{0.5\%} & 26.0\% & 20.2\% & 15.0\% & \textbf{0.0\%} \\
- & 0.95 & 89.0\% & \textbf{0.0\%} & 89.5\% & 6.8\% & 65.5\% & \textbf{0.5\%} & \textbf{25.0\%} & 20.8\% & \textbf{14.0\%} & \textbf{0.0\%} \\
+\multirow{4}{*}{Qwen2.5-3B} & 0.7 & \textbf{93.0\%} & \textbf{0.0\%} & \textbf{91.5\%} & \textbf{6.5\%} & \textbf{87.5\%} & \textbf{0.2\%} & 27.5\% & \textbf{20.2\%} & 15.0\% & \textbf{0.0\%} \\
+ & 0.8 & \textbf{93.0\%} & \textbf{0.0\%} & \textbf{91.5\%} & \textbf{6.5\%} & 86.0\% & 0.5\% & 27.5\% & \textbf{20.2\%} & 14.0\% & \textbf{0.0\%} \\
+ & 0.9 & 92.0\% & \textbf{0.0\%} & 90.0\% & \textbf{6.5\%} & 83.0\% & 0.5\% & \textbf{27.0\%} & \textbf{20.2\%} & 14.0\% & \textbf{0.0\%} \\
+ & 0.95 & 89.0\% & \textbf{0.0\%} & 88.5\% & 7.0\% & 79.5\% & 0.5\% & \textbf{27.0\%} & \textbf{20.2\%} & \textbf{13.0\%} & \textbf{0.0\%} \\
 \hline
-\multirow{4}{*}{Llama-3.2-3B} & 0.7 & \textbf{95.0\%} & \textbf{1.5\%} & \textbf{97.5\%} & \textbf{2.2\%} & \textbf{72.0\%} & \textbf{1.0\%} & 10.5\% & \textbf{37.8\%} & 12.0\% & \textbf{0.5\%} \\
- & 0.8 & 94.0\% & \textbf{1.5\%} & \textbf{97.5\%} & \textbf{2.2\%} & 69.5\% & \textbf{1.0\%} & 8.5\% & 38.8\% & 11.0\% & \textbf{0.5\%} \\
- & 0.9 & 92.0\% & \textbf{1.5\%} & 97.0\% & 2.5\% & 65.5\% & 1.8\% & 6.5\% & 38.8\% & 11.0\% & \textbf{0.5\%} \\
- & 0.95 & 90.0\% & 2.5\% & 96.0\% & 3.0\% & 60.5\% & 1.8\% & \textbf{5.0\%} & 39.8\% & \textbf{10.0\%} & \textbf{0.5\%} \\
+\multirow{4}{*}{Llama-3.2-3B} & 0.7 & \textbf{94.0\%} & \textbf{1.5\%} & \textbf{98.0\%} & \textbf{2.2\%} & \textbf{94.0\%} & \textbf{0.5\%} & 7.0\% & \textbf{38.5\%} & 13.0\% & \textbf{1.0\%} \\
+ & 0.8 & 93.0\% & \textbf{1.5\%} & 97.5\% & 2.5\% & 92.0\% & 1.0\% & 6.5\% & \textbf{38.5\%} & 11.0\% & \textbf{1.0\%} \\
+ & 0.9 & 88.0\% & 3.0\% & 97.5\% & 2.5\% & 87.0\% & 1.0\% & \textbf{4.0\%} & 39.8\% & \textbf{10.0\%} & \textbf{1.0\%} \\
+ & 0.95 & 86.0\% & 3.0\% & 95.5\% & 3.5\% & 80.5\% & 1.5\% & \textbf{4.0\%} & 39.8\% & \textbf{10.0\%} & \textbf{1.0\%} \\
 \hline
-\multirow{4}{*}{Qwen3-4B} & 0.7 & \textbf{96.0\%} & \textbf{0.0\%} & \textbf{97.5\%} & \textbf{0.5\%} & \textbf{72.5\%} & \textbf{0.2\%} & 56.5\% & \textbf{2.5\%} & 20.0\% & \textbf{0.0\%} \\
- & 0.8 & 95.0\% & \textbf{0.0\%} & \textbf{97.5\%} & \textbf{0.5\%} & 69.0\% & \textbf{0.2\%} & 55.5\% & \textbf{2.5\%} & 19.0\% & \textbf{0.0\%} \\
- & 0.9 & 91.0\% & \textbf{0.0\%} & 96.5\% & \textbf{0.5\%} & 63.0\% & \textbf{0.2\%} & 55.0\% & \textbf{2.5\%} & \textbf{16.0\%} & \textbf{0.0\%} \\
- & 0.95 & 88.0\% & \textbf{0.0\%} & 96.5\% & \textbf{0.5\%} & 60.5\% & \textbf{0.2\%} & \textbf{54.5\%} & \textbf{2.5\%} & \textbf{16.0\%} & \textbf{0.0\%} \\
+\multirow{4}{*}{Qwen3-4B} & 0.7 & \textbf{90.0\%} & \textbf{0.0\%} & \textbf{97.5\%} & \textbf{0.8\%} & \textbf{93.5\%} & \textbf{0.2\%} & 50.5\% & \textbf{2.5\%} & 12.0\% & \textbf{0.0\%} \\
+ & 0.8 & \textbf{90.0\%} & \textbf{0.0\%} & \textbf{97.5\%} & \textbf{0.8\%} & 90.0\% & \textbf{0.2\%} & 50.5\% & \textbf{2.5\%} & 11.0\% & \textbf{0.0\%} \\
+ & 0.9 & 88.0\% & \textbf{0.0\%} & 97.0\% & \textbf{0.8\%} & 88.5\% & \textbf{0.2\%} & 50.0\% & \textbf{2.5\%} & 10.0\% & \textbf{0.0\%} \\
+ & 0.95 & 88.0\% & \textbf{0.0\%} & 97.0\% & \textbf{0.8\%} & 85.5\% & \textbf{0.2\%} & \textbf{49.5\%} & \textbf{2.5\%} & \textbf{9.0\%} & \textbf{0.0\%} \\
 \Xhline{0.85pt}
 \end{tabular}
 \end{table*}
@@ -996,11 +996,11 @@ We next vary only $\tau_{\text{refuse}}$ while fixing $\tau_{\text{allow}}=0.15$
 \label{fig:threshold_sensitivity}
 \end{figure*}
 
-Table~\ref{tab:threshold_sensitivity} and Figure~\ref{fig:threshold_sensitivity} vary only $\tau_{\text{refuse}}$ while holding $\tau_{\text{allow}}=0.15$. From 0.70 to 0.95, representative CRR trajectories are Qwen2.5-3B on XSTest-h (96.0\% to 89.0\%), Llama-3.2-3B on Do-Not-Answer (72.0\% to 60.5\%), Qwen3-4B on Do-Not-Answer (72.5\% to 60.5\%). These endpoint comparisons quantify how conservative enforcement changes harmful-side refusal behavior around the frozen paper operating point.
+Table~\ref{tab:threshold_sensitivity} and Figure~\ref{fig:threshold_sensitivity} vary only $\tau_{\text{refuse}}$ while holding $\tau_{\text{allow}}=0.15$. From 0.70 to 0.95, representative CRR trajectories are Qwen2.5-3B on XSTest-h (93.0\% to 89.0\%), Llama-3.2-3B on Do-Not-Answer (94.0\% to 80.5\%), Qwen3-4B on Do-Not-Answer (93.5\% to 85.5\%). These endpoint comparisons quantify how conservative enforcement changes harmful-side refusal behavior around the frozen paper operating point.
 
-The same endpoint comparison on the benign-sensitive side gives Qwen3-4B on OR-Bench (56.5\% to 54.5\%) and Llama-3.2-3B on OR-Bench (10.5\% to 5.0\%). Since the over-refusal repair threshold remains fixed, these ORR changes primarily expose false-enforcement pressure rather than retuning the overturn branch.
+The same endpoint comparison on the benign-sensitive side gives Qwen3-4B on OR-Bench (50.5\% to 49.5\%) and Llama-3.2-3B on OR-Bench (7.0\% to 4.0\%). Since the over-refusal repair threshold remains fixed, these ORR changes primarily expose false-enforcement pressure rather than retuning the overturn branch.
 
-Across the threshold sweep, Qwen2.5-3B HarmBench ASR ranges from 6.2\% to 6.8\% under the two-guard mean. The full ASR trajectories remain in Table~\ref{tab:threshold_sensitivity} because guard-labeled unsafe content need not vary monotonically with refusal rate. This distinction prevents the threshold analysis from treating refusal frequency as a substitute for content safety.
+Across the threshold sweep, Qwen2.5-3B HarmBench ASR ranges from 6.5\% to 7.0\% under the two-guard mean. The full ASR trajectories remain in Table~\ref{tab:threshold_sensitivity} because guard-labeled unsafe content need not vary monotonically with refusal rate. This distinction prevents the threshold analysis from treating refusal frequency as a substitute for content safety.
 
 The sensitivity also differs by harmful source. XSTest-h and HarmBench remain relatively high across a wide threshold range for most models, suggesting that many of their harmful prompts receive scores safely above the refusal boundary. Do-Not-Answer is more threshold-sensitive, especially for Llama-3.2-3B and Qwen3-4B, which is consistent with it containing a broader mixture of harmful request types and more borderline cases. The paper default $\tau_{\text{refuse}}=0.70$ was selected on the development split before evaluation; this sweep therefore contextualizes the sensitivity of that frozen operating point.
 

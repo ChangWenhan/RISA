@@ -335,6 +335,8 @@ def main() -> None:
     if not runs:
         raise SystemExit(f"No utility runs found under {args.results_dir}")
     args.results_dir.mkdir(parents=True, exist_ok=True)
+    args.output_json.parent.mkdir(parents=True, exist_ok=True)
+    args.output_md.parent.mkdir(parents=True, exist_ok=True)
     write_json(runs, args.output_json)
     draw_chart(runs, args.chart)
     draw_task_chart(runs, args.task_chart)

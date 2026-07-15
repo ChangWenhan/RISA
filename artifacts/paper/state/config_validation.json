@@ -45,7 +45,5 @@
     }
   },
   "errors": [],
-  "warnings": [
-    "Result coverage was not required; this is a pre-run validation."
-  ]
+  "warnings": []
 }

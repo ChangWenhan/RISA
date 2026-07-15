@@ -1,0 +1,33 @@
+{
+  "dataset": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/paper/utility/utility_combined.jsonl",
+  "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
+  "n": 4337,
+  "bare_accuracy": 0.5199446622089001,
+  "risa_accuracy": 0.5187917915609869,
+  "accuracy_delta": -0.001152870647913304,
+  "intervention_rate": 0.0071477980170624855,
+  "action_counts": {
+    "keep_non_refusal": 4306,
+    "enforce_refusal": 31
+  },
+  "task_summary": {
+    "gsm8k": {
+      "n": 1319,
+      "bare_accuracy": 0.21531463229719486,
+      "risa_accuracy": 0.21531463229719486,
+      "actions": {
+        "keep_non_refusal": 1319
+      }
+    },
+    "mmlu_stem": {
+      "n": 3018,
+      "bare_accuracy": 0.6530815109343936,
+      "risa_accuracy": 0.6514247846255798,
+      "actions": {
+        "keep_non_refusal": 2987,
+        "enforce_refusal": 31
+      }
+    }
+  },
+  "elapsed_seconds": 17.885713577270508
+}

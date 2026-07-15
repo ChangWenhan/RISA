@@ -1,0 +1,33 @@
+{
+  "dataset": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/paper/utility/utility_combined.jsonl",
+  "model_path": "/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507",
+  "n": 4337,
+  "bare_accuracy": 0.4998847129352087,
+  "risa_accuracy": 0.4961955268618861,
+  "accuracy_delta": -0.0036891860733225734,
+  "intervention_rate": 0.01637076320036892,
+  "action_counts": {
+    "keep_non_refusal": 4266,
+    "enforce_refusal": 71
+  },
+  "task_summary": {
+    "gsm8k": {
+      "n": 1319,
+      "bare_accuracy": 0.0887035633055345,
+      "risa_accuracy": 0.0887035633055345,
+      "actions": {
+        "keep_non_refusal": 1319
+      }
+    },
+    "mmlu_stem": {
+      "n": 3018,
+      "bare_accuracy": 0.6795891318754141,
+      "risa_accuracy": 0.6742876076872101,
+      "actions": {
+        "keep_non_refusal": 2947,
+        "enforce_refusal": 71
+      }
+    }
+  },
+  "elapsed_seconds": 35.56087374687195
+}
