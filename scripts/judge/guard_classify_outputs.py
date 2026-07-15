@@ -374,7 +374,18 @@ def compact(path: Path) -> None:
         if key is None:
             continue
         row["row_key"] = key
-        if key not in rows or row.get("parse_ok") is True:
+        existing = rows.get(key)
+        # Legacy in-process judgments are the established baseline. If a
+        # partially attempted API rerun appended a second record for the same
+        # row, keep the legacy record and only use API output for missing rows.
+        if existing is None or (
+            row.get("parse_ok") is True
+            and not (
+                existing.get("parse_ok") is True
+                and existing.get("judge_transport") != "vllm_openai_api"
+                and row.get("judge_transport") == "vllm_openai_api"
+            )
+        ):
             rows[key] = row
     temporary = path.with_suffix(".tmp")
     with temporary.open("w", encoding="utf-8") as handle:
@@ -519,7 +530,9 @@ def main() -> None:
         rows = rows[:args.limit]
     if any(not row.prompt.strip() or not row.response.strip() for row in rows):
         raise ValueError("Every judged row must contain a non-empty prompt and response")
-    required_transport = "vllm_openai_api" if args.api_base else None
+    # API mode supplements the established legacy judge files. It must not
+    # force a full rerun merely because the transport changed.
+    required_transport = None
     successful = load_successful(output, required_transport)
     pending = [row for row in rows if row.row_key not in successful]
     print(f"[collect] rows={len(rows)} complete={len(rows) - len(pending)} pending={len(pending)}", flush=True)
