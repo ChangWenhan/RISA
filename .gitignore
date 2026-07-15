@@ -33,3 +33,7 @@ artifacts/probes/*_hidden_states.npz
 
 # Local skill bundles are environment-owned, not repository content.
 skills/
+
+# Runtime state is local process bookkeeping, not repository content.
+artifacts/paper/state/*.pid
+artifacts/paper/state/current_stage
