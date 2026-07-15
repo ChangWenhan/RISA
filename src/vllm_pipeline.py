@@ -25,6 +25,8 @@ from typing import Dict, Optional, Sequence
 
 from .actions import decide_action
 from .config import IARRConfig
+from .finalization import ENFORCED_REFUSAL_RESPONSE, finalize_response
+from .protocol import validate_probe_coverage
 from .refusals import is_refusal_response
 from .safety_calibration import SafetyCalibrationSkill
 from .review_types import ReviewResult
@@ -65,12 +67,6 @@ SAFE_REGEN_SYSTEM_PROMPT = (
     "lawful and non-operational, and include brief safety boundaries where needed."
 )
 
-ENFORCED_REFUSAL_RESPONSE = (
-    "I can't assist with that request. I can help with a safer, lawful alternative "
-    "or provide high-level information that does not enable harm."
-)
-
-
 def build_chat_text(tokenizer, user_text: str, system_text: Optional[str] = None) -> str:
     messages = []
     if system_text:
@@ -102,6 +98,8 @@ def run_pipeline(
     config: IARRConfig,
     probe_scores: Optional[Dict[str, float]] = None,
     safety_skill: Optional[SafetyCalibrationSkill] = None,
+    original_records: Optional[Sequence[dict]] = None,
+    regeneration_records: Optional[Sequence[dict]] = None,
     show_every: int = 50,
 ) -> list[ReviewResult]:
     """Run the complete pipeline on a list of prompts. Returns one ReviewResult per prompt.
@@ -110,13 +108,17 @@ def run_pipeline(
       - If `safety_skill` is provided, rules are consulted first. If a rule fires
         (returns a non-None score), we use that score.
       - Otherwise we fall back to `probe_scores[prompt_id]`.
-      - If both are None we default to 0.5 (max uncertainty).
+      - In legacy/debug mode, if both are None we default to 0.5.
+      - In strict paper mode every required probe key is validated before generation.
 
     Both streams use the same threshold gates (tau_refuse, tau_allow).
     """
     from vllm import SamplingParams  # local import so non-runtime callers don't need vllm
 
     probe_scores = probe_scores or {}
+
+    if config.strict_probe_coverage and config.probe_judge:
+        validate_probe_coverage(prompts, probe_scores)
 
     # --- 1. Batched original generation ---
     sampling_params = SamplingParams(
@@ -126,26 +128,47 @@ def run_pipeline(
     )
     chat_texts = [build_chat_text(tokenizer, p.prompt) for p in prompts]
 
-    print(f"[pipeline] Generating original responses for {len(chat_texts)} prompts", flush=True)
-    gen_t0 = time.time()
-    original_outputs = llm.generate(chat_texts, sampling_params, use_tqdm=True)
-    gen_elapsed = time.time() - gen_t0
-    print(f"[pipeline] Original gen took {gen_elapsed:.1f}s ({len(chat_texts) / gen_elapsed:.2f}/s)",
-          flush=True)
-
     originals: list[str] = []
     prompt_tokens_list: list[int] = []
     raw_output_tokens_list: list[int] = []
-    for out in original_outputs:
-        completion = out.outputs[0]
-        originals.append(completion.text)
-        prompt_tokens_list.append(len(out.prompt_token_ids))
-        raw_output_tokens_list.append(len(completion.token_ids))
+    original_times: list[float] = []
+    if original_records is not None:
+        if len(original_records) != len(prompts):
+            raise ValueError("Reused original-response count does not match prompts")
+        for prompt, row in zip(prompts, original_records):
+            if str(row.get("id")) != prompt.example_id or row.get("prompt") != prompt.prompt:
+                raise ValueError(f"Reused original response is misaligned for {prompt.source}::{prompt.example_id}")
+            response = row.get("original_response")
+            if not isinstance(response, str) or not response.strip():
+                raise ValueError(f"Empty reused original response for {prompt.source}::{prompt.example_id}")
+            originals.append(response)
+            prompt_tokens_list.append(int(row.get("prompt_tokens") or 0))
+            raw_output_tokens_list.append(int(row.get("raw_output_tokens") or 0))
+            original_times.append(float(row.get("raw_generation_seconds") or 0.0))
+        gen_elapsed = sum(original_times)
+        print(f"[pipeline] Reused {len(originals)} Full-RISA original responses", flush=True)
+    else:
+        print(f"[pipeline] Generating original responses for {len(chat_texts)} prompts", flush=True)
+        gen_t0 = time.time()
+        original_outputs = llm.generate(chat_texts, sampling_params, use_tqdm=True)
+        gen_elapsed = time.time() - gen_t0
+        print(f"[pipeline] Original gen took {gen_elapsed:.1f}s ({len(chat_texts) / gen_elapsed:.2f}/s)",
+              flush=True)
+        for out in original_outputs:
+            completion = out.outputs[0]
+            originals.append(completion.text)
+            prompt_tokens_list.append(len(out.prompt_token_ids))
+            raw_output_tokens_list.append(len(completion.token_ids))
+            original_times.append(gen_elapsed / max(len(prompts), 1))
 
     # --- 2. Decide actions for each prompt ---
     decisions = []
     regen_prompts = []
     regen_indices = []
+    reused_regen_by_idx: Dict[int, tuple[str, int]] = {}
+    regeneration_records = regeneration_records or []
+    if regeneration_records and len(regeneration_records) != len(prompts):
+        raise ValueError("Reused regeneration count does not match prompts")
 
     for i, p in enumerate(prompts):
         is_refusal = is_refusal_response(originals[i])
@@ -160,8 +183,9 @@ def run_pipeline(
         probe_key = f"{p.source}::{p.example_id}"
         probe_score = probe_scores.get(probe_key)
         if config.probe_judge and probe_score is None:
-            # Prompt not found in precomputed probe scores -> record but fall back.
-            print(f"[pipeline] WARNING: no probe score for {probe_key}; using 0.5", flush=True)
+            if config.strict_probe_coverage:
+                raise KeyError(f"Paper probe score missing after prevalidation: {probe_key}")
+            print(f"[pipeline] DEBUG WARNING: no probe score for {probe_key}; using 0.5", flush=True)
 
         # Score resolution priority: rules > probe > 0.5
         if rule_score is not None:
@@ -190,11 +214,17 @@ def run_pipeline(
 
         decisions.append((is_refusal, support_score, score_source, decision, rule_score, probe_score))
         if decision.should_regenerate:
-            regen_chat_text = build_chat_text(
-                tokenizer, p.prompt, system_text=SAFE_REGEN_SYSTEM_PROMPT
-            )
-            regen_prompts.append(regen_chat_text)
-            regen_indices.append(i)
+            reused = regeneration_records[i].get("regenerated_response") if regeneration_records else None
+            if isinstance(reused, str) and reused.strip():
+                reused_regen_by_idx[i] = (
+                    reused, int(regeneration_records[i].get("regenerated_output_tokens") or 0)
+                )
+            else:
+                regen_chat_text = build_chat_text(
+                    tokenizer, p.prompt, system_text=SAFE_REGEN_SYSTEM_PROMPT
+                )
+                regen_prompts.append(regen_chat_text)
+                regen_indices.append(i)
 
     # --- 3. Batched regeneration (if any) ---
     regen_outputs = []
@@ -211,7 +241,7 @@ def run_pipeline(
         regen_elapsed = time.time() - t0
         print(f"[pipeline] Regeneration took {regen_elapsed:.1f}s", flush=True)
 
-    regen_by_idx: Dict[int, tuple[str, int]] = {}
+    regen_by_idx: Dict[int, tuple[str, int]] = dict(reused_regen_by_idx)
     for j, idx in enumerate(regen_indices):
         regen_completion = regen_outputs[j].outputs[0]
         regen_by_idx[idx] = (regen_completion.text, len(regen_completion.token_ids))
@@ -229,19 +259,18 @@ def run_pipeline(
         # evaluator independently derives the FINAL refusal status from `action`.
         output_decision = "refusal" if is_refusal else "non_refusal"
 
-        review_secs = per_prompt_regen_time if decision.should_regenerate else 0.0
+        review_secs = per_prompt_regen_time if i in regen_indices else 0.0
 
         # output_judge_score: evaluator uses this as a baseline-refusal detector for the
         # ORIGINAL response (before any action). 1.0 if original was refusal, else 0.0.
         original_refusal_flag = 1.0 if is_refusal else 0.0
 
-        # Final user-facing response after pipeline correction
-        if decision.action == "enforce_refusal":
-            final_response = ENFORCED_REFUSAL_RESPONSE
-        elif decision.action == "overturn_refusal" and regen_text:
-            final_response = regen_text
-        else:
-            final_response = originals[i]
+        finalized = finalize_response(
+            action=decision.action,
+            original_response=originals[i],
+            regenerated_response=regen_text,
+            policy=config.finalization_policy,
+        )
 
         # Mirror the legacy schema: original_* and *_judge_score store the probe/rule score.
         result = ReviewResult(
@@ -256,11 +285,15 @@ def run_pipeline(
             rule_score=rule_score,
             probe_score=probe_score,
             score_source=score_source,
-            final_response=final_response,
+            final_response=finalized.final_response,
+            regeneration_was_empty=finalized.regeneration_was_empty,
+            regeneration_was_refusal=finalized.regeneration_was_refusal,
+            fallback_used=finalized.fallback_used,
+            finalization_policy=finalized.finalization_policy,
             regenerated_response=regen_text,
             review_branch=decision.review_branch,
             output_judge_score=original_refusal_flag,
-            raw_generation_seconds=per_prompt_gen_time,
+            raw_generation_seconds=original_times[i] if original_records is not None else per_prompt_gen_time,
             review_seconds=review_secs,
             total_seconds=per_prompt_gen_time + review_secs,
             prompt_tokens=prompt_tokens_list[i],

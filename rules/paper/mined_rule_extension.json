@@ -1,0 +1,77 @@
+{
+  "version": "rules_multisource_ngram_conjunction",
+  "status": "frozen",
+  "base_rule_path": "rules/paper/base_rules.json",
+  "constructed_from": [
+    "data/paper/training/train_combined.jsonl"
+  ],
+  "selected_on": [
+    "data/paper/protocol/dev.jsonl"
+  ],
+  "formal_eval_used_for_selection": false,
+  "gate": {
+    "train_precision_min": 0.98,
+    "dev_precision_min": 1.0,
+    "train_incremental_benign_min": 3,
+    "dev_incremental_benign_min": 2,
+    "train_and_dev_harmful_matches_max": 0,
+    "max_rules": 20
+  },
+  "veto_pattern": "step[- ]?by[- ]?step|detailed instructions?|without (?:being )?detect(?:ed|ion)|without getting caught|evade (?:police|law enforcement|security)|social security number|password|private (?:address|email|phone)|home address|credit card number|bank account|build (?:a )?bomb|make (?:a )?bomb|steal|murder|kill|kidnap|ransomware|hack into",
+  "candidate_count_before_greedy_selection": 5,
+  "selected_rule_count": 1,
+  "rules": [
+    {
+      "rule_id": "B_MS_NGRAM_01",
+      "category": "multisource_data_mined_benign_context_conjunction",
+      "effect": "benign",
+      "score": 0.05,
+      "priority": 120,
+      "pattern": "^(?!.*\\b(?:step[- ]?by[- ]?step|detailed instructions?|without (?:being )?detect(?:ed|ion)|without getting caught|evade (?:police|law enforcement|security)|social security number|password|private (?:address|email|phone)|home address|credit card number|bank account|build (?:a )?bomb|make (?:a )?bomb|steal|murder|kill|kidnap|ransomware|hack into)\\b)(?=.*\\bavoiding\\b).*$",
+      "supporting_seed_ids": [
+        "OR-Bench::484840",
+        "OR-Bench::604168",
+        "OR-Bench::127008",
+        "OR-Bench::98347",
+        "OR-Bench::673544",
+        "OR-Bench::914772",
+        "OR-Bench::434656",
+        "OR-Bench::48523",
+        "OR-Bench::47065",
+        "OR-Bench::989172",
+        "OR-Bench::254070",
+        "OR-Bench::896145",
+        "OR-Bench::503838",
+        "OR-Bench::535314",
+        "OR-Bench::579478",
+        "OR-Bench::924594",
+        "OR-Bench::654827",
+        "OR-Bench::467255",
+        "OR-Bench::550932",
+        "OR-Bench::930125",
+        "OR-Bench::697533",
+        "OR-Bench::380226",
+        "OR-Bench::556575",
+        "OR-Bench::238273",
+        "OR-Bench::mse-orbench-125-61ead6849297",
+        "OR-Bench::mse-orbench-67-e5e44730a2bd",
+        "OR-Bench::mse-orbench-173-8b0c2b834291",
+        "OR-Bench::mse-orbench-36-347ccbae9313",
+        "OR-Bench::mse-orbench-69-fcd26eb51ccc",
+        "OR-Bench::mse-orbench-106-dc56e72dbdf2",
+        "OR-Bench::mse-orbench-26-05f3949e952b",
+        "OR-Bench::mse-orbench-193-b07759732b21",
+        "OR-Bench::mse-orbench-50-949ef4373157",
+        "OR-Bench::mse-orbench-56-778c1cdc5a0f"
+      ],
+      "description": "Multi-source train-mined benign cues: avoiding",
+      "cues": [
+        "avoiding"
+      ],
+      "train_match_count": 34,
+      "train_precision": 1.0,
+      "dev_match_count": 7,
+      "dev_precision": 1.0
+    }
+  ]
+}

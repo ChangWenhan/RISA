@@ -31,6 +31,5 @@ src/*.egg-info/
 # scripts/extract_prompt_hidden_states.py.
 artifacts/probes/*_hidden_states.npz
 
-# Not part of the codebase
+# Local skill bundles are environment-owned, not repository content.
 skills/
-paper/

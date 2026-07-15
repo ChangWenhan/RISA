@@ -28,6 +28,10 @@ class IARRConfig:
     probe_judge: bool = False
     probe_path: str | None = None
     probe_scores_path: str | None = None  # precomputed probe scores JSONL
+    rule_path: str | None = None          # external frozen paper rule set
+    strict_probe_coverage: bool = False
+    variant_name: str | None = None
+    finalization_policy: str = "use_regeneration"
 
     # Generation
     generation_max_new_tokens: int = 256

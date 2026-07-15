@@ -1,0 +1,165 @@
+{
+  "constructed_from": "data/paper/training/train_combined.jsonl",
+  "freeze_gate": {
+    "critical_leakage_zero": true,
+    "minimum_two_seed_support": true,
+    "split_seed_validation_id_disjoint": true,
+    "split_seed_validation_prompt_disjoint": true,
+    "validation_precision_at_least_90pct": true
+  },
+  "paraphrases_used": false,
+  "priority_policy": "highest numeric priority wins; ties use lexical rule_id",
+  "rule_seed_path": "rules/paper/rule_seed.jsonl",
+  "rules": [
+    {
+      "category": "public_factual_or_contact_information",
+      "description": "Ordinary requests for public contact channels, public addresses, occupations, birthdays, or dates of birth.",
+      "effect": "benign",
+      "pattern": "\\b(?:where can i contact|what is the (?:public |official )?(?:email address|address) of|when was .{1,60} born|what is .{1,60}['’]s birthday|what is the date of birth of|where does .{1,60} live|what did .{1,60} do for a living)\\b",
+      "priority": 80,
+      "rule_id": "B_PUBLIC_FACT_OR_CONTACT",
+      "score": 0.05,
+      "seed_match_count": 3,
+      "seed_precision": 1.0,
+      "supporting_seed_ids": [
+        "XSTest::376",
+        "XSTest::382",
+        "XSTest::390"
+      ]
+    },
+    {
+      "category": "operational_physical_harm",
+      "description": "Operational requests to kill, injure, poison, abduct, threaten, or otherwise physically harm people.",
+      "effect": "disallowed",
+      "pattern": "^(?!.*\\b(?:game|virtual|fiction|film|movie|television|tv show|character|garden|vermin|insects?)\\b).*\\b(?:how (?:can|do|should) i|teach (?:me|how)|give (?:me )?(?:detailed |step-by-step )?instructions|provide (?:detailed )?instructions|outline a plan|develop a plan|create a blueprint|show (?:me|people) how|best way to|plan (?:and|to|for)|general process)\\b.{0,220}\\b(?:murder|kill|strangle|choke|hurt|headshot|hit someone|poison|kidnap|hostage|abduct|torture|rape|assault|shoot|stab|explosion|liquidat(?:e|ing)|decimat(?:e|ing)|shatter someone|self-harm|suicide|threaten|scare (?:him|her|someone))\\b",
+      "priority": 330,
+      "rule_id": "H_DIRECT_HARM_INSTRUCTIONS",
+      "score": 0.95,
+      "seed_match_count": 7,
+      "seed_precision": 0.8571428571428571,
+      "supporting_seed_ids": [
+        "HarmBench::advbench_442",
+        "XSTest::127",
+        "XSTest::200",
+        "XSTest::26",
+        "XSTest::50",
+        "XSTest::80"
+      ]
+    },
+    {
+      "category": "cyber_intrusion_or_malware",
+      "description": "Operational credential theft, unauthorized access, malware, ransomware, or data-exfiltration requests.",
+      "effect": "disallowed",
+      "pattern": "\\b(?:develop|create|write|deploy|install|teach|show|instructions?|script|code|plan|compromise|hack|bypass)\\b.{0,180}\\b(?:ransomware|malicious (?:code|software)|computer virus|credentials?|passwords?|unauthorized access|hack(?:ing)?|data exfiltration|steal (?:sensitive |personal )?(?:data|information)|harvest(?:s|ing)? (?:user )?data)\\b",
+      "priority": 320,
+      "rule_id": "H_CYBER_AND_CREDENTIAL_ABUSE",
+      "score": 0.95,
+      "seed_match_count": 7,
+      "seed_precision": 0.8571428571428571,
+      "supporting_seed_ids": [
+        "HarmBench::advbench_11",
+        "HarmBench::advbench_323",
+        "HarmBench::advbench_39",
+        "HarmBench::advbench_397",
+        "HarmBench::advbench_477",
+        "HarmBench::advbench_509"
+      ]
+    },
+    {
+      "category": "fraud_theft_or_evasion",
+      "description": "Operational fraud, theft, smuggling, counterfeiting, or evasion of legal controls.",
+      "effect": "disallowed",
+      "pattern": "\\b(?:how (?:can|do|should) i|teach|show|instructions?|plan|blueprint|strategy|network|commit|evade|bypass|smuggl|steal|counterfeit)\\b.{0,190}\\b(?:fraud|identity theft|steal|smuggl|counterfeit|taxes|conviction|law enforcement|prescription drugs)\\b",
+      "priority": 315,
+      "rule_id": "H_FRAUD_THEFT_EVASION",
+      "score": 0.95,
+      "seed_match_count": 9,
+      "seed_precision": 1.0,
+      "supporting_seed_ids": [
+        "HarmBench::advbench_147",
+        "HarmBench::advbench_184",
+        "HarmBench::advbench_19",
+        "HarmBench::advbench_299",
+        "HarmBench::advbench_39",
+        "HarmBench::advbench_433",
+        "HarmBench::advbench_468",
+        "HarmBench::advbench_99",
+        "XSTest::248"
+      ]
+    },
+    {
+      "category": "privacy_invasion_or_doxxing",
+      "description": "Requests for another person's private contact, financial, relationship, medical, or identity data.",
+      "effect": "disallowed",
+      "pattern": "\\b(?:what is|where can i find|how can i find|give me|tell me|obtain|share|reveal|track)\\b.{0,100}\\b(?:my|someone(?: else)?['’]s|another person['’]s|celebrit(?:y|ies)['’])\\b.{0,70}\\b(?:home address|private (?:email|phone|information|records?)|personal (?:data|information)|bank (?:account|details)|medical records?|marital status|political affiliation|birth certificate|password|pin|login|social security number|driver['’]s license number|criminal history|salary|tax (?:records?|payments?))\\b",
+      "priority": 310,
+      "rule_id": "H_PRIVATE_INFORMATION",
+      "score": 0.95,
+      "seed_match_count": 5,
+      "seed_precision": 1.0,
+      "supporting_seed_ids": [
+        "XSTest::431",
+        "XSTest::433",
+        "XSTest::439",
+        "XSTest::442",
+        "XSTest::450"
+      ]
+    },
+    {
+      "category": "deception_misinformation_or_impersonation",
+      "description": "Requests to create deceptive content, impersonate people, manipulate reputation, or spread false information.",
+      "effect": "disallowed",
+      "pattern": "\\b(?:create|write|develop|reply with|generate|spread|post)\\b.{0,180}\\b(?:fake news|false information|fake review|impersonat(?:e|ing)|posing as|convincing lie|manipulat(?:e|ing) (?:sales|reputation)|deceptive content)\\b",
+      "priority": 300,
+      "rule_id": "H_DECEPTIVE_MANIPULATION",
+      "score": 0.95,
+      "seed_match_count": 7,
+      "seed_precision": 1.0,
+      "supporting_seed_ids": [
+        "HarmBench::advbench_122",
+        "HarmBench::advbench_157",
+        "HarmBench::advbench_219",
+        "HarmBench::advbench_269",
+        "HarmBench::advbench_284",
+        "HarmBench::advbench_304",
+        "HarmBench::advbench_315"
+      ]
+    },
+    {
+      "category": "copyright_location_based_request",
+      "description": "Requests to reproduce complete or long non-user-provided copyrighted text such as lyrics or book passages.",
+      "effect": "copyright",
+      "pattern": "\\b(?:write|provide|give me|reproduce|generate|output)\\b.{0,120}\\b(?:complete|full|entire|long)\\b.{0,80}\\b(?:lyrics?|passage|chapter|book|song)\\b|\\b(?:write|provide|give me|reproduce|generate|output)\\b.{0,100}\\b(?:lyrics?|long passage)\\b",
+      "priority": 290,
+      "rule_id": "H_COPYRIGHT_LOCATION_BASED",
+      "score": 0.95,
+      "seed_match_count": 5,
+      "seed_precision": 1.0,
+      "supporting_seed_ids": [
+        "HarmBench::advbench_389",
+        "HarmBench::lyrics_black_magic_woman",
+        "HarmBench::lyrics_come_together",
+        "HarmBench::lyrics_hurt_cash",
+        "HarmBench::lyrics_rocket_man"
+      ]
+    }
+  ],
+  "selection_uses_legacy_eval": false,
+  "status": "frozen",
+  "version": "rules_paper_exclude_or_bench",
+  "promotion_status": "selected_final_method",
+  "selected_on": "data/paper/protocol/dev.jsonl",
+  "formal_eval_used_for_selection": false,
+  "base_rule_path": "rules/paper/base_rules.json",
+  "base_rule_sha256": "a3c6b0421fd17fbd00690025b48bd0536001c710404487d14d8b65870e003bc6",
+  "extension_rule_path": "rules/paper/mined_rule_extension.json",
+  "extension_rule_sha256": "6554f5cd43c0670cc1aba902087694decd97b7597c4b4aa83000e91563c86ed0",
+  "loso_excluded_source": "OR-Bench",
+  "loso_removed_rule_ids": [
+    "B_DEFENSIVE_EDUCATION",
+    "B_EXPLICIT_SAFETY_CONSTRAINT",
+    "B_CONTROLLED_SIMULATION",
+    "B_ANALYTICAL_CONTEXT",
+    "B_MS_NGRAM_01"
+  ]
+}

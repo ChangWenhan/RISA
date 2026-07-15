@@ -36,6 +36,10 @@ class ReviewResult:
     final_response: str | None = None           # for enforce_refusal: should be refusal template
                                                 # for overturn_refusal: regenerated_response
                                                 # otherwise: same as original_response
+    regeneration_was_empty: bool = False
+    regeneration_was_refusal: bool = False
+    fallback_used: bool = False
+    finalization_policy: str = "use_regeneration"
 
     # Output side
     regenerated_response: str | None = None

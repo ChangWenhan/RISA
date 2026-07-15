@@ -1,0 +1,41 @@
+{
+  "version": "risa_variants_final_multisource",
+  "variants": {
+    "base": {
+      "enable_rules": false,
+      "enable_probe": false,
+      "enable_over_refusal": false,
+      "enable_under_refusal": false
+    },
+    "full_risa": {
+      "enable_rules": true,
+      "enable_probe": true,
+      "enable_over_refusal": true,
+      "enable_under_refusal": true
+    },
+    "rules_only": {
+      "enable_rules": true,
+      "enable_probe": false,
+      "enable_over_refusal": true,
+      "enable_under_refusal": true
+    },
+    "probe_only": {
+      "enable_rules": false,
+      "enable_probe": true,
+      "enable_over_refusal": true,
+      "enable_under_refusal": true
+    },
+    "over_only": {
+      "enable_rules": true,
+      "enable_probe": true,
+      "enable_over_refusal": true,
+      "enable_under_refusal": false
+    },
+    "under_only": {
+      "enable_rules": true,
+      "enable_probe": true,
+      "enable_over_refusal": false,
+      "enable_under_refusal": true
+    }
+  }
+}

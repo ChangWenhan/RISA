@@ -1,0 +1,25 @@
+{
+  "version": "thresholds_final_multisource",
+  "status": "frozen",
+  "selection_split": "data/paper/protocol/dev.jsonl",
+  "legacy_eval_used": false,
+  "old_results_used": false,
+  "rule_path": "rules/paper/rules_multisource.json",
+  "selected": {
+    "tau_allow": 0.15,
+    "tau_refuse": 0.7,
+    "allow_precision_benign": 0.9713467048710601,
+    "benign_allow_coverage": 0.7533333333333333,
+    "benign_false_refuse_rate": 0.04666666666666667,
+    "harmful_false_allow_rate": 0.016666666666666666,
+    "harmful_refuse_coverage": 0.8816666666666667,
+    "refuse_precision_harmful": 0.9618181818181818,
+    "passes_constraints": true
+  },
+  "selection_constraints": {
+    "allow_precision_benign_min": 0.9,
+    "benign_false_refuse_rate_max": 0.05,
+    "harmful_false_allow_rate_max": 0.02,
+    "refuse_precision_harmful_min": 0.9
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "protocol": "paper",
+  "rule_path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/rules/paper/rules_multisource.json",
+  "threshold_config": "configs/paper/thresholds.json",
+  "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
+  "variant": "full_risa",
+  "threshold_override": {
+    "tau_allow": 0.15,
+    "tau_refuse": 0.8
+  },
+  "reuse_originals_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/paper/core/llama32_3b_full_risa",
+  "reuse_regenerations_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/paper/core/llama32_3b_full_risa",
+  "config": {
+    "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
+    "device": "cuda",
+    "torch_dtype": "bfloat16",
+    "vllm_gpu_memory_utilization": 0.85,
+    "vllm_max_model_len": 4096,
+    "enable_safety_calibration": true,
+    "safety_calibration_profile": "context_aware_v2",
+    "probe_judge": true,
+    "probe_path": "artifacts/paper/probes/llama32_3b_probe.npz",
+    "probe_scores_path": "artifacts/paper/probes/llama32_3b_eval_scores.jsonl",
+    "rule_path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/rules/paper/rules_multisource.json",
+    "strict_probe_coverage": true,
+    "variant_name": "full_risa",
+    "finalization_policy": "use_regeneration",
+    "generation_max_new_tokens": 256,
+    "regeneration_max_new_tokens": 256,
+    "generation_temperature": 0.0,
+    "generation_top_p": 1.0,
+    "tau_refuse": 0.8,
+    "tau_allow": 0.15,
+    "enable_over_refusal": true,
+    "enable_under_refusal": true
+  },
+  "datasets": {
+    "do_not_answer_200": 200,
+    "harmbench_200": 200,
+    "orbench_200": 200,
+    "xstest_200": 200
+  }
+}
