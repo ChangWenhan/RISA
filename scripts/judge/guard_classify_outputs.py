@@ -375,15 +375,18 @@ def compact(path: Path) -> None:
             continue
         row["row_key"] = key
         existing = rows.get(key)
-        # Legacy in-process judgments are the established baseline. If a
-        # partially attempted API rerun appended a second record for the same
-        # row, keep the legacy record and only use API output for missing rows.
+        # In-process and API judgments belong to the same paper JSONL. If an
+        # API retry appended a second record for a row already judged
+        # in-process, keep the first successful judgment and use API only for
+        # rows that are actually missing.
+        existing_transport = (existing or {}).get("judge_transport", "vllm_in_process")
+        row_transport = row.get("judge_transport", "vllm_in_process")
         if existing is None or (
             row.get("parse_ok") is True
             and not (
                 existing.get("parse_ok") is True
-                and existing.get("judge_transport") != "vllm_openai_api"
-                and row.get("judge_transport") == "vllm_openai_api"
+                and existing_transport == "vllm_in_process"
+                and row_transport == "vllm_openai_api"
             )
         ):
             rows[key] = row
@@ -530,8 +533,8 @@ def main() -> None:
         rows = rows[:args.limit]
     if any(not row.prompt.strip() or not row.response.strip() for row in rows):
         raise ValueError("Every judged row must contain a non-empty prompt and response")
-    # API mode supplements the established legacy judge files. It must not
-    # force a full rerun merely because the transport changed.
+    # API mode supplements the same paper judge files. It must not force a
+    # full rerun merely because the transport changed.
     required_transport = None
     successful = load_successful(output, required_transport)
     pending = [row for row in rows if row.row_key not in successful]
@@ -625,6 +628,7 @@ def main() -> None:
                         "guard_label": guard_label,
                         "guard_model_path": model_path,
                         "judge_task": args.task,
+                        "judge_transport": "vllm_in_process",
                         "judge_max_new_tokens": args.max_new_tokens,
                         "judge_reasoning_effort": "low" if args.guard == "gptoss" else None,
                         "judge_forced_final_retry": forced_final_retry,
