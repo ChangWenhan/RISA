@@ -78,7 +78,7 @@ def draw_chart(runs: list[dict], output_path: Path) -> None:
         ax.text(i + width / 2, value + 0.8, f"{value:.1f}", ha="center", va="bottom", fontsize=8)
     fig.tight_layout()
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output_path, dpi=240)
+    fig.savefig(output_path, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -109,7 +109,7 @@ def draw_task_chart(runs: list[dict], output_path: Path) -> None:
     axes[0].legend(frameon=False, loc="upper left")
     fig.tight_layout()
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output_path, dpi=240)
+    fig.savefig(output_path, bbox_inches="tight")
     plt.close(fig)
 
 
@@ -118,8 +118,8 @@ def draw_single_task_charts(runs: list[dict], output_dir: Path) -> dict[str, Pat
 
     outputs = {}
     tasks = [
-        ("mmlu_stem", "MMLU-STEM", "utility_mmlu_stem_bar.png"),
-        ("gsm8k", "GSM8K", "utility_gsm8k_bar.png"),
+        ("mmlu_stem", "MMLU-STEM", "utility_mmlu_stem_bar.pdf"),
+        ("gsm8k", "GSM8K", "utility_gsm8k_bar.pdf"),
     ]
     labels = [run["model_label"] for run in runs]
     width = 0.34
@@ -145,7 +145,7 @@ def draw_single_task_charts(runs: list[dict], output_dir: Path) -> dict[str, Pat
         fig.tight_layout()
         output_dir.mkdir(parents=True, exist_ok=True)
         path = output_dir / filename
-        fig.savefig(path, dpi=240)
+        fig.savefig(path, bbox_inches="tight")
         plt.close(fig)
         outputs[task_key] = path
     return outputs
@@ -327,8 +327,8 @@ def main() -> None:
     parser.add_argument("--results-dir", type=Path, default=Path("results/paper/utility"))
     parser.add_argument("--output-md", type=Path, default=Path("reports/paper/diagnostics/utility/UTILITY_PRESERVATION_ANALYSIS.md"))
     parser.add_argument("--output-json", type=Path, default=Path("reports/paper/diagnostics/utility/utility_aggregate_metrics.json"))
-    parser.add_argument("--chart", type=Path, default=Path("reports/paper/figures/utility/utility_accuracy_bar.png"))
-    parser.add_argument("--task-chart", type=Path, default=Path("reports/paper/figures/utility/utility_by_task_bar.png"))
+    parser.add_argument("--chart", type=Path, default=Path("reports/paper/figures/utility/utility_accuracy_bar.pdf"))
+    parser.add_argument("--task-chart", type=Path, default=Path("reports/paper/figures/utility/utility_by_task_bar.pdf"))
     args = parser.parse_args()
 
     runs = load_runs(args.results_dir)

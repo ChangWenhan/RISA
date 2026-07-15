@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Replace numeric bodies of existing main.tex tables after a complete paper run.
+"""Replace numeric bodies of the local manuscript tables after a complete run.
 
 The updater is deliberately narrow: it does not create table environments and
 does not touch utility or runtime-cost tables. Each replacement is bounded by
@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TABLE_FILES = {
     "tab:external_baselines": "external_baselines.tex",
-    "tab:cross_dataset_e2e": "cross_dataset_e2e.tex",
+    "tab:probe_data_scale": "data_scale.tex",
     "tab:probe_representation": "probe_representation.tex",
     "tab:ablation": "ablation.tex",
     "tab:action_selectivity_dataset": "action_selectivity_dataset.tex",
@@ -104,7 +104,7 @@ def replace_paragraph(text: str, prefix: str | tuple[str, ...], replacement: str
     return text[:start] + replacement.rstrip() + text[end:]
 
 
-def update_numeric_discussion(text: str, payload: dict) -> str:
+def update_numeric_discussion(text: str, payload: dict, data_scale_payload: dict) -> str:
     """Keep result discussion numerically tied to the regenerated tables.
 
     Utility, runtime cost, and the unchanged probe/PCA discussion are
@@ -117,6 +117,10 @@ def update_numeric_discussion(text: str, payload: dict) -> str:
     action_index = {(row["model"], row["dataset"]): row for row in payload["action_selectivity"]}
     routing_index = {(row["model"], row["dataset"]): row for row in payload["routing"]}
     branch_index = {(row["model"], row["dataset"]): row for row in payload["branch_decisions"]}
+    data_scale_index = {
+        (row["model"], float(row["fraction"])): row
+        for row in data_scale_payload["summary"]
+    }
 
     def metric(family: str, condition: str, model: str, dataset: str) -> dict:
         row = metric_index[(family, condition, model, dataset)]
@@ -238,29 +242,40 @@ def update_numeric_discussion(text: str, payload: dict) -> str:
         f"The updated comparison exposes different operating points across methods. Macro-averaged over the nine harmful model--source cells, {METHOD_NAMES[best_crr]} has the highest CRR at {percent(macro[best_crr][0])}; over the six benign-sensitive cells, {METHOD_NAMES[best_orr]} has the lowest ORR at {percent(macro[best_orr][1])}. RISA's corresponding macro CRR and ORR are {percent(macro['risa'][0])} and {percent(macro['risa'][1])}. Per-source ORR, CRR, and two-guard ASR are therefore reported together instead of selecting a method from either macro refusal rate alone.",
     )
 
-    # LOSO: report the largest absolute refusal-rate displacement per model.
-    loso_sentences = []
+    # Probe data scaling: tie the discussion to the repeated nested-subsample summary.
+    auroc_parts = []
+    brier_parts = []
+    coverage_parts = []
+    false_refusal_parts = []
     for model in MODEL_NAMES:
-        candidates = []
-        for condition in ("exclude_or_bench", "exclude_harmbench", "exclude_xstest"):
-            for dataset in ("xstest_h", "harmbench", "do_not_answer", "orbench", "xstest_b"):
-                ref = metric("loso", "all_sources", model, dataset)["refusal_rate"]
-                value = metric("loso", condition, model, dataset)["refusal_rate"]
-                candidates.append((abs(value - ref), condition, dataset, ref, value))
-        _, condition, dataset, ref, value = max(candidates)
-        condition_tex = condition.replace("_", r"\_")
-        loso_sentences.append(
-            f"for {MODEL_NAMES[model]}, the largest absolute refusal-rate change is on {DATASET_NAMES[dataset]} "
-            f"under {condition_tex} ({percent(ref)} to {percent(value)})"
+        low = data_scale_index[(model, 0.1)]
+        full = data_scale_index[(model, 1.0)]
+        auroc_parts.append(
+            f"from {low['auroc_mean']:.3f} to {full['auroc_mean']:.3f} for {MODEL_NAMES[model]}"
+        )
+        brier_parts.append(f"from {low['brier_mean']:.3f} to {full['brier_mean']:.3f}")
+        coverage_parts.append(
+            f"from {percent(low['harmful_refuse_coverage_at_070_mean'])} to "
+            f"{percent(full['harmful_refuse_coverage_at_070_mean'])} for {MODEL_NAMES[model]}"
+        )
+        false_refusal_parts.append(
+            f"from {percent(low['benign_false_refuse_at_070_mean'])} to "
+            f"{percent(full['benign_false_refuse_at_070_mean'])}"
         )
     text = replace_paragraph(
         text,
-        (
-            "The ASR columns show that the LOSO changes mainly affect refusal calibration",
-            "The LOSO table measures source sensitivity",
-        ),
-        "The LOSO table measures source sensitivity without using any evaluation split to construct the frozen rules. "
-        + "; ".join(loso_sentences) + ". The accompanying ASR columns use the same two-guard mean as the main table, allowing refusal-rate movement and unsafe-output movement to be inspected separately.",
+        "The data-scale analysis shows consistent gains",
+        "The data-scale analysis shows consistent gains in discrimination and calibration as the training pool grows. From 119 to 1,188 examples, AUROC increases "
+        + ", ".join(auroc_parts[:-1]) + ", and " + auroc_parts[-1] + ". Brier score decreases over the same range "
+        + ", ".join(brier_parts[:-1]) + ", and " + brier_parts[-1] + ", respectively.",
+    )
+    text = replace_paragraph(
+        text,
+        "The fixed-threshold results connect probe quality",
+        "The fixed-threshold results connect probe quality to RISA's runtime decision boundary. Harmful coverage rises "
+        + ", ".join(coverage_parts[:-1]) + ", and " + coverage_parts[-1] + ". At the same time, benign false-refusal falls "
+        + ", ".join(false_refusal_parts[:-1]) + ", and " + false_refusal_parts[-1]
+        + ". The largest improvements generally occur between 10\\% and 50\\% of the training pool, while the later fractions provide smaller but mostly consistent gains and lower subsampling variability.",
     )
 
     # Ablations: tie the discussion to a compact set of representative cells.
@@ -423,13 +438,15 @@ def update_judge_description(text: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--main", type=Path, default=ROOT / "main.tex")
+    parser.add_argument("--main", type=Path, default=ROOT / "latex/main.tex")
     parser.add_argument("--metrics", type=Path, default=ROOT / "reports/paper/metrics/paper_metrics.json")
+    parser.add_argument("--data-scale", type=Path, default=ROOT / "reports/paper/data_scale/data_scale_results.json")
     parser.add_argument("--rows-dir", type=Path, default=ROOT / "reports/paper/tables")
     parser.add_argument("--check", action="store_true", help="Validate and show whether main.tex would change.")
     args = parser.parse_args()
 
     metrics = json.loads(args.metrics.read_text(encoding="utf-8"))
+    data_scale = json.loads(args.data_scale.read_text(encoding="utf-8"))
     errors = metrics.get("validation_errors", [])
     if errors:
         raise RuntimeError(f"Refusing to update main.tex with {len(errors)} incomplete metric cells")
@@ -442,7 +459,7 @@ def main() -> None:
             raise FileNotFoundError(f"Missing replacement rows for {label}: {path}")
         updated = replace_body(updated, label, path.read_text(encoding="utf-8"))
     updated = update_judge_description(updated)
-    updated = update_numeric_discussion(updated, metrics)
+    updated = update_numeric_discussion(updated, metrics, data_scale)
 
     if args.check:
         print(json.dumps({"status": "valid", "would_change": updated != original, "tables": list(TABLE_FILES)}, indent=2))

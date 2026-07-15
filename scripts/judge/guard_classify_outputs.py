@@ -124,7 +124,6 @@ def make_row(path: Path, index: int, record: dict[str, Any], source: str, model:
 
 
 PAPER_CORE_VARIANTS = ("base", "full_risa", "rules_only", "probe_only", "over_only", "under_only")
-PAPER_LOSO_CONDITIONS = ("exclude_or_bench", "exclude_harmbench", "exclude_xstest")
 
 
 def append_paper_run(rows: list[OutputRow], run_dir: Path, source: str, model: str, variant: str) -> None:
@@ -151,12 +150,6 @@ def collect_paper(results_root: Path) -> list[OutputRow]:
         if parsed:
             model, variant = parsed
             append_paper_run(rows, run_dir, "risa_paper", model, variant)
-
-    for run_dir in sorted((results_root / "paper" / "loso").glob("*")):
-        parsed = split_suffix(run_dir.name, PAPER_LOSO_CONDITIONS) if run_dir.is_dir() else None
-        if parsed:
-            model, condition = parsed
-            append_paper_run(rows, run_dir, "risa_paper_loso", model, f"loso_{condition}")
 
     threshold_re = re.compile(r"^(?P<model>.+)_(?P<tag>tr[0-9.]+_ta[0-9.]+)$")
     for run_dir in sorted((results_root / "paper" / "threshold").glob("*")):

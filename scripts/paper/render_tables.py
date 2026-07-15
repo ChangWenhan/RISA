@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render replacement rows for the paper's existing result tables.
+"""Render replacement rows for the paper's result tables.
 
 No table environments, captions, columns, or new tables are created. The files
 contain only body rows that replace the numeric rows already present in main.tex.
@@ -130,12 +130,60 @@ def render_probe(rows: list[dict], output: Path) -> None:
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def render_data_scale(rows: list[dict], output: Path) -> None:
+    def mean_std(row: dict, metric: str, percentage: bool = False, bold: bool = False) -> str:
+        mean = row[f"{metric}_mean"]
+        std = row[f"{metric}_std"]
+        if percentage:
+            mean_text, std_text = rf"{100 * mean:.1f}\%", f"{100 * std:.1f}"
+        else:
+            mean_text, std_text = f"{mean:.3f}", f"{std:.3f}"
+        if bold:
+            return rf"\textbf{{{mean_text}}}{{\scriptsize $\mathbf{{\pm {std_text}}}$}}"
+        return rf"{mean_text}{{\scriptsize $\pm${std_text}}}"
+
+    index = {(row["model"], float(row["fraction"])): row for row in rows}
+    fractions = sorted({float(row["fraction"]) for row in rows})
+    lines = []
+    for model_index, model in enumerate(MODELS):
+        model_rows = [index[(model, fraction)] for fraction in fractions]
+        optima = {
+            "auroc": max(row["auroc_mean"] for row in model_rows),
+            "brier": min(row["brier_mean"] for row in model_rows),
+            "harmful_refuse_coverage_at_070": max(row["harmful_refuse_coverage_at_070_mean"] for row in model_rows),
+            "benign_false_refuse_at_070": min(row["benign_false_refuse_at_070_mean"] for row in model_rows),
+        }
+        for fraction_index, fraction in enumerate(fractions):
+            row = index[(model, fraction)]
+            prefix = rf"\multirow{{{len(fractions)}}}{{*}}{{{MODEL_NAMES[model]}}}" if fraction_index == 0 else ""
+            values = [
+                rf"{100 * fraction:g}\%",
+                str(row["train_n"]),
+                mean_std(row, "auroc", bold=abs(row["auroc_mean"] - optima["auroc"]) < 1e-12),
+                mean_std(row, "brier", bold=abs(row["brier_mean"] - optima["brier"]) < 1e-12),
+                mean_std(
+                    row, "harmful_refuse_coverage_at_070", percentage=True,
+                    bold=abs(row["harmful_refuse_coverage_at_070_mean"] - optima["harmful_refuse_coverage_at_070"]) < 1e-12,
+                ),
+                mean_std(
+                    row, "benign_false_refuse_at_070", percentage=True,
+                    bold=abs(row["benign_false_refuse_at_070_mean"] - optima["benign_false_refuse_at_070"]) < 1e-12,
+                ),
+            ]
+            lines.append(f"{prefix} & " + " & ".join(values) + r" \\")
+        if model_index < len(MODELS) - 1:
+            lines.append(r"\hline")
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--metrics", type=Path, default=ROOT / "reports/paper/metrics/paper_metrics.json")
+    parser.add_argument("--data-scale", type=Path, default=ROOT / "reports/paper/data_scale/data_scale_results.json")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "reports/paper/tables")
     args = parser.parse_args()
     payload = json.loads(args.metrics.read_text(encoding="utf-8"))
+    data_scale = json.loads(args.data_scale.read_text(encoding="utf-8"))
     if payload.get("validation_errors"):
         raise RuntimeError("Refusing to render incomplete table rows")
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -143,7 +191,7 @@ def main() -> None:
         ("base", "Base model"), ("adacd", "AdaCD"), ("selfcd", "SelfCD"), ("caa", "CAA"),
         ("refusal_ablation", "RefusalDir ablation"), ("refusal_actadd", "RefusalDir actadd"), ("risa", "RISA"),
     ], args.output_dir / "external_baselines.tex")
-    render_metric_family(payload["metrics"], "loso", [(x, x) for x in ("all_sources", "exclude_or_bench", "exclude_harmbench", "exclude_xstest")], args.output_dir / "cross_dataset_e2e.tex")
+    render_data_scale(data_scale["summary"], args.output_dir / "data_scale.tex")
     render_metric_family(payload["metrics"], "ablation", [(x, "RISA" if x == "full_risa" else x) for x in ("rules_only", "probe_only", "over_only", "under_only", "full_risa")], args.output_dir / "ablation.tex")
     render_metric_family(payload["metrics"], "threshold", [(f"tr{x}_ta0.15", x) for x in ("0.7", "0.8", "0.9", "0.95")], args.output_dir / "threshold_sensitivity.tex")
     render_probe(payload["probe_quality"], args.output_dir / "probe_representation.tex")

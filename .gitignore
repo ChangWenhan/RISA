@@ -29,6 +29,10 @@ src/*.egg-info/
 
 # The manuscript is maintained locally and should not be committed.
 main.tex
+latex/
+
+# Local machine resource snapshot used to plan experiment execution.
+.claude_resources.json
 
 # Hidden-state extractions are large (~100MB per model) and regenerable via
 # scripts/extract_prompt_hidden_states.py.

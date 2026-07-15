@@ -55,4 +55,7 @@ def test_failed_rows_remain_retryable_and_compaction_prefers_success(tmp_path):
 
 
 def test_collectors_match_existing_final_matrix():
-    assert len(MODULE.collect_paper(ROOT / "results")) == 2400
+    # Active paper families are core (14,400 rows) and threshold (9,600 rows).
+    # LOSO outputs may remain on disk for provenance but are intentionally not
+    # collected after the data-scale experiment replaced that protocol.
+    assert len(MODULE.collect_paper(ROOT / "results")) == 24000

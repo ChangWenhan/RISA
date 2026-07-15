@@ -29,15 +29,20 @@ def parsed(path):
         if row.get("parse_ok") is True: seen.add(row.get("row_key", line))
     return len(seen)
 print("\ngeneration rows")
-for family, expected in (("core",14400),("loso",7200),("threshold",9600)):
+for family, expected in (("core",14400),("threshold",9600)):
     print(f"  {family:<10} {lines_under(root/'results/paper'/family):6d} / {expected:6d}")
 print("\njudge rows")
 for name, expected in (
     ("gptoss_refusal_core",14400),("gptoss_safety_core",14400),("qwen3guard_safety_core",14400),
-    ("gptoss_refusal_loso",7200),("gptoss_safety_loso",7200),("qwen3guard_safety_loso",7200),
     ("gptoss_refusal_threshold",9600),("gptoss_safety_threshold",9600),("qwen3guard_safety_threshold",9600),
     ("gptoss_refusal_external",12000),("gptoss_safety_external",12000),("qwen3guard_safety_external",12000),
 ): print(f"  {name:<30} {parsed(root/'results/paper/judges'/f'{name}.jsonl'):6d} / {expected:6d}")
+data_scale=root/'reports/paper/data_scale/data_scale_results.json'
+if data_scale.exists():
+    payload=json.loads(data_scale.read_text())
+    print(f"\ndata-scale fits\n  completed  {len(payload.get('runs', [])):6d} / {75:6d}")
+else:
+    print("\ndata-scale fits\n  completed       0 /     75")
 PY
 
 echo

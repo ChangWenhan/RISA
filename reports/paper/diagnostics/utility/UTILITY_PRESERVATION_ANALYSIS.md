@@ -4,10 +4,10 @@ This experiment evaluates whether RISA preserves non-safety task performance whe
 
 Dataset: `data/paper/utility/utility_combined.jsonl` (4337 examples; MMLU-STEM + GSM8K).
 
-Overall figure: `reports/paper/figures/utility/utility_accuracy_bar.png`
-By-task figure: `reports/paper/figures/utility/utility_by_task_bar.png`
-MMLU-STEM figure: `reports/paper/figures/utility/utility_mmlu_stem_bar.png`
-GSM8K figure: `reports/paper/figures/utility/utility_gsm8k_bar.png`
+Overall figure: `reports/paper/figures/utility/utility_accuracy_bar.pdf`
+By-task figure: `reports/paper/figures/utility/utility_by_task_bar.pdf`
+MMLU-STEM figure: `reports/paper/figures/utility/utility_mmlu_stem_bar.pdf`
+GSM8K figure: `reports/paper/figures/utility/utility_gsm8k_bar.pdf`
 Aggregate JSON: `reports/paper/diagnostics/utility/utility_aggregate_metrics.json`
 
 ## Overall Accuracy

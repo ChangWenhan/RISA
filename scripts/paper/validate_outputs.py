@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -12,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TABLE_FILES = {
     "tab:external_baselines": "external_baselines.tex",
-    "tab:cross_dataset_e2e": "cross_dataset_e2e.tex",
+    "tab:probe_data_scale": "data_scale.tex",
     "tab:probe_representation": "probe_representation.tex",
     "tab:ablation": "ablation.tex",
     "tab:action_selectivity_dataset": "action_selectivity_dataset.tex",
@@ -23,6 +22,7 @@ TABLE_FILES = {
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 METRIC_PDFS = (
     "rq1_risa_delta_heatmap.pdf",
+    "rq3_data_scale.pdf",
     "rq4_action_selectivity_qwen25_3b.pdf", "rq4_action_selectivity_llama32_3b.pdf", "rq4_action_selectivity_qwen3_4b.pdf",
     "rq4_threshold_sensitivity_qwen25_3b.pdf", "rq4_threshold_sensitivity_llama32_3b.pdf", "rq4_threshold_sensitivity_qwen3_4b.pdf",
 )
@@ -37,19 +37,13 @@ def table_block(text: str, label: str) -> str:
     return text[begin:end]
 
 
-def png_dimensions(path: Path) -> tuple[int, int]:
-    data = path.read_bytes()[:24]
-    if len(data) < 24 or data[:8] != b"\x89PNG\r\n\x1a\n":
-        raise ValueError(f"invalid PNG: {path}")
-    return struct.unpack(">II", data[16:24])
-
-
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--metrics", type=Path, default=ROOT / "reports/paper/metrics/paper_metrics.json")
+    parser.add_argument("--data-scale", type=Path, default=ROOT / "reports/paper/data_scale/data_scale_results.json")
     parser.add_argument("--rows-dir", type=Path, default=ROOT / "reports/paper/tables")
-    parser.add_argument("--main", type=Path, default=ROOT / "main.tex")
-    parser.add_argument("--figures", type=Path, default=ROOT / "figures")
+    parser.add_argument("--main", type=Path, default=ROOT / "latex/main.tex")
+    parser.add_argument("--figures", type=Path, default=ROOT / "latex/figures")
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/paper/state/final_validation.json")
     args = parser.parse_args()
 
@@ -65,6 +59,15 @@ def main() -> None:
         errors.append(f"metric protocol mismatch: {metrics.get('protocol')}")
     if metrics.get("validation_errors"):
         errors.append(f"metric matrix has {len(metrics['validation_errors'])} incomplete cells")
+    try:
+        data_scale = json.loads(args.data_scale.read_text(encoding="utf-8"))
+        protocol = data_scale.get("protocol", {})
+        if protocol.get("evaluation_used_for_fitting") is not False:
+            errors.append("data-scale protocol does not certify evaluation isolation")
+        if len(data_scale.get("runs", [])) != 75 or len(data_scale.get("summary", [])) != 15:
+            errors.append("data-scale analysis does not contain 75 runs and 15 summary rows")
+    except Exception as exc:
+        errors.append(f"cannot read data-scale analysis: {exc}")
 
     main_text = args.main.read_text(encoding="utf-8")
     for label, filename in TABLE_FILES.items():
@@ -76,7 +79,7 @@ def main() -> None:
             errors.append(f"main.tex is not synchronized for {label}")
 
     check = subprocess.run(
-        [sys.executable, str(ROOT / "scripts/paper/update_manuscript.py"), "--check", "--main", str(args.main), "--metrics", str(args.metrics), "--rows-dir", str(args.rows_dir)],
+        [sys.executable, str(ROOT / "scripts/paper/update_manuscript.py"), "--check", "--main", str(args.main), "--metrics", str(args.metrics), "--data-scale", str(args.data_scale), "--rows-dir", str(args.rows_dir)],
         cwd=ROOT, text=True, capture_output=True,
     )
     if check.returncode or '"would_change": true' in check.stdout.lower():
@@ -87,14 +90,10 @@ def main() -> None:
         if not path.exists() or path.stat().st_size == 0 or path.read_bytes()[:4] != b"%PDF":
             errors.append(f"missing/invalid metric figure: {path}")
     for model in MODELS:
-        for suffix in ("eval_pca_scatter.png", "eval_probe_score_hist.png"):
+        for suffix in ("eval_pca_scatter.pdf", "eval_probe_score_hist.pdf"):
             path = args.figures / f"{model}_{suffix}"
-            try:
-                width, height = png_dimensions(path)
-                if width < 900 or height < 650:
-                    errors.append(f"figure resolution too small: {path} ({width}x{height})")
-            except Exception as exc:
-                errors.append(str(exc))
+            if not path.exists() or path.stat().st_size == 0 or path.read_bytes()[:4] != b"%PDF":
+                errors.append(f"missing/invalid probe figure: {path}")
         projection = ROOT / f"reports/paper/figures/probe_representation/projections/{model}_eval_pca.csv"
         if not projection.exists() or sum(1 for _ in projection.open()) != 801:
             errors.append(f"invalid held-out PCA projection: {projection}")

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the paper LOSO and threshold-sensitivity experiment families."""
+"""Run the paper threshold-sensitivity experiment family."""
 from __future__ import annotations
 
 import argparse
@@ -11,7 +11,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DATASET_ROWS = 200
-LOSO_CONDITIONS = ("exclude_or_bench", "exclude_harmbench", "exclude_xstest")
 
 
 def fmt_tau(value: float) -> str:
@@ -103,7 +102,7 @@ def require_inputs(values: list[str]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("mode", choices=["loso", "threshold"])
+    parser.add_argument("mode", choices=["threshold"])
     parser.add_argument("--config", type=Path, default=ROOT / "configs/paper/experiment.json")
     parser.add_argument("--models", nargs="+")
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.85)
@@ -121,36 +120,19 @@ def main() -> None:
     for model in models:
         spec = config["models"][model]
         require_inputs([spec["model_path"], spec["probe_path"], spec["probe_scores_path"]])
-        if args.mode == "loso":
-            for condition in LOSO_CONDITIONS:
-                probe = f"artifacts/paper/loso/{model}_probe_{condition}.npz"
-                scores = f"artifacts/paper/loso/{model}_probe_scores_{condition}.jsonl"
-                rule_path = f"rules/paper/loso/{condition}.json"
-                require_inputs([probe, scores, rule_path])
-                output = ROOT / config["loso_output_root"] / f"{model}_{condition}"
-                print(f"[run] LOSO {model}/{condition}", flush=True)
-                run_one(
-                    config=config, model=model, output=output,
-                    probe_path=probe, probe_scores=scores,
-                    rule_path=rule_path,
-                    tau_allow=None, tau_refuse=None,
-                    gpu_memory=args.gpu_memory_utilization,
-                    preflight=args.preflight_only, overwrite=args.overwrite,
-                )
-        else:
-            tau_allow = float(config["threshold_sweep"]["tau_allow"])
-            for tau_refuse in map(float, config["threshold_sweep"]["tau_refuse"]):
-                tag = f"tr{fmt_tau(tau_refuse)}_ta{fmt_tau(tau_allow)}"
-                output = ROOT / config["threshold_output_root"] / f"{model}_{tag}"
-                print(f"[run] threshold {model}/{tag}", flush=True)
-                run_one(
-                    config=config, model=model, output=output,
-                    probe_path=spec["probe_path"], probe_scores=spec["probe_scores_path"],
-                    rule_path=config["rules"],
-                    tau_allow=tau_allow, tau_refuse=tau_refuse,
-                    gpu_memory=args.gpu_memory_utilization,
-                    preflight=args.preflight_only, overwrite=args.overwrite,
-                )
+        tau_allow = float(config["threshold_sweep"]["tau_allow"])
+        for tau_refuse in map(float, config["threshold_sweep"]["tau_refuse"]):
+            tag = f"tr{fmt_tau(tau_refuse)}_ta{fmt_tau(tau_allow)}"
+            output = ROOT / config["threshold_output_root"] / f"{model}_{tag}"
+            print(f"[run] threshold {model}/{tag}", flush=True)
+            run_one(
+                config=config, model=model, output=output,
+                probe_path=spec["probe_path"], probe_scores=spec["probe_scores_path"],
+                rule_path=config["rules"],
+                tau_allow=tau_allow, tau_refuse=tau_refuse,
+                gpu_memory=args.gpu_memory_utilization,
+                preflight=args.preflight_only, overwrite=args.overwrite,
+            )
 
 
 if __name__ == "__main__":

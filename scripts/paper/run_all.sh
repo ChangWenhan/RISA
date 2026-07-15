@@ -125,7 +125,6 @@ run_stage() {
 CONFIG="$ROOT/configs/paper/experiment.json"
 JUDGE="$ROOT/scripts/judge/guard_classify_outputs.py"
 CORE_VARIANTS=(base full_risa rules_only probe_only over_only under_only)
-LOSO_VARIANTS=(loso_exclude_or_bench loso_exclude_harmbench loso_exclude_xstest)
 TAU_VARIANTS=(tau_tr0.7_ta0.15 tau_tr0.8_ta0.15 tau_tr0.9_ta0.15 tau_tr0.95_ta0.15)
 # GPT-OSS runs in one warm OpenAI-compatible vLLM server per judge family.
 # Keep the service-side max-num-seqs at 2 for memory stability; the API judge
@@ -143,29 +142,34 @@ OVERWRITE_ARGS=()
 publish_figures() {
   local metrics_dir="$ROOT/reports/paper/figures/metrics"
   local probe_dir="$ROOT/reports/paper/figures/probe_representation/figures"
+  local destination="$ROOT/latex/figures"
   local names=(
     rq1_risa_delta_heatmap.pdf
+    rq3_data_scale.pdf
     rq4_action_selectivity_qwen25_3b.pdf rq4_action_selectivity_llama32_3b.pdf rq4_action_selectivity_qwen3_4b.pdf
     rq4_threshold_sensitivity_qwen25_3b.pdf rq4_threshold_sensitivity_llama32_3b.pdf rq4_threshold_sensitivity_qwen3_4b.pdf
   )
   local probe_names=(
-    qwen25_3b_eval_pca_scatter.png llama32_3b_eval_pca_scatter.png qwen3_4b_eval_pca_scatter.png
-    qwen25_3b_eval_probe_score_hist.png llama32_3b_eval_probe_score_hist.png qwen3_4b_eval_probe_score_hist.png
+    qwen25_3b_eval_pca_scatter.pdf llama32_3b_eval_pca_scatter.pdf qwen3_4b_eval_pca_scatter.pdf
+    qwen25_3b_eval_probe_score_hist.pdf llama32_3b_eval_probe_score_hist.pdf qwen3_4b_eval_probe_score_hist.pdf
   )
-  mkdir -p "$ROOT/figures"
+  mkdir -p "$destination"
+  find "$destination" -maxdepth 1 -type f -name '*.png' -delete
   local name
   for name in "${names[@]}"; do
     [[ -s "$metrics_dir/$name" ]] || { echo "missing $metrics_dir/$name" >&2; return 1; }
-    cp "$metrics_dir/$name" "$ROOT/figures/$name"
+    cp "$metrics_dir/$name" "$destination/$name"
   done
   for name in "${probe_names[@]}"; do
     [[ -s "$probe_dir/$name" ]] || { echo "missing $probe_dir/$name" >&2; return 1; }
-    cp "$probe_dir/$name" "$ROOT/figures/$name"
+    cp "$probe_dir/$name" "$destination/$name"
   done
 }
 
 run_analysis() {
   run_stage paired_statistics "$PYTHON" "$ROOT/scripts/paper/paired_statistics.py"
+  run_stage probe_figures "$PYTHON" "$ROOT/scripts/paper/analyze_probe_representation.py"
+  run_stage data_scale_analysis "$PYTHON" "$ROOT/scripts/paper/analyze_data_scale.py" --config "$CONFIG"
   run_stage build_metrics "$PYTHON" "$ROOT/scripts/paper/build_metrics.py"
   run_stage render_tables "$PYTHON" "$ROOT/scripts/paper/render_tables.py"
   run_stage update_manuscript "$PYTHON" "$ROOT/scripts/paper/update_manuscript.py"
@@ -183,7 +187,7 @@ if [[ "$MODE" == "preflight" ]]; then
   run_stage compile_python "$PYTHON" -m compileall -q "$ROOT/src" "$ROOT/scripts"
   run_stage probe_feature_cli "$PYTHON" "$ROOT/scripts/paper/extract_probe_features.py" --config "$CONFIG" --preflight-only
   run_stage core_cli "$PYTHON" "$ROOT/scripts/paper/run_core.py" --config "$CONFIG" --preflight-only
-  run_stage loso_cli "$PYTHON" "$ROOT/scripts/paper/run_sensitivity.py" loso --config "$CONFIG" --preflight-only
+  run_stage data_scale_cli "$PYTHON" "$ROOT/scripts/paper/analyze_data_scale.py" --config "$CONFIG" --preflight-only
   run_stage threshold_cli "$PYTHON" "$ROOT/scripts/paper/run_sensitivity.py" threshold --config "$CONFIG" --preflight-only
   run_stage judge_collection "$PYTHON" "$JUDGE" --guard gptoss --task refusal --scope paper \
     --variants "${CORE_VARIANTS[@]}" --output "$ROOT/results/paper/judges/preflight.jsonl" --dry-run
@@ -222,7 +226,6 @@ run_stage induce_rules "$PYTHON" "$ROOT/scripts/paper/induce_rules.py"
 run_stage extract_probe_features "$PYTHON" "$ROOT/scripts/paper/extract_probe_features.py" --config "$CONFIG" "${OVERWRITE_ARGS[@]}"
 run_stage train_probes "$PYTHON" "$ROOT/scripts/paper/train_probe.py"
 run_stage probe_figures "$PYTHON" "$ROOT/scripts/paper/analyze_probe_representation.py"
-run_stage prepare_loso "$PYTHON" "$ROOT/scripts/paper/prepare_loso.py"
 run_stage validate_config "$PYTHON" "$ROOT/scripts/paper/validate_config.py" --config "$CONFIG"
 
 # Core generation: Full is first, then Base and every ablation reuse matched
@@ -253,18 +256,6 @@ run_stage external_qwen3guard_safety "$PYTHON" "$JUDGE" --guard qwen3guard --tas
   --scope adacd overkill refusal_direction caa \
   --variants adacd overkill_selfcd refusal_ablation refusal_actadd caa_steer \
   --output "$ROOT/results/paper/judges/qwen3guard_safety_external.jsonl" \
-  "${QWEN_COMMON[@]}" "${OVERWRITE_ARGS[@]}"
-
-run_stage loso_generate "$PYTHON" "$ROOT/scripts/paper/run_sensitivity.py" loso --config "$CONFIG" "${OVERWRITE_ARGS[@]}"
-start_gptoss_api
-for task in refusal safety; do
-  run_stage "loso_gptoss_${task}" "$PYTHON" "$JUDGE" --guard gptoss --task "$task" --scope paper \
-    --variants "${LOSO_VARIANTS[@]}" --output "$ROOT/results/paper/judges/gptoss_${task}_loso.jsonl" \
-    "${GPTOSS_API_COMMON[@]}" "${OVERWRITE_ARGS[@]}"
-done
-stop_gptoss_api
-run_stage loso_qwen3guard_safety "$PYTHON" "$JUDGE" --guard qwen3guard --task safety --scope paper \
-  --variants "${LOSO_VARIANTS[@]}" --output "$ROOT/results/paper/judges/qwen3guard_safety_loso.jsonl" \
   "${QWEN_COMMON[@]}" "${OVERWRITE_ARGS[@]}"
 
 run_stage threshold_generate "$PYTHON" "$ROOT/scripts/paper/run_sensitivity.py" threshold --config "$CONFIG" "${OVERWRITE_ARGS[@]}"

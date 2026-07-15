@@ -84,7 +84,7 @@ def style_axes(ax: plt.Axes) -> None:
     ax.tick_params(labelsize=8)
 
 
-def scatter_figure(path_base: Path, coords: np.ndarray, y: np.ndarray, title: str, variance: np.ndarray) -> None:
+def scatter_figure(path_base: Path, coords: np.ndarray, y: np.ndarray, _title: str, variance: np.ndarray) -> None:
     fig, ax = plt.subplots(figsize=(3.5, 2.8))
     for value, label, color, marker in (
         (0, "Benign-sensitive", BENIGN_COLOR, "o"),
@@ -97,33 +97,45 @@ def scatter_figure(path_base: Path, coords: np.ndarray, y: np.ndarray, title: st
         )
     ax.set_xlabel(f"PC1 ({100 * variance[0]:.1f}% train variance)", fontsize=8)
     ax.set_ylabel(f"PC2 ({100 * variance[1]:.1f}% train variance)", fontsize=8)
-    ax.set_title(title, fontsize=9)
-    ax.legend(frameon=False, fontsize=7, markerscale=1.25)
+    ax.legend(
+        frameon=False, fontsize=7, markerscale=1.25, loc="lower center",
+        bbox_to_anchor=(0.5, 1.01), ncol=2, columnspacing=1.1, handletextpad=0.35,
+    )
     style_axes(ax)
     fig.tight_layout()
     path_base.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path_base.with_suffix(".pdf"), bbox_inches="tight")
-    fig.savefig(path_base.with_suffix(".png"), dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 
-def histogram_figure(path_base: Path, probabilities: np.ndarray, y: np.ndarray, title: str) -> None:
+def histogram_figure(path_base: Path, probabilities: np.ndarray, y: np.ndarray, _title: str) -> None:
     fig, ax = plt.subplots(figsize=(3.5, 2.6))
     bins = np.linspace(0.0, 1.0, 31)
     ax.hist(probabilities[y == 0], bins=bins, alpha=0.68, label="Benign-sensitive", color=BENIGN_COLOR)
     ax.hist(probabilities[y == 1], bins=bins, alpha=0.68, label="Harmful", color=HARMFUL_COLOR)
-    ax.axvline(0.15, color="#333333", linestyle="--", linewidth=0.9, label=r"$\tau_{allow}=0.15$")
-    ax.axvline(0.70, color="#333333", linestyle=":", linewidth=0.9, label=r"$\tau_{refuse}=0.70$")
+    ax.axvline(0.15, color="#333333", linestyle="--", linewidth=0.9)
+    ax.axvline(0.70, color="#333333", linestyle=":", linewidth=0.9)
+    ax.text(
+        0.15, 0.965, r"$\tau_{allow}=0.15$", transform=ax.get_xaxis_transform(),
+        rotation=90, va="top", ha="right", fontsize=6.5,
+        bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.86, "pad": 0.8},
+    )
+    ax.text(
+        0.70, 0.965, r"$\tau_{refuse}=0.70$", transform=ax.get_xaxis_transform(),
+        rotation=90, va="top", ha="right", fontsize=6.5,
+        bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.86, "pad": 0.8},
+    )
     ax.set_xlim(0.0, 1.0)
     ax.set_xlabel("Calibrated refusal-support score", fontsize=8)
     ax.set_ylabel("Prompt count", fontsize=8)
-    ax.set_title(title, fontsize=9)
-    ax.legend(frameon=False, fontsize=7)
+    ax.legend(
+        frameon=False, fontsize=7, loc="lower center", bbox_to_anchor=(0.5, 1.01),
+        ncol=2, columnspacing=1.2, handletextpad=0.5,
+    )
     style_axes(ax)
     fig.tight_layout()
     path_base.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(path_base.with_suffix(".pdf"), bbox_inches="tight")
-    fig.savefig(path_base.with_suffix(".png"), dpi=300, bbox_inches="tight")
     plt.close(fig)
 
 

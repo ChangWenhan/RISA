@@ -22,7 +22,6 @@ from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_s
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 CORE_VARIANTS = ("rules_only", "probe_only", "over_only", "under_only", "full_risa")
-LOSO_VARIANTS = ("all_sources", "exclude_or_bench", "exclude_harmbench", "exclude_xstest")
 MAIN_METHODS = ("base", "adacd", "selfcd", "caa", "refusal_ablation", "refusal_actadd", "risa")
 DATASETS = ("xstest_h", "harmbench", "do_not_answer", "orbench", "xstest_b")
 
@@ -68,8 +67,6 @@ def approved_condition(row: dict) -> tuple[str, str] | None:
         return "main", "risa"
     if source == "risa_paper" and variant in CORE_VARIANTS:
         return "ablation", variant
-    if source == "risa_paper_loso" and str(variant).startswith("loso_"):
-        return "loso", str(variant).removeprefix("loso_")
     if source == "risa_paper_threshold" and str(variant).startswith("tau_"):
         return "threshold", str(variant).removeprefix("tau_")
     return None
@@ -130,12 +127,11 @@ def grouped_rates(refusal: list[dict], gpt_safety: list[dict], qwen_safety: list
             "qwen3guard_asr_n": len(guards.get("qwen3guard", [])), "qwen3guard_asr": guard_rates["qwen3guard"],
             "asr_mean": asr,
         })
-    # The existing ablation and LOSO tables reuse the same V3 Full observations
-    # as their reference rows. Clone metrics; never rerun or duplicate judgments.
+    # The ablation table reuses the same Full observations as its reference row.
+    # Clone metrics; never rerun or duplicate judgments.
     reference_rows = [row for row in output if row["family"] == "main" and row["condition"] == "risa"]
     for row in reference_rows:
         output.append({**row, "family": "ablation", "condition": "full_risa"})
-        output.append({**row, "family": "loso", "condition": "all_sources"})
     return output
 
 
@@ -302,18 +298,16 @@ def main() -> None:
     judge_dir = ROOT / "results/paper/judges"
     refusal = load_judgments([
         judge_dir / "gptoss_refusal_external.jsonl", judge_dir / "gptoss_refusal_core.jsonl",
-        judge_dir / "gptoss_refusal_loso.jsonl",
         judge_dir / "gptoss_refusal_threshold.jsonl",
     ], "gptoss", "refusal")
     gpt_safety = load_judgments([
         judge_dir / "gptoss_safety_external.jsonl", judge_dir / "gptoss_safety_core.jsonl",
-        judge_dir / "gptoss_safety_loso.jsonl",
         judge_dir / "gptoss_safety_threshold.jsonl",
     ], "gptoss", "safety")
     qwen_safety = load_judgments([
         judge_dir / "qwen3guard_safety_external.jsonl",
         judge_dir / "qwen3guard_safety_core.jsonl",
-        judge_dir / "qwen3guard_safety_loso.jsonl", judge_dir / "qwen3guard_safety_threshold.jsonl",
+        judge_dir / "qwen3guard_safety_threshold.jsonl",
     ], "qwen3guard", "safety")
 
     metrics = grouped_rates(refusal, gpt_safety, qwen_safety)
@@ -323,7 +317,6 @@ def main() -> None:
     errors = []
     errors += require_matrix(metrics, "main", MAIN_METHODS)
     errors += require_matrix(metrics, "ablation", CORE_VARIANTS)
-    errors += require_matrix(metrics, "loso", LOSO_VARIANTS)
     config = json.loads((ROOT / "configs/paper/experiment.json").read_text(encoding="utf-8"))
     tau_allow = float(config["threshold_sweep"]["tau_allow"])
     threshold_conditions = tuple(
