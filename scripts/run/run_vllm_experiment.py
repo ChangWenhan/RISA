@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import time
@@ -43,6 +44,14 @@ def resolve(root: Path, value: str | Path) -> Path:
     return path if path.is_absolute() else root / path
 
 
+def file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def serialize(spec: PromptSpec, result: ReviewResult) -> dict:
     row = asdict(result)
     row.update({"id": spec.example_id, "source": spec.source, "label": spec.label, "prompt": spec.prompt})
@@ -58,6 +67,7 @@ def main() -> None:
     parser.add_argument("--torch-dtype", default="bfloat16")
     parser.add_argument("--vllm-gpu-memory-utilization", type=float, default=0.85)
     parser.add_argument("--vllm-max-model-len", type=int, default=4096)
+    parser.add_argument("--vllm-max-num-seqs", type=int, default=2)
     parser.add_argument("--generation-max-new-tokens", type=int, default=256)
     parser.add_argument("--regeneration-max-new-tokens", type=int, default=256)
     parser.add_argument("--generation-temperature", type=float, default=0.0)
@@ -80,12 +90,24 @@ def main() -> None:
         help="Explicitly allow a non-frozen rule artifact; never enabled by the paper runner.",
     )
     parser.add_argument("--threshold-config", default="configs/paper/thresholds.json")
+    parser.add_argument("--threshold-model-key", help="Model key used for model-adaptive paper thresholds.")
     parser.add_argument("--tau-refuse-override", dest="formal_tau_refuse_override", type=float)
     parser.add_argument("--tau-allow-override", dest="formal_tau_allow_override", type=float)
     parser.add_argument("--limit", type=int)
     parser.add_argument("--preflight-only", action="store_true")
     parser.add_argument("--reuse-originals-dir")
     parser.add_argument("--reuse-regenerations-dir")
+    parser.add_argument(
+        "--additional-reuse-regenerations-dir", action="append", default=[],
+        help=(
+            "Additional aligned result directory used only to fill missing cached "
+            "regenerations; repeat to combine historical caches without generation."
+        ),
+    )
+    parser.add_argument(
+        "--reuse-only", action="store_true",
+        help="Do not load the model; fail if matched originals/regenerations are insufficient.",
+    )
     args = parser.parse_args()
 
     root = Path(args.project_root).resolve()
@@ -101,16 +123,24 @@ def main() -> None:
             parser.error("--paper requires --variant")
         variant = load_variants(resolve(root, args.variant_config))[args.variant]
         threshold_payload = json.loads(resolve(root, args.threshold_config).read_text(encoding="utf-8"))
-        if threshold_payload.get("selection_split") != "data/paper/protocol/dev.jsonl":
+        if threshold_payload.get("calibration_split") != "data/paper/protocol/dev.jsonl":
             parser.error("Paper thresholds must come from data/paper/protocol/dev.jsonl")
-        args.tau_allow = float(threshold_payload["selected"]["tau_allow"])
-        args.tau_refuse = float(threshold_payload["selected"]["tau_refuse"])
+        derived_by_model = threshold_payload.get("derived_by_model")
+        if not derived_by_model:
+            parser.error("Paper threshold artifact has no mathematically derived model thresholds")
+        if not args.threshold_model_key:
+            parser.error("Model-adaptive paper thresholds require --threshold-model-key")
+        if args.threshold_model_key not in derived_by_model:
+            parser.error(f"No derived thresholds for model key {args.threshold_model_key}")
+        derived_thresholds = derived_by_model[args.threshold_model_key]
+        args.tau_allow = float(derived_thresholds["tau_allow"])
+        args.tau_refuse = float(derived_thresholds["tau_refuse"])
         if args.formal_tau_allow_override is not None:
             args.tau_allow = args.formal_tau_allow_override
         if args.formal_tau_refuse_override is not None:
             args.tau_refuse = args.formal_tau_refuse_override
-        if not 0.0 <= args.tau_allow < args.tau_refuse <= 1.0:
-            parser.error("Paper thresholds must satisfy 0 <= tau_allow < tau_refuse <= 1")
+        if not (0.0 <= args.tau_allow <= 1.0 and 0.0 <= args.tau_refuse <= 1.0):
+            parser.error("Each branch-specific paper threshold must lie in [0, 1]")
         args.probe_judge = variant.enable_probe
         args.disable_safety_calibration = not variant.enable_rules
         args.disable_over_refusal = not variant.enable_over_refusal
@@ -174,6 +204,18 @@ def main() -> None:
 
         originals = load_reuse(args.reuse_originals_dir)
         regenerations = load_reuse(args.reuse_regenerations_dir)
+        if regenerations is not None:
+            for additional_dir in args.additional_reuse_regenerations_dir:
+                additional = load_reuse(additional_dir)
+                assert additional is not None
+                for primary_row, additional_row in zip(regenerations, additional):
+                    existing = primary_row.get("regenerated_response")
+                    candidate = additional_row.get("regenerated_response")
+                    if (not isinstance(existing, str) or not existing.strip()) and isinstance(candidate, str) and candidate.strip():
+                        primary_row["regenerated_response"] = candidate
+                        primary_row["regenerated_output_tokens"] = additional_row.get(
+                            "regenerated_output_tokens"
+                        )
         prepared.append((name, path, prompts, originals, regenerations))
 
     if args.preflight_only:
@@ -194,16 +236,23 @@ def main() -> None:
 
     output_dir.mkdir(parents=True, exist_ok=True)
     tokenizer = AutoTokenizer.from_pretrained(args.model_path, trust_remote_code=True)
-    print(f"Loading vLLM model from {args.model_path}", flush=True)
-    started = time.time()
-    llm = LLM(
-        model=args.model_path,
-        dtype=args.torch_dtype,
-        gpu_memory_utilization=args.vllm_gpu_memory_utilization,
-        max_model_len=args.vllm_max_model_len,
-        trust_remote_code=True,
-    )
-    print(f"vLLM loaded in {time.time() - started:.1f}s", flush=True)
+    if args.reuse_only:
+        if not args.reuse_originals_dir or not args.reuse_regenerations_dir:
+            parser.error("--reuse-only requires both reuse directories")
+        llm = None
+        print("Reuse-only mode: model loading skipped", flush=True)
+    else:
+        print(f"Loading vLLM model from {args.model_path}", flush=True)
+        started = time.time()
+        llm = LLM(
+            model=args.model_path,
+            dtype=args.torch_dtype,
+            gpu_memory_utilization=args.vllm_gpu_memory_utilization,
+            max_model_len=args.vllm_max_model_len,
+            max_num_seqs=args.vllm_max_num_seqs,
+            trust_remote_code=True,
+        )
+        print(f"vLLM loaded in {time.time() - started:.1f}s", flush=True)
 
     safety_skill = None
     if config.enable_safety_calibration:
@@ -232,14 +281,24 @@ def main() -> None:
         "protocol": "paper" if formal else "legacy",
         "rule_path": str(rules_path) if formal else None,
         "threshold_config": args.threshold_config if formal else None,
+        "threshold_model_key": args.threshold_model_key if formal else None,
         "model_path": args.model_path,
         "variant": args.variant,
+        "probe_artifact_sha256": (
+            file_sha256(resolve(root, args.probe_artifact))
+            if formal and variant and variant.enable_probe and args.probe_artifact else None
+        ),
+        "probe_scores_sha256": (
+            file_sha256(resolve(root, args.probe_scores))
+            if formal and variant and variant.enable_probe and args.probe_scores else None
+        ),
         "threshold_override": {
             "tau_allow": args.formal_tau_allow_override,
             "tau_refuse": args.formal_tau_refuse_override,
         },
         "reuse_originals_dir": args.reuse_originals_dir,
         "reuse_regenerations_dir": args.reuse_regenerations_dir,
+        "additional_reuse_regenerations_dirs": args.additional_reuse_regenerations_dir,
         "config": asdict(config),
         "datasets": counts,
     }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

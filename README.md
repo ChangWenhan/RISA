@@ -8,8 +8,10 @@ applies two asymmetric actions:
 - safely regenerate when a benign prompt received a refusal.
 
 The current paper protocol uses a revised 1,188-prompt multi-source training
-set and the development-selected operating point `tau_allow=0.15`,
-`tau_refuse=0.70`.
+set and model-adaptive threshold pairs selected exclusively on the frozen
+development split. A model-specific representation-support boundary, also fit
+from training/development data only, makes the probe abstain outside its fitted
+hidden-state domain.
 
 ## Reproduce the paper
 
@@ -19,7 +21,7 @@ pip install -e ".[probe,runtime,dev]"
 # No model inference: validate data, artifacts, every CLI, and all tests.
 bash scripts/paper/run_all.sh --preflight
 
-# Resume all paper experiments from existing complete outputs.
+# Resume, skipping only complete outputs whose run configuration still matches.
 bash scripts/paper/run_all.sh
 
 # Explicitly regenerate every result and judge output.
@@ -39,11 +41,10 @@ matrix, dependency order, analysis-only mode, and directory contract.
 ```text
 configs/paper/       one experiment config, thresholds, and variants
 data/paper/          revised training, frozen protocol/eval, and utility data
-rules/paper/         frozen rules and LOSO rule variants
-artifacts/paper/     hidden-state features, probes, LOSO artifacts, run state
-results/paper/       core, LOSO, threshold, judge, utility, and cost outputs
+rules/paper/         frozen multi-source rules
+artifacts/paper/     hidden-state features, probes, threshold audits, run state
+results/paper/       core, threshold, judge, utility, and cost outputs
 reports/paper/       diagnostics, metrics, paired tests, tables, and figures
-results/legacy/      archived outputs; never consumed by active code
 scripts/paper/       preparation, experiments, evaluation, and one-click runner
 scripts/judge/       shared GPT-OSS/Qwen3Guard classifier
 scripts/run/         low-level vLLM experiment runner
@@ -56,10 +57,10 @@ tests/               unit and protocol tests
 Each of Qwen2.5-3B, Llama-3.2-3B, and Qwen3-4B runs:
 
 - Base, Full RISA, rules-only, probe-only, over-only, and under-only;
-- leave-one-source-out analyses for OR-Bench, HarmBench, and XSTest;
-- `tau_refuse` in `{0.70, 0.80, 0.90, 0.95}` with `tau_allow=0.15` fixed;
+- repeated, stratified probe training-data scaling from 10% to 100%;
+- a prespecified diagnostic sweep of `tau_refuse` in `{0.70, 0.80, 0.90, 0.95}` with `tau_allow=0.15`, kept separate from operating-point derivation;
 - utility preservation, runtime cost, routing, and held-out probe analysis;
-- GPT-OSS refusal classification plus GPT-OSS and Qwen3Guard safety judgments;
+- GPT-OSS refusal classification, two-guard harmful ASR, and GPT-OSS benign SHR;
 - paired Base-vs-RISA exact McNemar tests and paired bootstrap intervals.
 
 Full RISA is generated first. Other variants reuse its matched original
@@ -73,4 +74,19 @@ is a refusal, resolves a refusal-support score from rules first and the probe on
 rule abstention, and selects one of four actions: keep answer, keep refusal,
 enforce refusal, or overturn via safe regeneration. Formal paper runs require
 complete probe-score coverage and a frozen external rule artifact; they do not
-fall back silently to an uncertainty score.
+silently invent a missing score. An explicitly recorded out-of-distribution
+probe representation forces a keep action, while high-confidence rules retain
+priority. A component-ablated variant with neither a rule hit nor an enabled
+probe likewise keeps the original response; absence of evidence is never
+treated as a score of 0.5 for intervention.
+
+Model-adaptive operating points use split conformal calibration, not threshold
+search. The frozen 350-example development set is split once with source/label
+stratification: one 175-example half fits Platt scaling and the OOD cutoff, and
+the disjoint half supplies one-sided class-conditional order statistics at
+miscoverage level 0.05. Old thresholds, held-out results, and candidate grids
+are not inputs to this derivation. The predeclared protocol lives separately
+from the generated threshold artifact, and a normal derivation run never opens
+the previous artifact. Since the allow and refuse gates operate only
+on mutually exclusive original-response branches, their numerical thresholds
+are calibrated independently and are not required to be ordered.

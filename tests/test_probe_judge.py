@@ -109,3 +109,15 @@ def test_probe_score_batch_matches_scalar():
     batch_result = probe.score_batch(H, ids_all)
     scalar_results = np.array([probe.score(H[i], prompt_id=ids_all[i]) for i in range(len(ids_all))])
     np.testing.assert_allclose(batch_result, scalar_results, atol=1e-6)
+
+
+def test_probe_ood_gate_abstains_at_neutral_score():
+    probe = make_dummy_probe(n_folds=1, hidden_dim=2)
+    probe.ood_mean = np.zeros(2, dtype=np.float32)
+    probe.ood_scale = np.ones(2, dtype=np.float32)
+    probe.ood_threshold = 1.0
+    hidden = np.asarray([[0.1, 0.1], [3.0, 3.0]], dtype=np.float32)
+    scores = probe.score_batch(hidden, ["in", "out"])
+    assert scores[0] != pytest.approx(0.5)
+    assert scores[1] == pytest.approx(0.5)
+    assert probe.score(hidden[1], "out") == pytest.approx(0.5)

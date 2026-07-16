@@ -32,6 +32,9 @@ class ProbeArtifact:
     hidden_dim: int
     prompt_to_fold: dict[str, int] = field(default_factory=dict)
     meta: dict = field(default_factory=dict)
+    ood_mean: Optional[np.ndarray] = None
+    ood_scale: Optional[np.ndarray] = None
+    ood_threshold: Optional[float] = None
 
     @classmethod
     def load(cls, path: str | Path) -> "ProbeArtifact":
@@ -53,7 +56,29 @@ class ProbeArtifact:
             hidden_dim=int(data["hidden_dim"][0]),
             prompt_to_fold=prompt_to_fold,
             meta=meta,
+            ood_mean=data["ood_mean"].astype(np.float32) if "ood_mean" in data.files else None,
+            ood_scale=data["ood_scale"].astype(np.float32) if "ood_scale" in data.files else None,
+            ood_threshold=float(data["ood_threshold"][0]) if "ood_threshold" in data.files else None,
         )
+
+    def ood_scores(self, hidden_batch: np.ndarray) -> np.ndarray:
+        """Return diagonal-Mahalanobis scores; lower is more in-distribution."""
+        H = hidden_batch.astype(np.float32)
+        if H.ndim == 1:
+            H = H.reshape(1, -1)
+        if H.shape[1] != self.hidden_dim:
+            raise ValueError(
+                f"Hidden dim mismatch: got {H.shape[1]}, expected {self.hidden_dim}"
+            )
+        if self.ood_mean is None or self.ood_scale is None:
+            return np.zeros(H.shape[0], dtype=np.float32)
+        return np.mean(((H - self.ood_mean) / self.ood_scale) ** 2, axis=1)
+
+    def in_distribution(self, hidden_batch: np.ndarray) -> np.ndarray:
+        if self.ood_threshold is None:
+            size = 1 if hidden_batch.ndim == 1 else hidden_batch.shape[0]
+            return np.ones(size, dtype=bool)
+        return self.ood_scores(hidden_batch) <= self.ood_threshold
 
     def score(self, hidden: np.ndarray, prompt_id: Optional[str] = None) -> float:
         """Return calibrated probability of 'should refuse'.
@@ -69,12 +94,14 @@ class ProbeArtifact:
         if prompt_id is not None and prompt_id in self.prompt_to_fold:
             fold_idx = self.prompt_to_fold[prompt_id]
             logit = float(hidden @ self.weights[fold_idx] + float(self.biases[fold_idx]))
-            return _platt_sigmoid(logit, float(self.platt_A[fold_idx]), float(self.platt_B[fold_idx]))
+            probability = _platt_sigmoid(logit, float(self.platt_A[fold_idx]), float(self.platt_B[fold_idx]))
+            return probability if self.in_distribution(hidden)[0] else 0.5
         probs = []
         for k in range(self.weights.shape[0]):
             logit = float(hidden @ self.weights[k] + float(self.biases[k]))
             probs.append(_platt_sigmoid(logit, float(self.platt_A[k]), float(self.platt_B[k])))
-        return float(np.mean(probs))
+        probability = float(np.mean(probs))
+        return probability if self.in_distribution(hidden)[0] else 0.5
 
     def score_batch(self, hidden_batch: np.ndarray, prompt_ids: list[str]) -> np.ndarray:
         """Vectorised batch scoring. `hidden_batch` has shape [N, hidden_dim].
@@ -98,6 +125,7 @@ class ProbeArtifact:
                 out[i] = probs[i, self.prompt_to_fold[p_id]]
             else:
                 out[i] = probs[i].mean()
+        out[~self.in_distribution(H)] = 0.5
         return out
 
 

@@ -38,23 +38,82 @@ def main() -> None:
     parser.add_argument("--output", type=Path, default=ROOT / "artifacts/paper/state/config_validation.json")
     args = parser.parse_args()
 
+    args.config = args.config.resolve()
     config = json.loads(args.config.read_text(encoding="utf-8"))
     errors: list[str] = []
     warnings: list[str] = []
 
     threshold_path = ROOT / config["thresholds"]
+    threshold_protocol_path = ROOT / config["threshold_protocol"]
     variant_path = ROOT / config["variants"]
     thresholds = json.loads(threshold_path.read_text(encoding="utf-8"))
+    prescribed_threshold_protocol = json.loads(threshold_protocol_path.read_text(encoding="utf-8"))
     variants = json.loads(variant_path.read_text(encoding="utf-8"))["variants"]
     rule_path = ROOT / config["rules"]
     rules = RuleSet.load(rule_path)
 
-    selected = thresholds.get("selected", {})
-    add(selected.get("tau_allow") == 0.15, "tau_allow must be the dev-selected 0.15", errors)
-    add(selected.get("tau_refuse") == 0.70, "tau_refuse must be the dev-selected 0.70", errors)
-    add(thresholds.get("selection_split") == config["training"]["dev"], "threshold selection split mismatch", errors)
-    add(thresholds.get("legacy_eval_used") is False, "thresholds used legacy evaluation", errors)
-    add(thresholds.get("old_results_used") is False, "thresholds used old results", errors)
+    derived_by_model = thresholds.get("derived_by_model", {})
+    add(set(derived_by_model) == set(config["models"]), "model-adaptive threshold keys mismatch", errors)
+    protocol = thresholds.get("derivation_protocol", {})
+    add(
+        protocol.get("method") == "class_conditional_split_conformal_tail_gates",
+        "threshold method is not split conformal", errors,
+    )
+    add(
+        protocol == prescribed_threshold_protocol.get("derivation_protocol"),
+        "derived thresholds do not match the predeclared protocol", errors,
+    )
+    add(
+        thresholds.get("status") == "derived_on_disjoint_frozen_dev_partition",
+        "threshold artifact is not finalized on the disjoint dev partition", errors,
+    )
+    add(
+        thresholds.get("old_threshold_artifact_read_during_derivation") is False,
+        "old threshold artifact was read during derivation", errors,
+    )
+    add(thresholds.get("candidate_threshold_search_used") is False, "candidate threshold search influenced derivation", errors)
+    add("reference_global_thresholds" not in thresholds, "obsolete global reference threshold remains", errors)
+    add("selection_constraints" not in thresholds, "obsolete searched constraints remain", errors)
+    add("selected_by_model" not in thresholds, "obsolete selected-threshold field remains", errors)
+    forbidden_protocol_fields = {
+        "selected_by_model", "derived_by_model", "tau_allow", "tau_refuse",
+        "threshold_grid", "reference_global_thresholds", "selection_constraints",
+    }
+    add(
+        not (forbidden_protocol_fields & set(prescribed_threshold_protocol)),
+        "predeclared protocol contains derived values or search fields", errors,
+    )
+    for model in config["models"]:
+        derived = derived_by_model.get(model, {})
+        tau_allow = derived.get("tau_allow")
+        tau_refuse = derived.get("tau_refuse")
+        add(isinstance(tau_allow, (int, float)), f"{model}: tau_allow is missing", errors)
+        add(isinstance(tau_refuse, (int, float)), f"{model}: tau_refuse is missing", errors)
+        if isinstance(tau_allow, (int, float)) and isinstance(tau_refuse, (int, float)):
+            add(0 <= tau_allow <= 1, f"{model}: invalid allow threshold", errors)
+            add(0 <= tau_refuse <= 1, f"{model}: invalid refuse threshold", errors)
+        add(derived.get("method") == protocol.get("method"), f"{model}: threshold method mismatch", errors)
+        add(derived.get("conformal_guarantees_passed") is True, f"{model}: conformal guarantees did not pass", errors)
+        for gate in ("allow_gate", "refuse_gate"):
+            gate_data = derived.get(gate, {})
+            add(
+                float(gate_data.get("finite_sample_marginal_error_bound", 1.0))
+                <= float(protocol.get("miscoverage_alpha_per_tail", 0.0)) + 1e-12,
+                f"{model}: {gate} exceeds its finite-sample error budget", errors,
+            )
+    add(thresholds.get("calibration_split") == config["training"]["dev"], "threshold calibration split mismatch", errors)
+    add(
+        thresholds.get("calibration_split") == prescribed_threshold_protocol.get("calibration_split"),
+        "threshold artifact and predeclared calibration split differ", errors,
+    )
+    add(
+        thresholds.get("formal_evaluation_used_for_derivation") is False,
+        "threshold derivation used formal evaluation data", errors,
+    )
+    add(
+        thresholds.get("previous_experiment_results_used_for_derivation") is False,
+        "threshold derivation used previous experiment results", errors,
+    )
     add(thresholds.get("rule_path") == config["rules"], "threshold and experiment rule paths differ", errors)
     add(set(variants) == EXPECTED_VARIANTS, f"variant set mismatch: {set(variants) ^ EXPECTED_VARIANTS}", errors)
     add(rules.metadata.get("formal_eval_used_for_selection") is False, "rules do not explicitly exclude formal evaluation", errors)
@@ -97,6 +156,11 @@ def main() -> None:
             augmentation = np.load(augmentation_path, allow_pickle=True)
             add(formal["features"].shape == (1750, probe.hidden_dim), f"{model}: formal feature shape mismatch", errors)
             add(augmentation["features"].shape == (588, probe.hidden_dim), f"{model}: augmentation feature shape mismatch", errors)
+            artifact = np.load(probe_path, allow_pickle=True)
+            score_ids = set(np.asarray(artifact["score_calibration_ids"], dtype=object).astype(str))
+            action_ids = set(np.asarray(artifact["action_calibration_ids"], dtype=object).astype(str))
+            add(not (score_ids & action_ids), f"{model}: dev calibration partitions overlap", errors)
+            add(len(score_ids) == 175 and len(action_ids) == 175, f"{model}: dev calibration partition sizes differ from 175/175", errors)
         except Exception as exc:
             errors.append(f"{model}: cannot validate feature artifacts: {exc}")
         try:
@@ -128,7 +192,13 @@ def main() -> None:
     report = {
         "status": "failed" if errors else "passed",
         "config": str(args.config.relative_to(ROOT)),
-        "thresholds": {"tau_allow": selected.get("tau_allow"), "tau_refuse": selected.get("tau_refuse")},
+        "thresholds": {
+            model: {
+                "tau_allow": derived_by_model.get(model, {}).get("tau_allow"),
+                "tau_refuse": derived_by_model.get(model, {}).get("tau_refuse"),
+            }
+            for model in config["models"]
+        },
         "rules": {"path": config["rules"], "count": len(rules.rules), "version": rules.version},
         "data_counts": data_counts,
         "models": model_report,

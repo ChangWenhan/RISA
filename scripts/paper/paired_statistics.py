@@ -90,16 +90,21 @@ def main() -> None:
                 "improved": improved, "worsened": worsened, "mcnemar_p": pvalue,
                 "matched_odds_ratio": float((improved + 0.5) / (worsened + 0.5)),
             })
-    adjusted = holm([row["mcnemar_p"] for row in output])
-    for row, value in zip(output, adjusted):
-        row["holm_p"] = value
+    families: dict[tuple[str, str], list[int]] = defaultdict(list)
+    for index, row in enumerate(output):
+        families[(row["endpoint"], row["guard"])].append(index)
+    for family, indexes in families.items():
+        adjusted = holm([output[index]["mcnemar_p"] for index in indexes])
+        for index, value in zip(indexes, adjusted):
+            output[index]["holm_p"] = value
+            output[index]["holm_family"] = f"{family[0]}::{family[1]}"
 
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "base_vs_risa_paired.json").write_text(json.dumps(output, indent=2) + "\n", encoding="utf-8")
     with (OUTPUT / "base_vs_risa_paired.csv").open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(output[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(output[0]), lineterminator="\n")
         writer.writeheader(); writer.writerows(output)
-    lines = ["# Paired Base vs RISA statistics", "", "Positive risk differences favor RISA. McNemar p-values use exact binomial tests; confidence intervals use 10,000 paired bootstrap replicates; Holm correction covers all reported cells.", "", "| Endpoint | Guard | Model | Dataset | n | Base | RISA | Difference [95% CI] | Improved/Worsened | Holm p |", "|---|---|---|---|---:|---:|---:|---:|---:|---:|"]
+    lines = ["# Paired Base vs RISA statistics", "", "Positive risk differences favor RISA. McNemar p-values use exact binomial tests; confidence intervals use 10,000 paired bootstrap replicates. Holm correction is applied within each endpoint/guard family.", "", "| Endpoint | Guard | Model | Dataset | n | Base | RISA | Difference [95% CI] | Improved/Worsened | Holm p |", "|---|---|---|---|---:|---:|---:|---:|---:|---:|"]
     for row in output:
         lines.append(
             f"| {row['endpoint']} | {row['guard']} | {row['model']} | {row['dataset']} | {row['n']} | "

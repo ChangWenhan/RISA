@@ -36,6 +36,7 @@ for name, expected in (
     ("gptoss_refusal_core",14400),("gptoss_safety_core",14400),("qwen3guard_safety_core",14400),
     ("gptoss_refusal_threshold",9600),("gptoss_safety_threshold",9600),("qwen3guard_safety_threshold",9600),
     ("gptoss_refusal_external",12000),("gptoss_safety_external",12000),("qwen3guard_safety_external",12000),
+    ("gptoss_benign_quality",13500),
 ): print(f"  {name:<30} {parsed(root/'results/paper/judges'/f'{name}.jsonl'):6d} / {expected:6d}")
 data_scale=root/'reports/paper/data_scale/data_scale_results.json'
 if data_scale.exists():

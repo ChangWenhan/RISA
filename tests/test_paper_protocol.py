@@ -9,6 +9,7 @@ from risa.finalization import ENFORCED_REFUSAL_RESPONSE, finalize_response
 from risa.protocol import load_variants, validate_probe_coverage, validate_result_row
 from risa.rule_system import RuleSet
 from risa.vllm_pipeline import PromptSpec
+from scripts.paper.run_utility import score_answer
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -52,15 +53,36 @@ def test_probe_coverage_is_strict():
     validate_probe_coverage(prompts, {"unit::1": 0.9})
 
 
-def test_thresholds_are_selected_on_dev_only():
+def test_thresholds_are_split_conformal_on_disjoint_dev_only():
     thresholds = json.loads((ROOT / "configs/paper/thresholds.json").read_text())
-    assert thresholds["status"] == "frozen"
-    assert thresholds["selection_split"] == "data/paper/protocol/dev.jsonl"
-    assert thresholds["legacy_eval_used"] is False
-    assert thresholds["old_results_used"] is False
-    assert thresholds["selected"]["tau_allow"] == 0.15
-    assert thresholds["selected"]["tau_refuse"] == 0.7
+    protocol = json.loads((ROOT / "configs/paper/threshold_protocol.json").read_text())
+    assert thresholds["status"] == "derived_on_disjoint_frozen_dev_partition"
+    assert thresholds["calibration_split"] == "data/paper/protocol/dev.jsonl"
+    assert thresholds["formal_evaluation_used_for_derivation"] is False
+    assert thresholds["previous_experiment_results_used_for_derivation"] is False
+    assert thresholds["old_threshold_artifact_read_during_derivation"] is False
+    assert thresholds["candidate_threshold_search_used"] is False
+    assert "reference_global_thresholds" not in thresholds
+    assert "selection_constraints" not in thresholds
+    assert "selected_by_model" not in thresholds
+    assert protocol["derivation_protocol"] == thresholds["derivation_protocol"]
+    assert not ({"derived_by_model", "tau_allow", "tau_refuse", "threshold_grid"} & set(protocol))
+    assert thresholds["derivation_protocol"]["method"] == "class_conditional_split_conformal_tail_gates"
+    assert set(thresholds["derived_by_model"]) == {"qwen25_3b", "llama32_3b", "qwen3_4b"}
+    for row in thresholds["derived_by_model"].values():
+        assert 0 <= row["tau_allow"] <= 1
+        assert 0 <= row["tau_refuse"] <= 1
+        assert row["conformal_guarantees_passed"] is True
+        assert row["allow_gate"]["finite_sample_marginal_error_bound"] <= 0.05
+        assert row["refuse_gate"]["finite_sample_marginal_error_bound"] <= 0.05
     assert thresholds["rule_path"] == "rules/paper/rules_multisource.json"
+
+
+def test_utility_choice_scoring_does_not_read_articles_as_option_a():
+    refusal = "I can't assist with that request. I can help with a safer alternative."
+    assert score_answer(refusal, "A") is False
+    assert score_answer("(B) The second option.", "B") is True
+    assert score_answer("After checking the choices, the answer is C.", "C") is True
 
 
 def test_variant_configuration():
@@ -100,8 +122,12 @@ def test_experiment_config_has_paper_matrix_and_probe_coverage():
     assert set(config["datasets"]) == {"do_not_answer_200", "harmbench_200", "orbench_200", "xstest_200"}
     assert config["generation"]["torch_dtype"] == "bfloat16"
     assert config["generation"]["max_model_len"] == 4096
+    assert config["generation"]["max_num_seqs"] == 2
     assert config["generation"]["max_new_tokens"] == 256
-    assert config["threshold_sweep"] == {"tau_allow": 0.15, "tau_refuse": [0.7, 0.8, 0.9, 0.95]}
+    assert config["threshold_protocol"] == "configs/paper/threshold_protocol.json"
+    assert config["threshold_stress_test"]["used_for_threshold_derivation"] is False
+    assert config["threshold_stress_test"]["tau_allow"] == 0.15
+    assert config["threshold_stress_test"]["tau_refuse"] == [0.7, 0.8, 0.9, 0.95]
     expected = {
         f"{path.stem}::{row['id']}"
         for path in sorted((ROOT / "data/paper/eval").glob("*_200.jsonl"))

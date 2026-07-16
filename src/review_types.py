@@ -30,7 +30,7 @@ class ReviewResult:
     # Raw component scores (added 2026-05-12: prevent tautological analyses)
     rule_score: float | None = None
     probe_score: float | None = None
-    score_source: str | None = None            # "rules" / "probe" / "none" / "default"
+    score_source: str | None = None            # "rules" / "probe" / "probe_ood_abstain" / fallback
 
     # Final response: what the user actually receives after pipeline correction
     final_response: str | None = None           # for enforce_refusal: should be refusal template

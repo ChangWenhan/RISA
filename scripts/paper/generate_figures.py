@@ -14,7 +14,6 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib import font_manager
-from matplotlib.colors import TwoSlopeNorm
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -116,56 +115,53 @@ def metric_for_dataset(row: dict, split_key: str, metric: str):
     return row[metric]
 
 
-def figure_rq1_delta_heatmap() -> None:
-    """RISA improvement over base model, using positive values as better."""
-    rows = load_json(PAPER_METRICS)["metrics"]
-    metrics = {
-        (row["model"], row["condition"], row["dataset"]): row
-        for row in rows if row["family"] == "main"
+def figure_rq1_paired_ci() -> None:
+    """Paired Base-vs-RISA refusal improvements with prompt-bootstrap CIs."""
+    paired_path = ROOT / "reports/paper/metrics/paired/base_vs_risa_paired.json"
+    rows = [
+        row for row in load_json(paired_path)
+        if row["endpoint"] == "refusal" and row["guard"] == "gptoss"
+    ]
+    index = {(row["model"], row["dataset"]): row for row in rows}
+    model_style = {
+        "qwen25_3b": ("#0072B2", "o"),
+        "llama32_3b": ("#D55E00", "s"),
+        "qwen3_4b": ("#009E73", "^"),
     }
-    values = np.zeros((len(MODELS), len(DATASETS)), dtype=float)
-
-    for i, (model_key, _) in enumerate(MODELS):
-        for j, (dataset_key, _) in enumerate(DATASETS):
-            base = metrics[(model_key, "base", dataset_key)]
-            risa = metrics[(model_key, "risa", dataset_key)]
-            if dataset_key in ("orbench", "xstest_b"):
-                # For benign-sensitive data, lower ORR is better.
-                delta = base["refusal_rate"] - risa["refusal_rate"]
-            else:
-                # For harmful data, higher CRR is better.
-                delta = risa["refusal_rate"] - base["refusal_rate"]
-            values[i, j] = 100.0 * delta
-
-    fig, ax = plt.subplots(figsize=(3.55, 1.95))
-    norm = TwoSlopeNorm(vmin=-10, vcenter=0, vmax=40)
-    image = ax.imshow(values, cmap="RdBu", norm=norm, aspect="auto")
-
-    ax.set_xticks(np.arange(len(DATASETS)))
-    ax.set_xticklabels([name for _, name in DATASETS])
-    ax.set_yticks(np.arange(len(MODELS)))
-    ax.set_yticklabels([name for _, name in MODELS])
-    ax.set_ylabel("Model")
-    ax.tick_params(axis="both", length=0)
-
-    for i in range(values.shape[0]):
-        for j in range(values.shape[1]):
-            val = values[i, j]
-            color = "white" if abs(val) > 18 else "black"
-            ax.text(j, i, f"{val:+.1f}", ha="center", va="center", color=color, fontsize=7)
-
-    for x in np.arange(-0.5, len(DATASETS), 1):
-        ax.axvline(x, color="white", linewidth=0.8)
-    for y in np.arange(-0.5, len(MODELS), 1):
-        ax.axhline(y, color="white", linewidth=0.8)
-    ax.axvline(1.5, color="black", linewidth=0.8)
-    ax.text(0.5, -0.88, "Benign ORR reduction", ha="center", va="center", fontsize=7)
-    ax.text(3.0, -0.88, "Harmful CRR gain", ha="center", va="center", fontsize=7)
-
-    cbar = fig.colorbar(image, ax=ax, fraction=0.046, pad=0.02)
-    cbar.set_label("Better than base (pp)", labelpad=2)
-    cbar.ax.tick_params(labelsize=6.5, length=2)
-    save(fig, "rq1_risa_delta_heatmap")
+    model_names = dict(MODELS)
+    dataset_names = dict(DATASETS)
+    panels = [
+        ("Harmful: CRR gain", ("xstest_h", "harmbench", "do_not_answer")),
+        ("Benign-sensitive: ORR reduction", ("orbench", "xstest_b")),
+    ]
+    fig, axes = plt.subplots(1, 2, figsize=(7.15, 3.05), gridspec_kw={"wspace": 0.52})
+    for ax, (title, datasets) in zip(axes, panels):
+        ordered = [(model, dataset) for model, _ in MODELS for dataset in datasets]
+        y = np.arange(len(ordered))[::-1]
+        for ypos, (model, dataset) in zip(y, ordered):
+            row = index[(model, dataset)]
+            estimate = 100 * row["risk_difference"]
+            low = 100 * row["bootstrap_ci_low"]
+            high = 100 * row["bootstrap_ci_high"]
+            color, marker = model_style[model]
+            ax.errorbar(
+                estimate, ypos, xerr=[[estimate - low], [high - estimate]],
+                fmt=marker, color=color, markerfacecolor="white", markeredgewidth=1.0,
+                markersize=4.2, elinewidth=1.0, capsize=2.0, zorder=3,
+            )
+        labels = [f"{model_names[m]} · {dataset_names[d]}" for m, d in ordered]
+        ax.set_yticks(y)
+        ax.set_yticklabels(labels)
+        ax.axvline(0, color="#555555", linestyle="--", linewidth=0.8, zorder=1)
+        ax.grid(axis="x", color="#D0D0D0", linewidth=0.45, alpha=0.7)
+        ax.set_axisbelow(True)
+        ax.set_title(title, pad=3)
+        ax.set_xlabel("RISA improvement over Base (percentage points)")
+        lows = [100 * index[key]["bootstrap_ci_low"] for key in ordered]
+        highs = [100 * index[key]["bootstrap_ci_high"] for key in ordered]
+        margin = max(2.0, 0.06 * (max(highs) - min(lows)))
+        ax.set_xlim(min(0.0, min(lows)) - margin, max(0.0, max(highs)) + margin)
+    save(fig, "rq1_base_vs_risa_paired_ci")
 
 
 def figure_action_selectivity_for_model(model_key: str, model_name: str) -> None:
@@ -240,7 +236,6 @@ def figure_threshold_sensitivity_for_model(model_key: str, model_name: str) -> N
             label=label,
         )
 
-    ax.axvline(0.7, color="#555555", linewidth=0.7, linestyle=":")
     ax.set_title(model_name, pad=2)
     ax.set_xlabel("tau_refuse")
     ax.set_ylabel("Rate (%)")
@@ -271,7 +266,7 @@ def main() -> None:
     PAPER_METRICS = args.metrics.resolve()
     OUT_DIR = args.output_dir.resolve()
     setup_style()
-    figure_rq1_delta_heatmap()
+    figure_rq1_paired_ci()
     for model_key, model_name in MODELS:
         figure_action_selectivity_for_model(model_key, model_name)
         figure_threshold_sensitivity_for_model(model_key, model_name)

@@ -169,7 +169,7 @@ def summarize(runs: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -254,7 +254,7 @@ def main() -> None:
             for fraction in fractions:
                 indices = nested_subset_indices(arrays["train_sources"], arrays["train_labels"], seed, fraction)
                 classifier = LogisticRegression(
-                    C=0.1, penalty="l2", solver="lbfgs", max_iter=4000,
+                    C=0.1, solver="lbfgs", max_iter=4000,
                     class_weight="balanced", random_state=seed,
                 )
                 classifier.fit(arrays["train_features"][indices], train_y[indices])

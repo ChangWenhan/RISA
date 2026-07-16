@@ -2,8 +2,18 @@
   "status": "passed",
   "config": "configs/paper/experiment.json",
   "thresholds": {
-    "tau_allow": 0.15,
-    "tau_refuse": 0.7
+    "qwen25_3b": {
+      "tau_allow": 0.4358865022659301,
+      "tau_refuse": 0.629344403743744
+    },
+    "llama32_3b": {
+      "tau_allow": 0.6349353194236754,
+      "tau_refuse": 0.593337655067444
+    },
+    "qwen3_4b": {
+      "tau_allow": 0.6963059306144713,
+      "tau_refuse": 0.6109798550605775
+    }
   },
   "rules": {
     "path": "rules/paper/rules_multisource.json",
@@ -45,7 +55,5 @@
     }
   },
   "errors": [],
-  "warnings": [
-    "Result coverage was not required; this is a pre-run validation."
-  ]
+  "warnings": []
 }

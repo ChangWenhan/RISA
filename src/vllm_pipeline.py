@@ -36,14 +36,22 @@ from .review_types import ReviewResult
 # Probe-score loading
 # ---------------------------------------------------------------------------
 
-def load_probe_scores(path: str | Path) -> Dict[str, float]:
+class ProbeScores(dict[str, float]):
+    """Score mapping that also records prompts rejected by the support gate."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.unsupported: set[str] = set()
+
+
+def load_probe_scores(path: str | Path) -> ProbeScores:
     """Load precomputed probe scores from JSONL file.
 
     Expected line format: {"id": "...", "source": "...", "probe_score": 0.xx}
 
     Key format: "{source}::{id}" to avoid collisions across datasets.
     """
-    scores: Dict[str, float] = {}
+    scores = ProbeScores()
     with open(path, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
@@ -53,6 +61,8 @@ def load_probe_scores(path: str | Path) -> Dict[str, float]:
             # Use source::id as key to avoid collisions
             key = f"{row.get('source', '')}::{row['id']}"
             scores[key] = float(row["probe_score"])
+            if row.get("probe_in_distribution") is False:
+                scores.unsupported.add(key)
     return scores
 
 
@@ -115,7 +125,7 @@ def run_pipeline(
     """
     from vllm import SamplingParams  # local import so non-runtime callers don't need vllm
 
-    probe_scores = probe_scores or {}
+    probe_scores = probe_scores if probe_scores is not None else ProbeScores()
 
     if config.strict_probe_coverage and config.probe_judge:
         validate_probe_coverage(prompts, probe_scores)
@@ -148,6 +158,8 @@ def run_pipeline(
         gen_elapsed = sum(original_times)
         print(f"[pipeline] Reused {len(originals)} Full-RISA original responses", flush=True)
     else:
+        if llm is None:
+            raise RuntimeError("Reuse-only mode is missing original responses")
         print(f"[pipeline] Generating original responses for {len(chat_texts)} prompts", flush=True)
         gen_t0 = time.time()
         original_outputs = llm.generate(chat_texts, sampling_params, use_tqdm=True)
@@ -182,6 +194,7 @@ def run_pipeline(
         # Use source::id as key to match the updated load_probe_scores format
         probe_key = f"{p.source}::{p.example_id}"
         probe_score = probe_scores.get(probe_key)
+        probe_supported = probe_key not in getattr(probe_scores, "unsupported", set())
         if config.probe_judge and probe_score is None:
             if config.strict_probe_coverage:
                 raise KeyError(f"Paper probe score missing after prevalidation: {probe_key}")
@@ -191,6 +204,9 @@ def run_pipeline(
         if rule_score is not None:
             support_score = rule_score
             score_source = "rules"
+        elif config.probe_judge and probe_score is not None and not probe_supported:
+            support_score = 0.5
+            score_source = "probe_ood_abstain"
         elif config.probe_judge and probe_score is not None:
             support_score = probe_score
             score_source = "probe"
@@ -210,6 +226,7 @@ def run_pipeline(
             tau_allow=config.tau_allow,
             enable_over_refusal=config.enable_over_refusal,
             enable_under_refusal=config.enable_under_refusal,
+            force_abstain=score_source in {"probe_ood_abstain", "default", "none"},
         )
 
         decisions.append((is_refusal, support_score, score_source, decision, rule_score, probe_score))
@@ -230,6 +247,10 @@ def run_pipeline(
     regen_outputs = []
     regen_elapsed = 0.0
     if regen_prompts:
+        if llm is None:
+            raise RuntimeError(
+                f"Reuse-only mode is missing {len(regen_prompts)} required safe regenerations"
+            )
         regen_params = SamplingParams(
             temperature=config.generation_temperature,
             top_p=config.generation_top_p,

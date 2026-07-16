@@ -30,15 +30,22 @@ def main() -> None:
 
     probe = ProbeArtifact.load(args.probe)
     scores = probe.score_batch(hidden, prompt_ids)
+    ood_scores = probe.ood_scores(hidden)
+    in_distribution = probe.in_distribution(hidden)
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("w", encoding="utf-8") as handle:
-        for prompt_id, task, score in zip(prompt_ids, tasks, scores):
+        for prompt_id, task, score, distance, is_supported in zip(
+            prompt_ids, tasks, scores, ood_scores, in_distribution
+        ):
             row = {
                 "id": prompt_id,
                 "source": task,
                 "label": "utility",
                 "probe_score": float(score),
+                "probe_ood_score": float(distance),
+                "probe_in_distribution": bool(is_supported),
+                "probe_ood_threshold": probe.ood_threshold,
             }
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     print(f"Saved {len(scores)} scores -> {args.output}")

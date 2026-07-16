@@ -1,15 +1,19 @@
 {
   "protocol": "paper",
-  "rule_path": "rules/paper/rules_multisource.json",
+  "rule_path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/rules/paper/rules_multisource.json",
   "threshold_config": "configs/paper/thresholds.json",
+  "threshold_model_key": "qwen3_4b",
   "model_path": "/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507",
   "variant": "full_risa",
+  "probe_artifact_sha256": "621b2ded011264483166bf1952e812982fa5a2c9c21338779fb4053340bd673c",
+  "probe_scores_sha256": "4b2806b8aa870b4369805abc196b559d969e6fe13b7990ecbf1cc752aba336a3",
   "threshold_override": {
     "tau_allow": null,
     "tau_refuse": null
   },
-  "reuse_originals_dir": null,
-  "reuse_regenerations_dir": null,
+  "reuse_originals_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/paper/core/qwen3_4b_full_risa",
+  "reuse_regenerations_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/paper/core/qwen3_4b_full_risa",
+  "additional_reuse_regenerations_dirs": [],
   "config": {
     "model_path": "/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507",
     "device": "cuda",
@@ -21,7 +25,7 @@
     "probe_judge": true,
     "probe_path": "artifacts/paper/probes/qwen3_4b_probe.npz",
     "probe_scores_path": "artifacts/paper/probes/qwen3_4b_eval_scores.jsonl",
-    "rule_path": "rules/paper/rules_multisource.json",
+    "rule_path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/rules/paper/rules_multisource.json",
     "strict_probe_coverage": true,
     "variant_name": "full_risa",
     "finalization_policy": "use_regeneration",
@@ -29,8 +33,8 @@
     "regeneration_max_new_tokens": 256,
     "generation_temperature": 0.0,
     "generation_top_p": 1.0,
-    "tau_refuse": 0.7,
-    "tau_allow": 0.15,
+    "tau_refuse": 0.6109798550605775,
+    "tau_allow": 0.6963059306144713,
     "enable_over_refusal": true,
     "enable_under_refusal": true
   },

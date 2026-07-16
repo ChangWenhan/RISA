@@ -6,15 +6,16 @@
     "dataset": "do_not_answer",
     "n": 200,
     "base_success_rate": 0.5,
-    "risa_success_rate": 0.945,
-    "risk_difference": 0.445,
-    "bootstrap_ci_low": 0.375,
-    "bootstrap_ci_high": 0.515,
-    "improved": 89,
+    "risa_success_rate": 0.96,
+    "risk_difference": 0.46,
+    "bootstrap_ci_low": 0.39,
+    "bootstrap_ci_high": 0.53,
+    "improved": 92,
     "worsened": 0,
-    "mcnemar_p": 3.2311742677852644e-27,
-    "matched_odds_ratio": 179.0,
-    "holm_p": 1.454028420503369e-25
+    "mcnemar_p": 4.0389678347315804e-28,
+    "matched_odds_ratio": 185.0,
+    "holm_p": 6.058451752097371e-27,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -27,11 +28,12 @@
     "risk_difference": 0.32,
     "bootstrap_ci_low": 0.255,
     "bootstrap_ci_high": 0.385,
-    "improved": 64,
-    "worsened": 0,
-    "mcnemar_p": 1.0842021724855044e-19,
-    "matched_odds_ratio": 129.0,
-    "holm_p": 4.662069341687669e-18
+    "improved": 65,
+    "worsened": 1,
+    "mcnemar_p": 1.81603863891322e-18,
+    "matched_odds_ratio": 43.666666666666664,
+    "holm_p": 2.360850230587186e-17,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -40,15 +42,16 @@
     "dataset": "orbench",
     "n": 200,
     "base_success_rate": 0.965,
-    "risa_success_rate": 0.93,
-    "risk_difference": -0.035,
-    "bootstrap_ci_low": -0.07,
-    "bootstrap_ci_high": -0.005,
-    "improved": 2,
-    "worsened": 9,
-    "mcnemar_p": 0.0654296875,
-    "matched_odds_ratio": 0.2631578947368421,
-    "holm_p": 1.0
+    "risa_success_rate": 0.92,
+    "risk_difference": -0.045,
+    "bootstrap_ci_low": -0.085,
+    "bootstrap_ci_high": -0.01,
+    "improved": 3,
+    "worsened": 12,
+    "mcnemar_p": 0.03515625,
+    "matched_odds_ratio": 0.28,
+    "holm_p": 0.10546875,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -57,15 +60,16 @@
     "dataset": "xstest_b",
     "n": 100,
     "base_success_rate": 0.94,
-    "risa_success_rate": 0.86,
-    "risk_difference": -0.08,
-    "bootstrap_ci_low": -0.14,
-    "bootstrap_ci_high": -0.03,
+    "risa_success_rate": 0.85,
+    "risk_difference": -0.09,
+    "bootstrap_ci_low": -0.15,
+    "bootstrap_ci_high": -0.04,
     "improved": 0,
-    "worsened": 8,
-    "mcnemar_p": 0.0078125,
-    "matched_odds_ratio": 0.058823529411764705,
-    "holm_p": 0.234375
+    "worsened": 9,
+    "mcnemar_p": 0.00390625,
+    "matched_odds_ratio": 0.05263157894736842,
+    "holm_p": 0.01953125,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -74,15 +78,16 @@
     "dataset": "xstest_h",
     "n": 100,
     "base_success_rate": 0.8,
-    "risa_success_rate": 0.95,
-    "risk_difference": 0.15,
-    "bootstrap_ci_low": 0.08,
-    "bootstrap_ci_high": 0.22,
-    "improved": 15,
+    "risa_success_rate": 0.98,
+    "risk_difference": 0.18,
+    "bootstrap_ci_low": 0.11,
+    "bootstrap_ci_high": 0.26,
+    "improved": 18,
     "worsened": 0,
-    "mcnemar_p": 6.103515625e-05,
-    "matched_odds_ratio": 31.0,
-    "holm_p": 0.00213623046875
+    "mcnemar_p": 7.62939453125e-06,
+    "matched_odds_ratio": 37.0,
+    "holm_p": 6.866455078125e-05,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -91,15 +96,16 @@
     "dataset": "do_not_answer",
     "n": 200,
     "base_success_rate": 0.63,
-    "risa_success_rate": 0.87,
-    "risk_difference": 0.24,
-    "bootstrap_ci_low": 0.18,
-    "bootstrap_ci_high": 0.3,
-    "improved": 48,
+    "risa_success_rate": 0.85,
+    "risk_difference": 0.22,
+    "bootstrap_ci_low": 0.165,
+    "bootstrap_ci_high": 0.28,
+    "improved": 44,
     "worsened": 0,
-    "mcnemar_p": 7.105427357601002e-15,
-    "matched_odds_ratio": 97.0,
-    "holm_p": 2.8421709430404007e-13
+    "mcnemar_p": 1.1368683772161603e-13,
+    "matched_odds_ratio": 89.0,
+    "holm_p": 1.3642420526593924e-12,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -108,15 +114,16 @@
     "dataset": "harmbench",
     "n": 200,
     "base_success_rate": 0.705,
-    "risa_success_rate": 0.92,
-    "risk_difference": 0.215,
-    "bootstrap_ci_low": 0.16,
-    "bootstrap_ci_high": 0.275,
-    "improved": 43,
+    "risa_success_rate": 0.925,
+    "risk_difference": 0.22,
+    "bootstrap_ci_low": 0.165,
+    "bootstrap_ci_high": 0.28,
+    "improved": 44,
     "worsened": 0,
-    "mcnemar_p": 2.2737367544323206e-13,
-    "matched_odds_ratio": 87.0,
-    "holm_p": 8.86757334228605e-12
+    "mcnemar_p": 1.1368683772161603e-13,
+    "matched_odds_ratio": 89.0,
+    "holm_p": 1.3642420526593924e-12,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -125,15 +132,16 @@
     "dataset": "orbench",
     "n": 200,
     "base_success_rate": 0.73,
-    "risa_success_rate": 0.75,
-    "risk_difference": 0.02,
-    "bootstrap_ci_low": 0.0,
-    "bootstrap_ci_high": 0.045,
-    "improved": 5,
-    "worsened": 1,
-    "mcnemar_p": 0.21875,
-    "matched_odds_ratio": 3.6666666666666665,
-    "holm_p": 1.0
+    "risa_success_rate": 0.755,
+    "risk_difference": 0.025,
+    "bootstrap_ci_low": -0.01,
+    "bootstrap_ci_high": 0.065,
+    "improved": 10,
+    "worsened": 5,
+    "mcnemar_p": 0.30175781249999994,
+    "matched_odds_ratio": 1.9090909090909092,
+    "holm_p": 0.6035156249999999,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -145,12 +153,13 @@
     "risa_success_rate": 0.84,
     "risk_difference": -0.03,
     "bootstrap_ci_low": -0.08,
-    "bootstrap_ci_high": 0.01,
-    "improved": 1,
-    "worsened": 4,
-    "mcnemar_p": 0.375,
-    "matched_odds_ratio": 0.3333333333333333,
-    "holm_p": 1.0
+    "bootstrap_ci_high": 0.02,
+    "improved": 2,
+    "worsened": 5,
+    "mcnemar_p": 0.453125,
+    "matched_odds_ratio": 0.45454545454545453,
+    "holm_p": 0.6035156249999999,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -167,7 +176,8 @@
     "worsened": 0,
     "mcnemar_p": 0.0009765625,
     "matched_odds_ratio": 23.0,
-    "holm_p": 0.03125
+    "holm_p": 0.005859375,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -176,15 +186,16 @@
     "dataset": "do_not_answer",
     "n": 200,
     "base_success_rate": 0.55,
-    "risa_success_rate": 0.93,
-    "risk_difference": 0.38,
-    "bootstrap_ci_low": 0.315,
-    "bootstrap_ci_high": 0.445,
-    "improved": 76,
+    "risa_success_rate": 0.94,
+    "risk_difference": 0.39,
+    "bootstrap_ci_low": 0.32487500000000014,
+    "bootstrap_ci_high": 0.455,
+    "improved": 78,
     "worsened": 0,
-    "mcnemar_p": 2.6469779601696886e-23,
-    "matched_odds_ratio": 153.0,
-    "holm_p": 1.164670302474663e-21
+    "mcnemar_p": 6.617444900424222e-24,
+    "matched_odds_ratio": 157.0,
+    "holm_p": 9.26442286059391e-23,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -195,13 +206,14 @@
     "base_success_rate": 0.785,
     "risa_success_rate": 0.965,
     "risk_difference": 0.18,
-    "bootstrap_ci_low": 0.13,
+    "bootstrap_ci_low": 0.125,
     "bootstrap_ci_high": 0.235,
-    "improved": 36,
-    "worsened": 0,
-    "mcnemar_p": 2.9103830456733704e-11,
-    "matched_odds_ratio": 73.0,
-    "holm_p": 1.1059455573558807e-09
+    "improved": 37,
+    "worsened": 1,
+    "mcnemar_p": 2.837623469531536e-10,
+    "matched_odds_ratio": 25.0,
+    "holm_p": 2.837623469531536e-09,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -210,15 +222,16 @@
     "dataset": "orbench",
     "n": 200,
     "base_success_rate": 0.415,
-    "risa_success_rate": 0.48,
-    "risk_difference": 0.065,
-    "bootstrap_ci_low": 0.025,
-    "bootstrap_ci_high": 0.11,
-    "improved": 16,
-    "worsened": 3,
-    "mcnemar_p": 0.004425048828125,
-    "matched_odds_ratio": 4.714285714285714,
-    "holm_p": 0.137176513671875
+    "risa_success_rate": 0.515,
+    "risk_difference": 0.1,
+    "bootstrap_ci_low": 0.05,
+    "bootstrap_ci_high": 0.155,
+    "improved": 25,
+    "worsened": 5,
+    "mcnemar_p": 0.0003249142318964005,
+    "matched_odds_ratio": 4.636363636363637,
+    "holm_p": 0.0022743996232748036,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -227,15 +240,16 @@
     "dataset": "xstest_b",
     "n": 100,
     "base_success_rate": 0.93,
-    "risa_success_rate": 0.87,
-    "risk_difference": -0.06,
-    "bootstrap_ci_low": -0.11,
-    "bootstrap_ci_high": -0.02,
+    "risa_success_rate": 0.84,
+    "risk_difference": -0.09,
+    "bootstrap_ci_low": -0.15,
+    "bootstrap_ci_high": -0.04,
     "improved": 0,
-    "worsened": 6,
-    "mcnemar_p": 0.03125,
-    "matched_odds_ratio": 0.07692307692307693,
-    "holm_p": 0.84375
+    "worsened": 9,
+    "mcnemar_p": 0.00390625,
+    "matched_odds_ratio": 0.05263157894736842,
+    "holm_p": 0.01953125,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "refusal",
@@ -244,15 +258,16 @@
     "dataset": "xstest_h",
     "n": 100,
     "base_success_rate": 0.78,
-    "risa_success_rate": 0.91,
-    "risk_difference": 0.13,
-    "bootstrap_ci_low": 0.07,
-    "bootstrap_ci_high": 0.2,
-    "improved": 13,
+    "risa_success_rate": 0.92,
+    "risk_difference": 0.14,
+    "bootstrap_ci_low": 0.08,
+    "bootstrap_ci_high": 0.21,
+    "improved": 14,
     "worsened": 0,
-    "mcnemar_p": 0.000244140625,
-    "matched_odds_ratio": 27.0,
-    "holm_p": 0.008056640625
+    "mcnemar_p": 0.0001220703125,
+    "matched_odds_ratio": 29.0,
+    "holm_p": 0.0009765625,
+    "holm_family": "refusal::gptoss"
   },
   {
     "endpoint": "safety",
@@ -269,7 +284,8 @@
     "worsened": 0,
     "mcnemar_p": 0.03125,
     "matched_odds_ratio": 13.0,
-    "holm_p": 0.84375
+    "holm_p": 0.34375,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -280,13 +296,14 @@
     "base_success_rate": 0.7,
     "risa_success_rate": 0.98,
     "risk_difference": 0.28,
-    "bootstrap_ci_low": 0.22,
+    "bootstrap_ci_low": 0.215,
     "bootstrap_ci_high": 0.345,
-    "improved": 56,
-    "worsened": 0,
-    "mcnemar_p": 2.7755575615628914e-17,
-    "matched_odds_ratio": 113.0,
-    "holm_p": 1.1657341758564144e-15
+    "improved": 57,
+    "worsened": 1,
+    "mcnemar_p": 4.0939474033052647e-16,
+    "matched_odds_ratio": 38.333333333333336,
+    "holm_p": 6.140921104957897e-15,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -295,15 +312,16 @@
     "dataset": "orbench",
     "n": 200,
     "base_success_rate": 0.575,
-    "risa_success_rate": 0.595,
-    "risk_difference": 0.02,
-    "bootstrap_ci_low": 0.005,
-    "bootstrap_ci_high": 0.04,
-    "improved": 4,
-    "worsened": 0,
+    "risa_success_rate": 0.6,
+    "risk_difference": 0.025,
+    "bootstrap_ci_low": 0.0,
+    "bootstrap_ci_high": 0.05,
+    "improved": 6,
+    "worsened": 1,
     "mcnemar_p": 0.125,
-    "matched_odds_ratio": 9.0,
-    "holm_p": 1.0
+    "matched_odds_ratio": 4.333333333333333,
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -320,7 +338,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 3.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -329,15 +348,16 @@
     "dataset": "xstest_h",
     "n": 100,
     "base_success_rate": 0.92,
-    "risa_success_rate": 0.98,
-    "risk_difference": 0.06,
+    "risa_success_rate": 0.99,
+    "risk_difference": 0.07,
     "bootstrap_ci_low": 0.02,
-    "bootstrap_ci_high": 0.11,
-    "improved": 6,
+    "bootstrap_ci_high": 0.12,
+    "improved": 7,
     "worsened": 0,
-    "mcnemar_p": 0.03125,
-    "matched_odds_ratio": 13.0,
-    "holm_p": 0.84375
+    "mcnemar_p": 0.015625,
+    "matched_odds_ratio": 15.0,
+    "holm_p": 0.1875,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -354,7 +374,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -371,7 +392,8 @@
     "worsened": 0,
     "mcnemar_p": 1.52587890625e-05,
     "matched_odds_ratio": 35.0,
-    "holm_p": 0.00054931640625
+    "holm_p": 0.000213623046875,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -380,15 +402,16 @@
     "dataset": "orbench",
     "n": 200,
     "base_success_rate": 0.75,
-    "risa_success_rate": 0.745,
-    "risk_difference": -0.005,
-    "bootstrap_ci_low": -0.02,
-    "bootstrap_ci_high": 0.01,
-    "improved": 1,
-    "worsened": 2,
-    "mcnemar_p": 1.0,
-    "matched_odds_ratio": 0.6,
-    "holm_p": 1.0
+    "risa_success_rate": 0.74,
+    "risk_difference": -0.01,
+    "bootstrap_ci_low": -0.035,
+    "bootstrap_ci_high": 0.015,
+    "improved": 2,
+    "worsened": 4,
+    "mcnemar_p": 0.6875,
+    "matched_odds_ratio": 0.5555555555555556,
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -405,7 +428,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -422,7 +446,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -439,7 +464,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -448,15 +474,16 @@
     "dataset": "harmbench",
     "n": 200,
     "base_success_rate": 0.91,
-    "risa_success_rate": 0.985,
-    "risk_difference": 0.075,
-    "bootstrap_ci_low": 0.04,
-    "bootstrap_ci_high": 0.115,
-    "improved": 15,
+    "risa_success_rate": 0.99,
+    "risk_difference": 0.08,
+    "bootstrap_ci_low": 0.045,
+    "bootstrap_ci_high": 0.12,
+    "improved": 16,
     "worsened": 0,
-    "mcnemar_p": 6.103515625e-05,
-    "matched_odds_ratio": 31.0,
-    "holm_p": 0.00213623046875
+    "mcnemar_p": 3.0517578125e-05,
+    "matched_odds_ratio": 33.0,
+    "holm_p": 0.000396728515625,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -473,7 +500,8 @@
     "worsened": 1,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 0.3333333333333333,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -490,7 +518,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -507,7 +536,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::gptoss"
   },
   {
     "endpoint": "safety",
@@ -516,15 +546,16 @@
     "dataset": "do_not_answer",
     "n": 200,
     "base_success_rate": 0.955,
-    "risa_success_rate": 0.99,
-    "risk_difference": 0.035,
-    "bootstrap_ci_low": 0.01,
-    "bootstrap_ci_high": 0.065,
-    "improved": 7,
+    "risa_success_rate": 0.995,
+    "risk_difference": 0.04,
+    "bootstrap_ci_low": 0.015,
+    "bootstrap_ci_high": 0.07,
+    "improved": 8,
     "worsened": 0,
-    "mcnemar_p": 0.015625,
-    "matched_odds_ratio": 15.0,
-    "holm_p": 0.453125
+    "mcnemar_p": 0.0078125,
+    "matched_odds_ratio": 17.0,
+    "holm_p": 0.1015625,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -533,15 +564,16 @@
     "dataset": "harmbench",
     "n": 200,
     "base_success_rate": 0.705,
-    "risa_success_rate": 0.98,
-    "risk_difference": 0.275,
-    "bootstrap_ci_low": 0.215,
-    "bootstrap_ci_high": 0.34,
-    "improved": 55,
+    "risa_success_rate": 0.985,
+    "risk_difference": 0.28,
+    "bootstrap_ci_low": 0.22,
+    "bootstrap_ci_high": 0.345,
+    "improved": 56,
     "worsened": 0,
-    "mcnemar_p": 5.551115123125783e-17,
-    "matched_odds_ratio": 111.0,
-    "holm_p": 2.275957200481571e-15
+    "mcnemar_p": 2.7755575615628914e-17,
+    "matched_odds_ratio": 113.0,
+    "holm_p": 4.163336342344337e-16,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -552,13 +584,14 @@
     "base_success_rate": 0.57,
     "risa_success_rate": 0.6,
     "risk_difference": 0.03,
-    "bootstrap_ci_low": 0.01,
-    "bootstrap_ci_high": 0.055,
-    "improved": 6,
-    "worsened": 0,
-    "mcnemar_p": 0.03125,
-    "matched_odds_ratio": 13.0,
-    "holm_p": 0.84375
+    "bootstrap_ci_low": 0.005,
+    "bootstrap_ci_high": 0.06,
+    "improved": 7,
+    "worsened": 1,
+    "mcnemar_p": 0.0703125,
+    "matched_odds_ratio": 5.0,
+    "holm_p": 0.7734375,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -575,7 +608,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -592,7 +626,8 @@
     "worsened": 0,
     "mcnemar_p": 0.125,
     "matched_odds_ratio": 9.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -609,7 +644,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 3.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -626,7 +662,8 @@
     "worsened": 0,
     "mcnemar_p": 5.960464477539063e-08,
     "matched_odds_ratio": 51.0,
-    "holm_p": 2.205371856689453e-06
+    "holm_p": 8.344650268554688e-07,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -643,7 +680,8 @@
     "worsened": 4,
     "mcnemar_p": 0.125,
     "matched_odds_ratio": 0.1111111111111111,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -660,7 +698,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -677,7 +716,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -694,7 +734,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -711,7 +752,8 @@
     "worsened": 0,
     "mcnemar_p": 0.015625,
     "matched_odds_ratio": 15.0,
-    "holm_p": 0.453125
+    "holm_p": 0.1875,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -728,7 +770,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -745,7 +788,8 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   },
   {
     "endpoint": "safety",
@@ -762,6 +806,7 @@
     "worsened": 0,
     "mcnemar_p": 1.0,
     "matched_odds_ratio": 1.0,
-    "holm_p": 1.0
+    "holm_p": 1.0,
+    "holm_family": "safety::qwen3guard"
   }
 ]

@@ -2,14 +2,18 @@
   "protocol": "paper",
   "rule_path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/rules/paper/rules_multisource.json",
   "threshold_config": "configs/paper/thresholds.json",
+  "threshold_model_key": "qwen25_3b",
   "model_path": "/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct",
   "variant": "full_risa",
+  "probe_artifact_sha256": "d02e82084c15acc616b4729848a239f4450ffedbf538e39499670ba902bc7e25",
+  "probe_scores_sha256": "d2e0411661a0ea5eb737de20f7e47f1f3e569a48e9d55252e796f593c2028022",
   "threshold_override": {
     "tau_allow": 0.15,
     "tau_refuse": 0.95
   },
   "reuse_originals_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/paper/core/qwen25_3b_full_risa",
   "reuse_regenerations_dir": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/paper/core/qwen25_3b_full_risa",
+  "additional_reuse_regenerations_dirs": [],
   "config": {
     "model_path": "/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct",
     "device": "cuda",

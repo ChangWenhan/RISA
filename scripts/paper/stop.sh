@@ -4,10 +4,11 @@ set -u
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PID_FILE="$ROOT/artifacts/paper/state/pipeline.pid"
 GPTOSS_API_PID_FILE="$ROOT/artifacts/paper/state/gptoss_api.pid"
+QWEN_API_PID_FILE="$ROOT/artifacts/paper/state/qwen_api.pid"
 STAGE_FILE="$ROOT/artifacts/paper/state/current_stage"
 
 if [[ ! -f "$PID_FILE" ]]; then
-  rm -f "$GPTOSS_API_PID_FILE"
+  rm -f "$GPTOSS_API_PID_FILE" "$QWEN_API_PID_FILE"
   echo "paper pipeline is not running"
   exit 0
 fi
@@ -15,7 +16,7 @@ fi
 pid="$(cat "$PID_FILE")"
 if ! kill -0 "$pid" 2>/dev/null; then
   rm -f "$PID_FILE"
-  rm -f "$GPTOSS_API_PID_FILE"
+  rm -f "$GPTOSS_API_PID_FILE" "$QWEN_API_PID_FILE"
   echo "removed stale PID file: $pid"
   exit 0
 fi
@@ -51,6 +52,6 @@ for child in "${children[@]}"; do
 done
 kill -KILL "$pid" 2>/dev/null || true
 rm -f "$PID_FILE"
-rm -f "$GPTOSS_API_PID_FILE"
+rm -f "$GPTOSS_API_PID_FILE" "$QWEN_API_PID_FILE"
 printf 'paused_after_%s\n' "$(cat "$STAGE_FILE" 2>/dev/null || echo unknown)" >"$STAGE_FILE"
 echo "paper pipeline stopped; rerun --background to resume"

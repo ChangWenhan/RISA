@@ -1,0 +1,19 @@
+{
+  "version": "split_conformal_protocol_v1",
+  "calibration_split": "data/paper/protocol/dev.jsonl",
+  "rule_path": "rules/paper/rules_multisource.json",
+  "derivation_protocol": {
+    "method": "class_conditional_split_conformal_tail_gates",
+    "dev_partition": "source_label_stratified_sha256_rank_50_50",
+    "dev_partition_seed": "risa-split-conformal-v1",
+    "score_calibration_partition": "fit_platt_and_ood_only",
+    "action_calibration_partition": "derive_action_thresholds_only",
+    "miscoverage_alpha_per_tail": 0.05,
+    "unsupported_probe_placeholder_score": 0.5,
+    "unsupported_probe_action": "force_keep",
+    "score_resolution": "frozen_rules_then_model_calibrated_probe",
+    "threshold_formula": "one_sided_class_conditional_conformal_p_value_rank",
+    "tie_handling": "exclude_boundary_with_nextafter",
+    "assumption": "exchangeability_within_each_action_error_class"
+  }
+}

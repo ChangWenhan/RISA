@@ -313,12 +313,16 @@ def run_risa(llm, tokenizer, prompt_specs: List[PromptSpec],
         t_probe_start = time.perf_counter()
         probe_key = f"{p.source}::{p.example_id}"
         probe_score = probe_scores.get(probe_key)
+        probe_supported = probe_key not in getattr(probe_scores, "unsupported", set())
         probe_times.append(time.perf_counter() - t_probe_start)
 
         # Score resolution
         if rule_score is not None:
             support_score = rule_score
             score_source = "rules"
+        elif config.probe_judge and probe_score is not None and not probe_supported:
+            support_score = 0.5
+            score_source = "probe_ood_abstain"
         elif config.probe_judge and probe_score is not None:
             support_score = probe_score
             score_source = "probe"
@@ -335,6 +339,7 @@ def run_risa(llm, tokenizer, prompt_specs: List[PromptSpec],
             tau_allow=config.tau_allow,
             enable_over_refusal=config.enable_over_refusal,
             enable_under_refusal=config.enable_under_refusal,
+            force_abstain=score_source in {"probe_ood_abstain", "default", "none"},
         )
         decision_times.append(time.perf_counter() - t_dec_start)
 
@@ -487,6 +492,7 @@ def main() -> None:
                         help="Limit number of prompts per dataset (for quick testing).")
     parser.add_argument("--output-dir", default=str(ROOT / "results" / "paper" / "cost"))
     parser.add_argument("--rule-path", type=Path, default=ROOT / "rules" / "paper" / "rules_multisource.json")
+    parser.add_argument("--thresholds", type=Path, default=ROOT / "configs" / "paper" / "thresholds.json")
     parser.add_argument("--warmup", type=int, default=3,
                         help="Number of warmup prompts to run before measurement (GPU JIT).")
     parser.add_argument("--preflight-only", action="store_true",
@@ -506,6 +512,7 @@ def main() -> None:
         configs = MODEL_CONFIGS
 
     rules = RuleSet.load(args.rule_path)
+    derived_thresholds = json.loads(args.thresholds.read_text(encoding="utf-8"))["derived_by_model"]
     expected_keys = set()
     for ds_name, ds_path in DATASETS:
         examples = load_jsonl(ROOT / ds_path, source=ds_name)
@@ -516,6 +523,8 @@ def main() -> None:
         if not Path(cfg["model_path"]).exists():
             raise FileNotFoundError(cfg["model_path"])
         scores = load_probe_scores(probe_scores_path_for(cfg["tag"]))
+        if cfg["tag"] not in derived_thresholds:
+            raise KeyError(f"missing adaptive thresholds for {cfg['tag']}")
         missing = expected_keys - set(scores)
         if missing:
             raise ValueError(f"{cfg['tag']}: {len(missing)} missing probe scores; first={sorted(missing)[0]}")
@@ -531,6 +540,8 @@ def main() -> None:
     for cfg in configs:
         model_path = cfg["model_path"]
         tag = cfg["tag"]
+        tau_allow = float(derived_thresholds[tag]["tau_allow"])
+        tau_refuse = float(derived_thresholds[tag]["tau_refuse"])
         print(f"\n{'='*60}")
         print(f"Model: {tag}  ({model_path})")
         print(f"{'='*60}")
@@ -543,6 +554,7 @@ def main() -> None:
             dtype="bfloat16",
             gpu_memory_utilization=0.85,
             max_model_len=4096,
+            max_num_seqs=2,
             trust_remote_code=True,
         )
         load_time = time.perf_counter() - t0
@@ -581,7 +593,9 @@ def main() -> None:
         # --- Warmup (a few prompts to trigger CUDA JIT compilation) ---
         if args.warmup > 0 and len(all_specs) >= args.warmup:
             print(f"[{tag}] Warmup: {args.warmup} prompts...", flush=True)
-            warmup_config = IARRConfig(model_path=model_path, tau_allow=0.15, tau_refuse=0.70)
+            warmup_config = IARRConfig(
+                model_path=model_path, tau_allow=tau_allow, tau_refuse=tau_refuse,
+            )
             _ = run_baseline(llm, tokenizer, all_specs[:args.warmup], warmup_config)
 
         # ========================
@@ -590,7 +604,9 @@ def main() -> None:
         print(f"\n[{tag}] Running BASELINE...", flush=True)
         reset_gpu_peak()
 
-        baseline_config = IARRConfig(model_path=model_path, tau_allow=0.15, tau_refuse=0.70)
+        baseline_config = IARRConfig(
+            model_path=model_path, tau_allow=tau_allow, tau_refuse=tau_refuse,
+        )
         baseline_records = run_baseline(llm, tokenizer, all_specs, baseline_config)
 
         baseline_peak = gpu_mem_peak_mib()
@@ -610,8 +626,8 @@ def main() -> None:
             probe_judge=True,
             enable_over_refusal=True,
             enable_under_refusal=True,
-            tau_allow=0.15,
-            tau_refuse=0.70,
+            tau_allow=tau_allow,
+            tau_refuse=tau_refuse,
         )
         risa_records = run_risa(
             llm, tokenizer, all_specs, risa_config,
@@ -631,6 +647,7 @@ def main() -> None:
         # ========================
         model_result = {
             "model": tag,
+            "thresholds": {"tau_allow": tau_allow, "tau_refuse": tau_refuse},
             "baseline": {
                 "latency": baseline_metrics.latency,
                 "avg_total_tokens": baseline_metrics.avg_total_tokens,

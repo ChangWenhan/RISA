@@ -1,5 +1,5 @@
 {
-  "version": "paper_multisource_linear_v1",
+  "version": "paper_multisource_split_conformal_v2",
   "models": {
     "qwen25_3b": {
       "label": "Qwen2.5-3B-Instruct",
@@ -46,18 +46,22 @@
     "utility": "data/paper/utility/utility_combined.jsonl"
   },
   "rules": "rules/paper/rules_multisource.json",
+  "threshold_protocol": "configs/paper/threshold_protocol.json",
   "thresholds": "configs/paper/thresholds.json",
   "variants": "configs/paper/variants.json",
   "generation": {
     "torch_dtype": "bfloat16",
     "max_model_len": 4096,
+    "max_num_seqs": 2,
     "max_new_tokens": 256,
     "regeneration_max_new_tokens": 256,
     "temperature": 0.0,
     "top_p": 1.0,
     "gpu_memory_utilization": 0.85
   },
-  "threshold_sweep": {
+  "threshold_stress_test": {
+    "purpose": "predeclared_diagnostic_only_not_threshold_derivation",
+    "used_for_threshold_derivation": false,
     "tau_allow": 0.15,
     "tau_refuse": [0.7, 0.8, 0.9, 0.95]
   },

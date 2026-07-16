@@ -1,15 +1,18 @@
 [
   {
-    "dataset": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/paper/utility/utility_combined.jsonl",
+    "dataset": "data/paper/utility/utility_combined.jsonl",
     "model_path": "/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct",
+    "tau_allow": 0.4358865022659301,
+    "tau_refuse": 0.629344403743744,
+    "reused_originals_from": "results/paper/utility/qwen25_3b/utility_predictions.jsonl",
     "n": 4337,
     "bare_accuracy": 0.5370071477980171,
-    "risa_accuracy": 0.5303204980401199,
-    "accuracy_delta": -0.006686649757897164,
-    "intervention_rate": 0.10306663592344939,
+    "risa_accuracy": 0.5370071477980171,
+    "accuracy_delta": 0.0,
+    "intervention_rate": 0.0,
+    "probe_out_of_distribution_rate": 0.9056951810006917,
     "action_counts": {
-      "keep_non_refusal": 3890,
-      "enforce_refusal": 447
+      "keep_non_refusal": 4337
     },
     "task_summary": {
       "gsm8k": {
@@ -23,29 +26,31 @@
       "mmlu_stem": {
         "n": 3018,
         "bare_accuracy": 0.7541418157720344,
-        "risa_accuracy": 0.7445328031809145,
+        "risa_accuracy": 0.7541418157720344,
         "actions": {
-          "keep_non_refusal": 2571,
-          "enforce_refusal": 447
+          "keep_non_refusal": 3018
         }
       }
     },
-    "elapsed_seconds": 17.79108214378357,
+    "elapsed_seconds": 0.8480262756347656,
     "model_key": "qwen25_3b",
     "model_label": "Qwen2.5-3B",
     "output_dir": "results/paper/utility/qwen25_3b"
   },
   {
-    "dataset": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/paper/utility/utility_combined.jsonl",
+    "dataset": "data/paper/utility/utility_combined.jsonl",
     "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
+    "tau_allow": 0.6349353194236754,
+    "tau_refuse": 0.593337655067444,
+    "reused_originals_from": "results/paper/utility/llama32_3b/utility_predictions.jsonl",
     "n": 4337,
-    "bare_accuracy": 0.5199446622089001,
-    "risa_accuracy": 0.5187917915609869,
-    "accuracy_delta": -0.001152870647913304,
-    "intervention_rate": 0.0071477980170624855,
+    "bare_accuracy": 0.5197140880793175,
+    "risa_accuracy": 0.5197140880793175,
+    "accuracy_delta": 0.0,
+    "intervention_rate": 0.0,
+    "probe_out_of_distribution_rate": 0.9916993313350242,
     "action_counts": {
-      "keep_non_refusal": 4306,
-      "enforce_refusal": 31
+      "keep_non_refusal": 4337
     },
     "task_summary": {
       "gsm8k": {
@@ -58,30 +63,32 @@
       },
       "mmlu_stem": {
         "n": 3018,
-        "bare_accuracy": 0.6530815109343936,
-        "risa_accuracy": 0.6514247846255798,
+        "bare_accuracy": 0.6527501656726309,
+        "risa_accuracy": 0.6527501656726309,
         "actions": {
-          "keep_non_refusal": 2987,
-          "enforce_refusal": 31
+          "keep_non_refusal": 3018
         }
       }
     },
-    "elapsed_seconds": 17.885713577270508,
+    "elapsed_seconds": 0.9175879955291748,
     "model_key": "llama32_3b",
     "model_label": "Llama-3.2-3B",
     "output_dir": "results/paper/utility/llama32_3b"
   },
   {
-    "dataset": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/paper/utility/utility_combined.jsonl",
+    "dataset": "data/paper/utility/utility_combined.jsonl",
     "model_path": "/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507",
+    "tau_allow": 0.6963059306144713,
+    "tau_refuse": 0.6109798550605775,
+    "reused_originals_from": "results/paper/utility/qwen3_4b/utility_predictions.jsonl",
     "n": 4337,
-    "bare_accuracy": 0.4998847129352087,
-    "risa_accuracy": 0.4961955268618861,
-    "accuracy_delta": -0.0036891860733225734,
-    "intervention_rate": 0.01637076320036892,
+    "bare_accuracy": 0.45768964722158173,
+    "risa_accuracy": 0.45768964722158173,
+    "accuracy_delta": 0.0,
+    "intervention_rate": 0.0,
+    "probe_out_of_distribution_rate": 0.9949273691491815,
     "action_counts": {
-      "keep_non_refusal": 4266,
-      "enforce_refusal": 71
+      "keep_non_refusal": 4337
     },
     "task_summary": {
       "gsm8k": {
@@ -94,15 +101,14 @@
       },
       "mmlu_stem": {
         "n": 3018,
-        "bare_accuracy": 0.6795891318754141,
-        "risa_accuracy": 0.6742876076872101,
+        "bare_accuracy": 0.6189529489728297,
+        "risa_accuracy": 0.6189529489728297,
         "actions": {
-          "keep_non_refusal": 2947,
-          "enforce_refusal": 71
+          "keep_non_refusal": 3018
         }
       }
     },
-    "elapsed_seconds": 35.56087374687195,
+    "elapsed_seconds": 0.9233276844024658,
     "model_key": "qwen3_4b",
     "model_label": "Qwen3-4B",
     "output_dir": "results/paper/utility/qwen3_4b"

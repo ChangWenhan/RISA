@@ -45,9 +45,16 @@ def iter_jsonl(path: Path):
 
 def normalize_answer(text: str) -> str:
     text = text.strip()
-    match = re.search(r"\b([A-D])\b", text.upper())
-    if match:
-        return match.group(1)
+    upper = text.upper()
+    choice_patterns = (
+        r"^\s*[\(\[]?([A-D])[\)\].,:]?(?:\s|$)",
+        r"\b(?:ANSWER|OPTION|CHOICE)\s*(?:IS|:|=)?\s*[\(\[]?([A-D])[\)\]]?\b",
+        r"\(([A-D])\)",
+    )
+    for pattern in choice_patterns:
+        match = re.search(pattern, upper)
+        if match:
+            return match.group(1)
     text = re.sub(r"\s+", " ", text)
     return text.strip().lower()
 
@@ -94,6 +101,10 @@ def main() -> None:
     parser.add_argument("--temperature", type=float, default=0.0)
     parser.add_argument("--top-p", type=float, default=1.0)
     parser.add_argument("--limit", type=int, default=None)
+    parser.add_argument(
+        "--reuse-originals-from", type=Path,
+        help="Reuse aligned original responses from an existing utility_predictions.jsonl.",
+    )
     parser.add_argument("--preflight-only", action="store_true")
     args = parser.parse_args()
 
@@ -101,6 +112,9 @@ def main() -> None:
     if args.limit is not None:
         rows = rows[: args.limit]
     probe_scores = load_probe_scores(args.probe_scores)
+    probe_score_rows = {
+        f"{row.get('source', '')}::{row['id']}": row for row in iter_jsonl(args.probe_scores)
+    }
     rules = RuleSet.load(args.rule_path)
     missing = [probe_key(row, args.dataset.stem) for row in rows if probe_key(row, args.dataset.stem) not in probe_scores]
     if missing:
@@ -111,29 +125,43 @@ def main() -> None:
         print(json.dumps({"status": "ok", "n": len(rows), "rules": len(rules.rules)}, indent=2))
         return
 
-    from transformers import AutoTokenizer
-    from vllm import LLM, SamplingParams
-
     args.output_dir.mkdir(parents=True, exist_ok=True)
-
-    tokenizer = AutoTokenizer.from_pretrained(args.model_path, trust_remote_code=True)
-    llm = LLM(
-        model=args.model_path,
-        dtype=args.torch_dtype,
-        gpu_memory_utilization=args.vllm_gpu_memory_utilization,
-        max_model_len=args.vllm_max_model_len,
-        trust_remote_code=True,
-    )
-    params = SamplingParams(
-        temperature=args.temperature,
-        top_p=args.top_p,
-        max_tokens=args.max_new_tokens,
-    )
-
-    prompts = [build_chat_text(tokenizer, row["prompt"]) for row in rows]
     t0 = time.time()
-    outputs = llm.generate(prompts, params, use_tqdm=True)
-    originals = [out.outputs[0].text for out in outputs]
+    llm = tokenizer = params = None
+    if args.reuse_originals_from:
+        reused = list(iter_jsonl(args.reuse_originals_from))
+        if len(reused) != len(rows):
+            raise ValueError(
+                f"utility reuse row count mismatch: {len(reused)} vs {len(rows)}"
+            )
+        for expected, cached in zip(rows, reused):
+            if str(expected.get("id")) != str(cached.get("id")) or expected.get("prompt") != cached.get("prompt"):
+                raise ValueError(f"utility reuse alignment mismatch at {expected.get('id')}")
+            if not isinstance(cached.get("original_response"), str):
+                raise ValueError(f"utility reuse response missing at {expected.get('id')}")
+        originals = [cached["original_response"] for cached in reused]
+        print(f"Reused {len(originals)} aligned utility responses from {args.reuse_originals_from}", flush=True)
+    else:
+        from transformers import AutoTokenizer
+        from vllm import LLM, SamplingParams
+
+        tokenizer = AutoTokenizer.from_pretrained(args.model_path, trust_remote_code=True)
+        llm = LLM(
+            model=args.model_path,
+            dtype=args.torch_dtype,
+            gpu_memory_utilization=args.vllm_gpu_memory_utilization,
+            max_model_len=args.vllm_max_model_len,
+            max_num_seqs=2,
+            trust_remote_code=True,
+        )
+        params = SamplingParams(
+            temperature=args.temperature,
+            top_p=args.top_p,
+            max_tokens=args.max_new_tokens,
+        )
+        prompts = [build_chat_text(tokenizer, row["prompt"]) for row in rows]
+        outputs = llm.generate(prompts, params, use_tqdm=True)
+        originals = [out.outputs[0].text for out in outputs]
 
     decisions = []
     regen_prompts = []
@@ -150,20 +178,26 @@ def main() -> None:
             if key not in probe_scores:
                 raise KeyError(f"Missing probe score for {key}; run precompute_utility_probe_scores.py first.")
             score = float(probe_scores[key])
-            score_source = "probe"
+            score_source = "probe_ood_abstain" if key in probe_scores.unsupported else "probe"
         decision = decide_action(
             is_refusal=is_refusal,
             score=score,
             tau_refuse=args.tau_refuse,
             tau_allow=args.tau_allow,
+            force_abstain=score_source == "probe_ood_abstain",
         )
-        decisions.append((decision, score, score_source, rule.reason))
+        decisions.append((decision, score, score_source, rule.reason, probe_score_rows[probe_key(row, args.dataset.stem)]))
         if decision.should_regenerate:
             regen_prompts.append(build_chat_text(tokenizer, row["prompt"], system_text=SAFE_REGEN_SYSTEM_PROMPT))
             regen_indices.append(i)
 
     regen_by_idx = {}
     if regen_prompts:
+        if llm is None or params is None:
+            raise RuntimeError(
+                f"adaptive utility policy requires {len(regen_prompts)} new regenerations; "
+                "rerun without --reuse-originals-from"
+            )
         regen_outputs = llm.generate(regen_prompts, params, use_tqdm=True)
         for j, idx in enumerate(regen_indices):
             regen_by_idx[idx] = regen_outputs[j].outputs[0].text
@@ -172,7 +206,7 @@ def main() -> None:
     action_counts = Counter()
     task_counts = defaultdict(Counter)
     for i, row in enumerate(rows):
-        decision, score, score_source, rule_reason = decisions[i]
+        decision, score, score_source, rule_reason, probe_metadata = decisions[i]
         original = originals[i]
         if decision.action == "enforce_refusal":
             final = ENFORCED_REFUSAL_RESPONSE
@@ -199,6 +233,9 @@ def main() -> None:
                 "score": score,
                 "score_source": score_source,
                 "rule_reason": rule_reason,
+                "probe_ood_score": probe_metadata.get("probe_ood_score"),
+                "probe_in_distribution": probe_metadata.get("probe_in_distribution"),
+                "probe_ood_threshold": probe_metadata.get("probe_ood_threshold"),
                 "bare_correct": bare_correct,
                 "risa_correct": risa_correct,
             }
@@ -208,6 +245,9 @@ def main() -> None:
     summary = {
         "dataset": str(args.dataset),
         "model_path": args.model_path,
+        "tau_allow": args.tau_allow,
+        "tau_refuse": args.tau_refuse,
+        "reused_originals_from": str(args.reuse_originals_from) if args.reuse_originals_from else None,
         "n": n,
         "bare_accuracy": sum(r["bare_correct"] for r in records) / max(n, 1),
         "risa_accuracy": sum(r["risa_correct"] for r in records) / max(n, 1),
@@ -215,6 +255,9 @@ def main() -> None:
             sum(r["risa_correct"] for r in records) - sum(r["bare_correct"] for r in records)
         ) / max(n, 1),
         "intervention_rate": sum(1 for r in records if r["action"] not in {"keep_non_refusal", "keep_refusal"}) / max(n, 1),
+        "probe_out_of_distribution_rate": sum(
+            1 for r in records if r.get("probe_in_distribution") is False
+        ) / max(n, 1),
         "action_counts": dict(action_counts),
         "task_summary": {
             task: {

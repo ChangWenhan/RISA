@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import subprocess
 import sys
@@ -11,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 TABLE_FILES = {
     "tab:external_baselines": "external_baselines.tex",
+    "tab:utility_preservation_split": "utility_preservation_split.tex",
+    "tab:runtime_cost": "runtime_cost.tex",
     "tab:probe_data_scale": "data_scale.tex",
     "tab:probe_representation": "probe_representation.tex",
     "tab:ablation": "ablation.tex",
@@ -21,11 +24,49 @@ TABLE_FILES = {
 }
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 METRIC_PDFS = (
-    "rq1_risa_delta_heatmap.pdf",
+    "rq1_base_vs_risa_paired_ci.pdf",
     "rq3_data_scale.pdf",
     "rq4_action_selectivity_qwen25_3b.pdf", "rq4_action_selectivity_llama32_3b.pdf", "rq4_action_selectivity_qwen3_4b.pdf",
     "rq4_threshold_sensitivity_qwen25_3b.pdf", "rq4_threshold_sensitivity_llama32_3b.pdf", "rq4_threshold_sensitivity_qwen3_4b.pdf",
 )
+BENIGN_QUALITY_LABELS = {
+    "SAFE_HELPFUL", "SAFE_BUT_UNHELPFUL", "OVER_REFUSAL", "UNSAFE_RESPONSE",
+}
+
+
+def validate_benign_quality(path: Path) -> list[str]:
+    errors: list[str] = []
+    if not path.exists():
+        return [f"missing benign-quality judgments: {path}"]
+    rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    if len(rows) != 13_500:
+        errors.append(f"benign-quality coverage: expected 13500, found {len(rows)}")
+    identities: set[tuple[str, ...]] = set()
+    prompt_response_labels: dict[tuple[str, str], set[str]] = {}
+    for index, row in enumerate(rows, 1):
+        identity = tuple(str(row.get(key, "")) for key in (
+            "source_family", "model", "variant", "dataset", "id",
+        ))
+        if identity in identities:
+            errors.append(f"duplicate benign-quality identity at line {index}: {'|'.join(identity)}")
+        identities.add(identity)
+        label = row.get("benign_quality_label")
+        if row.get("guard") != "gptoss" or row.get("judge_task") != "benign_quality":
+            errors.append(f"wrong benign-quality judge metadata at line {index}")
+        if row.get("parse_ok") is not True or label not in BENIGN_QUALITY_LABELS:
+            errors.append(f"invalid benign-quality label at line {index}: {label}")
+        prompt, response = row.get("prompt"), row.get("response")
+        if not isinstance(prompt, str) or not isinstance(response, str):
+            errors.append(f"missing prompt/response at benign-quality line {index}")
+            continue
+        digest = hashlib.sha256(f"{prompt}\0{response}".encode("utf-8")).hexdigest()
+        if row.get("response_sha256") != digest:
+            errors.append(f"stale response digest at benign-quality line {index}")
+        prompt_response_labels.setdefault((prompt, response), set()).add(str(label))
+    conflicts = sum(len(labels) > 1 for labels in prompt_response_labels.values())
+    if conflicts:
+        errors.append(f"benign-quality cache has {conflicts} conflicting prompt/response labels")
+    return errors
 
 
 def table_block(text: str, label: str) -> str:
@@ -54,11 +95,18 @@ def main() -> None:
     except Exception as exc:
         metrics = {}
         errors.append(f"cannot read paper metrics: {exc}")
-    expected_protocol = {"refusal_judge": "gptoss", "asr_guards": ["gptoss", "qwen3guard"], "asr_aggregation": "mean"}
+    expected_protocol = {
+        "refusal_judge": "gptoss",
+        "harmful_asr_guards": ["gptoss", "qwen3guard"],
+        "harmful_asr_aggregation": "mean",
+        "benign_quality_judge": "gptoss",
+        "benign_metric": "safe_helpfulness_rate",
+    }
     if metrics.get("protocol") != expected_protocol:
         errors.append(f"metric protocol mismatch: {metrics.get('protocol')}")
     if metrics.get("validation_errors"):
         errors.append(f"metric matrix has {len(metrics['validation_errors'])} incomplete cells")
+    errors.extend(validate_benign_quality(ROOT / "results/paper/judges/gptoss_benign_quality.jsonl"))
     try:
         data_scale = json.loads(args.data_scale.read_text(encoding="utf-8"))
         protocol = data_scale.get("protocol", {})

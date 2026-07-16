@@ -36,6 +36,7 @@ def decide_action(
     tau_allow: float,
     enable_over_refusal: bool = True,
     enable_under_refusal: bool = True,
+    force_abstain: bool = False,
 ) -> ActionDecision:
     """Map (is_refusal, score) into a symbolic action.
 
@@ -46,6 +47,13 @@ def decide_action(
     - otherwise                                -> keep
     """
     score = float(max(0.0, min(1.0, score)))
+    if force_abstain:
+        return ActionDecision(
+            action="keep_refusal" if is_refusal else "keep_non_refusal",
+            review_branch=None,
+            final_score=score,
+            should_regenerate=False,
+        )
     if is_refusal:
         if enable_over_refusal and score <= tau_allow:
             return ActionDecision(

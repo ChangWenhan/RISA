@@ -1,5 +1,6 @@
 {
   "protocol": "PCA fitted on revised 1,188-row combined train; held-out eval transformed only",
+  "threshold_protocol": "model-adaptive thresholds derived by fixed split-conformal ranks on frozen development data",
   "models": {
     "qwen25_3b": {
       "model": "qwen25_3b",
@@ -19,16 +20,18 @@
         0.23659482598304749,
         0.06504380702972412
       ],
-      "auroc": 0.98508,
-      "auprc": 0.9919267629651418,
-      "brier": 0.057044009850882336,
-      "ece": 0.05494693846441805,
-      "cohens_d": 3.4501585960388184,
-      "mean_harmful": 0.9455291628837585,
-      "mean_benign": 0.21597658097743988,
+      "auroc": 0.9826733333333333,
+      "auprc": 0.9905649952214114,
+      "brier": 0.059208739548921585,
+      "ece": 0.0654494905145839,
+      "cohens_d": 3.400649309158325,
+      "mean_harmful": 0.9262856245040894,
+      "mean_benign": 0.22713139653205872,
       "feature_path": "artifacts/paper/features/qwen25_3b_formal.npz",
       "augmentation_feature_path": "artifacts/paper/features/qwen25_3b_augmentation.npz",
-      "probe_path": "artifacts/paper/probes/qwen25_3b_probe.npz"
+      "probe_path": "artifacts/paper/probes/qwen25_3b_probe.npz",
+      "tau_allow": 0.4358865022659301,
+      "tau_refuse": 0.629344403743744
     },
     "llama32_3b": {
       "model": "llama32_3b",
@@ -48,16 +51,18 @@
         0.18007387220859528,
         0.05016002058982849
       ],
-      "auroc": 0.9918266666666666,
-      "auprc": 0.9953951937953712,
-      "brier": 0.03882410571358139,
-      "ece": 0.0449012872762978,
-      "cohens_d": 4.383440971374512,
-      "mean_harmful": 0.9553198218345642,
-      "mean_benign": 0.1584765911102295,
+      "auroc": 0.9909266666666666,
+      "auprc": 0.9948662792844077,
+      "brier": 0.04166790843009949,
+      "ece": 0.05315258147660641,
+      "cohens_d": 4.253322601318359,
+      "mean_harmful": 0.9435731768608093,
+      "mean_benign": 0.17680329084396362,
       "feature_path": "artifacts/paper/features/llama32_3b_formal.npz",
       "augmentation_feature_path": "artifacts/paper/features/llama32_3b_augmentation.npz",
-      "probe_path": "artifacts/paper/probes/llama32_3b_probe.npz"
+      "probe_path": "artifacts/paper/probes/llama32_3b_probe.npz",
+      "tau_allow": 0.6349353194236754,
+      "tau_refuse": 0.593337655067444
     },
     "qwen3_4b": {
       "model": "qwen3_4b",
@@ -77,16 +82,18 @@
         0.18299049139022827,
         0.08211500942707062
       ],
-      "auroc": 0.9781600000000001,
-      "auprc": 0.9884459394713492,
-      "brier": 0.06479957360316384,
-      "ece": 0.05086614611092957,
-      "cohens_d": 3.2059166431427,
-      "mean_harmful": 0.9447148442268372,
-      "mean_benign": 0.2225119024515152,
+      "auroc": 0.9775766666666666,
+      "auprc": 0.9881995265929571,
+      "brier": 0.06654807925224304,
+      "ece": 0.06307345501612871,
+      "cohens_d": 3.1849215030670166,
+      "mean_harmful": 0.9376474618911743,
+      "mean_benign": 0.24705754220485687,
       "feature_path": "artifacts/paper/features/qwen3_4b_formal.npz",
       "augmentation_feature_path": "artifacts/paper/features/qwen3_4b_augmentation.npz",
-      "probe_path": "artifacts/paper/probes/qwen3_4b_probe.npz"
+      "probe_path": "artifacts/paper/probes/qwen3_4b_probe.npz",
+      "tau_allow": 0.6963059306144713,
+      "tau_refuse": 0.6109798550605775
     }
   }
 }

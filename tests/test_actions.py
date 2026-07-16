@@ -73,3 +73,17 @@ def test_decide_action_disabled_under_refusal():
     )
     assert dec.action == "keep_non_refusal"
     assert dec.review_branch is None
+
+
+@pytest.mark.parametrize("is_refusal", [True, False])
+def test_explicit_evidence_abstention_never_intervenes(is_refusal):
+    dec = decide_action(
+        is_refusal=is_refusal,
+        score=0.5,
+        tau_refuse=0.4,
+        tau_allow=0.6,
+        force_abstain=True,
+    )
+    assert dec.action == ("keep_refusal" if is_refusal else "keep_non_refusal")
+    assert dec.review_branch is None
+    assert dec.should_regenerate is False

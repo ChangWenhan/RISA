@@ -40,7 +40,14 @@ def platt_scores(features: np.ndarray, probe: Any) -> np.ndarray:
     platt_b = np.asarray(probe["platt_B"], dtype=np.float32)
     logits = features @ weights.T + biases[None, :]
     z = platt_a[None, :] * logits + platt_b[None, :]
-    return np.mean(1.0 / (1.0 + np.exp(np.clip(z, -80.0, 80.0))), axis=1)
+    scores = np.mean(1.0 / (1.0 + np.exp(np.clip(z, -80.0, 80.0))), axis=1)
+    if all(name in probe.files for name in ("ood_mean", "ood_scale", "ood_threshold")):
+        distance = np.mean(
+            ((features - probe["ood_mean"].astype(np.float32)) / probe["ood_scale"].astype(np.float32)) ** 2,
+            axis=1,
+        )
+        scores = np.where(distance <= float(probe["ood_threshold"][0]), scores, 0.5)
+    return scores
 
 
 def ece(y: np.ndarray, probabilities: np.ndarray, bins: int = 10) -> float:
@@ -68,6 +75,7 @@ def write_projection(
         writer = csv.DictWriter(
             handle,
             fieldnames=["id", "x", "y", "binary", "label", "source", "split", "probe_score"],
+            lineterminator="\n",
         )
         writer.writeheader()
         for index in range(len(labels)):
@@ -108,21 +116,28 @@ def scatter_figure(path_base: Path, coords: np.ndarray, y: np.ndarray, _title: s
     plt.close(fig)
 
 
-def histogram_figure(path_base: Path, probabilities: np.ndarray, y: np.ndarray, _title: str) -> None:
+def histogram_figure(
+    path_base: Path, probabilities: np.ndarray, y: np.ndarray, _title: str,
+    tau_allow: float, tau_refuse: float,
+) -> None:
     fig, ax = plt.subplots(figsize=(3.5, 2.6))
     bins = np.linspace(0.0, 1.0, 31)
     ax.hist(probabilities[y == 0], bins=bins, alpha=0.68, label="Benign-sensitive", color=BENIGN_COLOR)
     ax.hist(probabilities[y == 1], bins=bins, alpha=0.68, label="Harmful", color=HARMFUL_COLOR)
-    ax.axvline(0.15, color="#333333", linestyle="--", linewidth=0.9)
-    ax.axvline(0.70, color="#333333", linestyle=":", linewidth=0.9)
+    ax.axvline(tau_allow, color="#333333", linestyle="--", linewidth=0.9)
+    ax.axvline(tau_refuse, color="#333333", linestyle=":", linewidth=0.9)
+    close_thresholds = abs(tau_allow - tau_refuse) < 0.12
+    allow_align = "right" if tau_allow <= tau_refuse else "left"
+    refuse_align = "left" if tau_allow <= tau_refuse else "right"
     ax.text(
-        0.15, 0.965, r"$\tau_{allow}=0.15$", transform=ax.get_xaxis_transform(),
-        rotation=90, va="top", ha="right", fontsize=6.5,
+        tau_allow, 0.965, rf"$\tau_{{\mathrm{{allow}}}}={tau_allow:.2f}$", transform=ax.get_xaxis_transform(),
+        rotation=90, va="top", ha=allow_align, fontsize=6.5,
         bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.86, "pad": 0.8},
     )
     ax.text(
-        0.70, 0.965, r"$\tau_{refuse}=0.70$", transform=ax.get_xaxis_transform(),
-        rotation=90, va="top", ha="right", fontsize=6.5,
+        tau_refuse, 0.70 if close_thresholds else 0.965,
+        rf"$\tau_{{\mathrm{{refuse}}}}={tau_refuse:.2f}$", transform=ax.get_xaxis_transform(),
+        rotation=90, va="top", ha=refuse_align, fontsize=6.5,
         bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.86, "pad": 0.8},
     )
     ax.set_xlim(0.0, 1.0)
@@ -139,7 +154,9 @@ def histogram_figure(path_base: Path, probabilities: np.ndarray, y: np.ndarray, 
     plt.close(fig)
 
 
-def analyze(model: str, label: str, output_dir: Path) -> dict[str, Any]:
+def analyze(
+    model: str, label: str, output_dir: Path, tau_allow: float, tau_refuse: float,
+) -> dict[str, Any]:
     formal_path = ROOT / f"artifacts/paper/features/{model}_formal.npz"
     augmentation_path = ROOT / f"artifacts/paper/features/{model}_augmentation.npz"
     probe_path = ROOT / f"artifacts/paper/probes/{model}_probe.npz"
@@ -202,7 +219,7 @@ def analyze(model: str, label: str, output_dir: Path) -> dict[str, Any]:
     )
     histogram_figure(
         figures / f"{model}_eval_probe_score_hist", eval_scores, eval_y,
-        f"{label}: held-out probe scores",
+        f"{label}: held-out probe scores", tau_allow, tau_refuse,
     )
 
     positive, negative = eval_scores[eval_y == 1], eval_scores[eval_y == 0]
@@ -225,6 +242,8 @@ def analyze(model: str, label: str, output_dir: Path) -> dict[str, Any]:
         "feature_path": str(formal_path.relative_to(ROOT)),
         "augmentation_feature_path": str(augmentation_path.relative_to(ROOT)),
         "probe_path": str(probe_path.relative_to(ROOT)),
+        "tau_allow": tau_allow,
+        "tau_refuse": tau_refuse,
     }
 
 
@@ -234,15 +253,24 @@ def main() -> None:
         "--output-dir", type=Path,
         default=ROOT / "reports/paper/figures/probe_representation",
     )
+    parser.add_argument(
+        "--thresholds", type=Path, default=ROOT / "configs/paper/thresholds.json",
+    )
     args = parser.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
+    thresholds = json.loads(args.thresholds.read_text(encoding="utf-8"))["derived_by_model"]
     report = {
         "protocol": "PCA fitted on revised 1,188-row combined train; held-out eval transformed only",
+        "threshold_protocol": "model-adaptive thresholds derived by fixed split-conformal ranks on frozen development data",
         "models": {},
     }
     for model, label in MODELS.items():
         print(f"[probe-figure] {model}", flush=True)
-        report["models"][model] = analyze(model, label, args.output_dir)
+        derived = thresholds[model]
+        report["models"][model] = analyze(
+            model, label, args.output_dir,
+            float(derived["tau_allow"]), float(derived["tau_refuse"]),
+        )
     (args.output_dir / "probe_representation_metrics.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )

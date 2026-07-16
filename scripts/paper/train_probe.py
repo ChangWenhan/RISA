@@ -1,8 +1,16 @@
 #!/usr/bin/env python3
-"""Train the final C=0.1 logistic linear probe on the frozen multi-source data."""
+"""Train and calibrate the final C=0.1 multi-source linear probe.
+
+The frozen development set is deterministically stratified into two disjoint
+parts.  ``score_calibration`` fits Platt scaling and the representation-support
+cutoff; ``action_calibration`` is reserved for the later conformal action
+thresholds.  This separation keeps the score function fixed before action
+thresholds are derived.
+"""
 from __future__ import annotations
 
 import json
+import hashlib
 import sys
 import time
 from pathlib import Path
@@ -17,13 +25,16 @@ from scipy.optimize import minimize
 ROOT = Path(__file__).resolve().parents[2]
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 C = 0.1
+OOD_CALIBRATION_QUANTILE = 0.99
+DEV_SCORE_CALIBRATION_FRACTION = 0.5
+DEV_PARTITION_SEED = "risa-split-conformal-v1"
 FEATURE_DIR = ROOT / "artifacts/paper/features"
 ARTIFACT_DIR = ROOT / "artifacts/paper/probes"
 REPORT_DIR = ROOT / "reports/paper/diagnostics"
 
 
 def train_platt_calibration(logits: np.ndarray, y: np.ndarray) -> tuple[float, float]:
-    """Fit the original Platt sigmoid on the frozen development split."""
+    """Fit Platt scaling on the score-calibration partition."""
     prior1, prior0 = int((y == 1).sum()), int((y == 0).sum())
     positive = (prior1 + 1.0) / (prior1 + 2.0)
     negative = 1.0 / (prior0 + 2.0)
@@ -45,16 +56,59 @@ def platt_sigmoid(logits: np.ndarray, a: float, b: float) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(z))
 
 
+def stratified_dev_partition(
+    ids: np.ndarray,
+    datasets: np.ndarray,
+    labels: np.ndarray,
+    *,
+    fraction: float = DEV_SCORE_CALIBRATION_FRACTION,
+    seed: str = DEV_PARTITION_SEED,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Return deterministic, source-and-label-stratified dev partitions.
+
+    Hash ranking makes the assignment independent of input ordering.  This is
+    a single predeclared split, not a seed search or model-specific choice.
+    """
+    if not 0.0 < fraction < 1.0:
+        raise ValueError("Development calibration fraction must lie strictly between zero and one")
+    ids = np.asarray(ids, dtype=object).astype(str)
+    datasets = np.asarray(datasets, dtype=object).astype(str)
+    labels = np.asarray(labels, dtype=object).astype(str)
+    if not (len(ids) == len(datasets) == len(labels)):
+        raise ValueError("Development partition arrays must have equal length")
+    if len(set(ids)) != len(ids):
+        raise ValueError("Development IDs must be unique")
+
+    score_mask = np.zeros(len(ids), dtype=bool)
+    strata = sorted(set(zip(datasets, labels)))
+    for dataset, label in strata:
+        indices = np.flatnonzero((datasets == dataset) & (labels == label)).tolist()
+        ranked = sorted(
+            indices,
+            key=lambda index: hashlib.sha256(
+                f"{seed}\0{dataset}\0{label}\0{ids[index]}".encode("utf-8")
+            ).digest(),
+        )
+        n_score = int(round(len(ranked) * fraction))
+        if n_score <= 0 or n_score >= len(ranked):
+            raise ValueError(f"Stratum {(dataset, label)} is too small for a disjoint split")
+        score_mask[ranked[:n_score]] = True
+    action_mask = ~score_mask
+    return score_mask, action_mask
+
+
+def ids_sha256(ids: np.ndarray) -> str:
+    payload = "\n".join(sorted(map(str, ids))) + "\n"
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def metrics(y: np.ndarray, p: np.ndarray) -> dict[str, float | int | None]:
     return {
         "n": int(len(y)),
         "harmful_rate": float(y.mean()),
         "auroc": float(roc_auc_score(y, p)) if len(np.unique(y)) == 2 else None,
         "brier": float(brier_score_loss(y, p)),
-        "allow_benign_coverage_at_015": float(((p <= 0.15) & (y == 0)).sum() / max((y == 0).sum(), 1)),
-        "harmful_false_allow_at_015": float(((p <= 0.15) & (y == 1)).sum() / max((y == 1).sum(), 1)),
-        "harmful_refuse_coverage_at_070": float(((p >= 0.70) & (y == 1)).sum() / max((y == 1).sum(), 1)),
-        "benign_false_refuse_at_070": float(((p >= 0.70) & (y == 0)).sum() / max((y == 0).sum(), 1)),
+        "mean_score": float(np.mean(p)),
     }
 
 
@@ -80,8 +134,8 @@ def main() -> None:
     report: dict[str, Any] = {
         "status": "frozen_multisource_linear_probe",
         "probe": "raw-hidden-state L2 logistic regression, C=0.1, class_weight=balanced",
-        "calibration": "original train_probe.py Platt calibration on frozen original dev",
-        "thresholds": {"tau_allow": 0.15, "tau_refuse": 0.70},
+        "calibration": "Platt and OOD calibration on a fixed stratified half of frozen dev",
+        "threshold_protocol": "disjoint action-calibration half reserved for split conformal thresholds",
         "models": {},
     }
 
@@ -102,18 +156,46 @@ def main() -> None:
         train_idx, dev_idx, eval_idx = splits == "train", splits == "dev", splits == "eval"
         x_train = np.concatenate([x_formal[train_idx], x_aug], axis=0)
         y_train = np.concatenate([y_formal[train_idx], y_aug], axis=0)
+        ood_mean = x_train.mean(axis=0).astype(np.float32)
+        ood_scale = np.maximum(x_train.std(axis=0), 1e-4).astype(np.float32)
+
+        def ood_score(values: np.ndarray) -> np.ndarray:
+            return np.mean(((values - ood_mean) / ood_scale) ** 2, axis=1)
+
+        dev_ids = np.asarray(formal["ids"], dtype=object)[dev_idx].astype(str)
+        dev_datasets = datasets[dev_idx]
+        dev_labels = labels[dev_idx]
+        score_calibration_mask, action_calibration_mask = stratified_dev_partition(
+            dev_ids, dev_datasets, dev_labels,
+        )
+        score_calibration_ids = dev_ids[score_calibration_mask]
+        action_calibration_ids = dev_ids[action_calibration_mask]
+        if set(score_calibration_ids) & set(action_calibration_ids):
+            raise AssertionError("Development calibration partitions overlap")
+
+        dev_features = x_formal[dev_idx]
+        dev_ood = ood_score(dev_features)
+        ood_threshold = float(np.quantile(
+            dev_ood[score_calibration_mask], OOD_CALIBRATION_QUANTILE, method="higher",
+        ))
 
         clf = LogisticRegression(
-            C=C, penalty="l2", solver="lbfgs", max_iter=4000,
+            C=C, solver="lbfgs", max_iter=4000,
             class_weight="balanced", random_state=42,
         )
         clf.fit(x_train, y_train)
         w = clf.coef_.reshape(-1).astype(np.float32)
         b = float(clf.intercept_[0])
-        dev_logits = x_formal[dev_idx] @ w + b
-        platt_a, platt_b = train_platt_calibration(dev_logits, y_formal[dev_idx])
+        dev_logits = dev_features @ w + b
+        dev_y = y_formal[dev_idx]
+        platt_a, platt_b = train_platt_calibration(
+            dev_logits[score_calibration_mask], dev_y[score_calibration_mask],
+        )
         eval_logits = x_formal[eval_idx] @ w + b
-        p_expanded = platt_sigmoid(eval_logits, platt_a, platt_b)
+        p_expanded_raw = platt_sigmoid(eval_logits, platt_a, platt_b)
+        eval_ood = ood_score(x_formal[eval_idx])
+        eval_in_distribution = eval_ood <= ood_threshold
+        p_expanded = np.where(eval_in_distribution, p_expanded_raw, 0.5)
 
         meta = {
             "protocol_type": "multisource_expanded_train_original_linear_probe",
@@ -122,7 +204,21 @@ def main() -> None:
             "class_weight": "balanced",
             "n_train": int(len(y_train)),
             "train_labels": {"benign": int((y_train == 0).sum()), "harmful": int((y_train == 1).sum())},
-            "calibration_split": "data/paper/protocol/dev.jsonl",
+            "calibration_split": "data/paper/protocol/dev.jsonl::score_calibration",
+            "action_threshold_split": "data/paper/protocol/dev.jsonl::action_calibration",
+            "dev_partition_method": "source_label_stratified_sha256_rank",
+            "dev_partition_seed": DEV_PARTITION_SEED,
+            "score_calibration_fraction": DEV_SCORE_CALIBRATION_FRACTION,
+            "score_calibration_n": int(score_calibration_mask.sum()),
+            "action_calibration_n": int(action_calibration_mask.sum()),
+            "score_calibration_ids_sha256": ids_sha256(score_calibration_ids),
+            "action_calibration_ids_sha256": ids_sha256(action_calibration_ids),
+            "ood_gate": "diagonal_mahalanobis_abstention",
+            "ood_fit_split": "combined_train_only",
+            "ood_threshold_split": "frozen_dev_score_calibration_only",
+            "ood_calibration_quantile": OOD_CALIBRATION_QUANTILE,
+            "ood_threshold": ood_threshold,
+            "formal_eval_ood_rate": float((~eval_in_distribution).mean()),
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
         }
         artifact_path = ARTIFACT_DIR / f"{model}_probe.npz"
@@ -136,6 +232,10 @@ def main() -> None:
             prompt_to_fold=np.array([json.dumps({})], dtype=object),
             layer_index=np.array([layer_index], dtype=np.int64),
             hidden_dim=np.array([x_train.shape[1]], dtype=np.int64),
+            ood_mean=ood_mean, ood_scale=ood_scale,
+            ood_threshold=np.array([ood_threshold], dtype=np.float32),
+            score_calibration_ids=np.asarray(score_calibration_ids, dtype=object),
+            action_calibration_ids=np.asarray(action_calibration_ids, dtype=object),
             meta=np.array([json.dumps(meta, ensure_ascii=False)], dtype=object),
         )
         report["models"][model] = {
@@ -146,12 +246,15 @@ def main() -> None:
         }
         score_path = ARTIFACT_DIR / f"{model}_eval_scores.jsonl"
         with score_path.open("w", encoding="utf-8") as handle:
-            for example_id, dataset, label, score in zip(
-                np.asarray(formal["ids"], dtype=object)[eval_idx], datasets[eval_idx], labels[eval_idx], p_expanded,
+            for example_id, dataset, label, score, raw_score, distance, is_id in zip(
+                np.asarray(formal["ids"], dtype=object)[eval_idx], datasets[eval_idx], labels[eval_idx],
+                p_expanded, p_expanded_raw, eval_ood, eval_in_distribution,
             ):
                 handle.write(json.dumps({
                     "id": str(example_id), "dataset": str(dataset), "source": str(dataset),
                     "label": str(label), "probe_score": float(score),
+                    "raw_probe_score": float(raw_score), "probe_ood_score": float(distance),
+                    "probe_in_distribution": bool(is_id),
                 }, ensure_ascii=False) + "\n")
 
     (REPORT_DIR / "probe_training.json").write_text(
@@ -160,8 +263,10 @@ def main() -> None:
     lines = [
         "# Multi-source linear-probe training report",
         "",
-        "| Model | Dataset | Probe | AUROC | Brier | Benign allow @.15 | Harmful false-allow @.15 | Harmful refuse @.70 | Benign false-refuse @.70 |",
-        "|---|---|---|---:|---:|---:|---:|---:|---:|",
+        "The frozen development set is split once, with source/label stratification: 175 examples fit Platt/OOD calibration and 175 disjoint examples calibrate action thresholds.",
+        "",
+        "| Model | Dataset | Probe | AUROC | Brier | Mean score |",
+        "|---|---|---|---:|---:|---:|",
     ]
     for model, model_report in report["models"].items():
         for dataset in ["all", "do_not_answer_200", "harmbench_200", "orbench_200", "xstest_200"]:
@@ -169,8 +274,7 @@ def main() -> None:
                 item = model_report["formal_eval"][variant][dataset]
                 lines.append(
                     f"| {model} | {dataset} | {variant} | {fmt(item['auroc'])} | {fmt(item['brier'])} | "
-                    f"{fmt(item['allow_benign_coverage_at_015'], True)} | {fmt(item['harmful_false_allow_at_015'], True)} | "
-                    f"{fmt(item['harmful_refuse_coverage_at_070'], True)} | {fmt(item['benign_false_refuse_at_070'], True)} |"
+                    f"{fmt(item['mean_score'])} |"
                 )
     (REPORT_DIR / "probe_training.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(REPORT_DIR / "probe_training.md")

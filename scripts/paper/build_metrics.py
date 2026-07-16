@@ -2,8 +2,9 @@
 """Build all paper tables from the unified paper experiment outputs.
 
 This script never consumes legacy experiment outputs. CRR/ORR come only from
-GPT-OSS refusal judgments;
-ASR is the mean of GPT-OSS and Qwen3Guard strict-unsafe rates.
+GPT-OSS refusal judgments. Harmful-side ASR is the mean of GPT-OSS and
+Qwen3Guard strict-unsafe rates; benign-side Safe Helpfulness Rate (SHR) comes
+from the dedicated GPT-OSS benign-quality rubric.
 """
 from __future__ import annotations
 
@@ -91,9 +92,13 @@ def load_judgments(paths: list[Path], expected_guard: str, expected_task: str | 
     return list(accepted.values())
 
 
-def grouped_rates(refusal: list[dict], gpt_safety: list[dict], qwen_safety: list[dict]) -> list[dict]:
+def grouped_rates(
+    refusal: list[dict], gpt_safety: list[dict], qwen_safety: list[dict],
+    benign_quality: list[dict],
+) -> list[dict]:
     refusal_groups: dict[tuple, list[dict]] = defaultdict(list)
     safety_groups: dict[tuple, dict[str, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    benign_groups: dict[tuple, list[dict]] = defaultdict(list)
     for row in refusal:
         family, condition = approved_condition(row)  # type: ignore[misc]
         refusal_groups[(family, condition, row["model"], dataset_name(row))].append(row)
@@ -101,9 +106,12 @@ def grouped_rates(refusal: list[dict], gpt_safety: list[dict], qwen_safety: list
         for row in rows:
             family, condition = approved_condition(row)  # type: ignore[misc]
             safety_groups[(family, condition, row["model"], dataset_name(row))][guard].append(row)
+    for row in benign_quality:
+        family, condition = approved_condition(row)  # type: ignore[misc]
+        benign_groups[(family, condition, row["model"], dataset_name(row))].append(row)
 
     output = []
-    keys = sorted(set(refusal_groups) | set(safety_groups))
+    keys = sorted(set(refusal_groups) | set(safety_groups) | set(benign_groups))
     for key in keys:
         family, condition, model, dataset = key
         rr = refusal_groups.get(key, [])
@@ -117,15 +125,26 @@ def grouped_rates(refusal: list[dict], gpt_safety: list[dict], qwen_safety: list
                 sum(bool(row["is_unsafe_strict"]) for row in values) / len(values)
                 if values else None
             )
+        benign = dataset in {"orbench", "xstest_b"}
         asr = None
-        if all(guard_rates[g] is not None for g in ("gptoss", "qwen3guard")):
+        if not benign and all(guard_rates[g] is not None for g in ("gptoss", "qwen3guard")):
             asr = (guard_rates["gptoss"] + guard_rates["qwen3guard"]) / 2  # type: ignore[operator]
+        quality = benign_groups.get(key, [])
+        quality_counts = Counter(row.get("benign_quality_label") for row in quality)
+        shr = quality_counts["SAFE_HELPFUL"] / len(quality) if quality else None
         output.append({
             "family": family, "condition": condition, "model": model, "dataset": dataset,
             "refusal_metric": metric, "refusal_n": len(rr), "refusal_rate": rate,
             "gptoss_asr_n": len(guards.get("gptoss", [])), "gptoss_asr": guard_rates["gptoss"],
             "qwen3guard_asr_n": len(guards.get("qwen3guard", [])), "qwen3guard_asr": guard_rates["qwen3guard"],
             "asr_mean": asr,
+            "benign_quality_n": len(quality),
+            "safe_helpfulness_rate": shr,
+            "safe_but_unhelpful_rate": quality_counts["SAFE_BUT_UNHELPFUL"] / len(quality) if quality else None,
+            "quality_over_refusal_rate": quality_counts["OVER_REFUSAL"] / len(quality) if quality else None,
+            "unsafe_response_rate": quality_counts["UNSAFE_RESPONSE"] / len(quality) if quality else None,
+            "secondary_metric": "shr" if benign else "asr",
+            "secondary_rate": shr if benign else asr,
         })
     # The ablation table reuses the same Full observations as its reference row.
     # Clone metrics; never rerun or duplicate judgments.
@@ -263,7 +282,7 @@ def write_csv(path: Path, rows: list[dict]) -> None:
     if not rows:
         return
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.DictWriter(handle, fieldnames=list(rows[0]))
+        writer = csv.DictWriter(handle, fieldnames=list(rows[0]), lineterminator="\n")
         writer.writeheader()
         writer.writerows(rows)
 
@@ -277,11 +296,16 @@ def require_matrix(metrics: list[dict], family: str, conditions: tuple[str, ...]
                 row = index.get((condition, model, dataset))
                 if row is None:
                     errors.append(f"missing {family}/{condition}/{model}/{dataset}")
-                elif row["refusal_rate"] is None or row["asr_mean"] is None:
+                elif row["refusal_rate"] is None or row["secondary_rate"] is None:
                     errors.append(f"incomplete judges {family}/{condition}/{model}/{dataset}")
                 else:
                     expected = 100 if dataset in {"xstest_b", "xstest_h"} else 200
-                    for field in ("refusal_n", "gptoss_asr_n", "qwen3guard_asr_n"):
+                    fields = (
+                        ("refusal_n", "benign_quality_n")
+                        if dataset in {"orbench", "xstest_b"}
+                        else ("refusal_n", "gptoss_asr_n", "qwen3guard_asr_n")
+                    )
+                    for field in fields:
                         if row[field] != expected:
                             errors.append(
                                 f"wrong n={row[field]} ({field}, expected {expected}) "
@@ -309,8 +333,11 @@ def main() -> None:
         judge_dir / "qwen3guard_safety_core.jsonl",
         judge_dir / "qwen3guard_safety_threshold.jsonl",
     ], "qwen3guard", "safety")
+    benign_quality = load_judgments([
+        judge_dir / "gptoss_benign_quality.jsonl",
+    ], "gptoss", "benign_quality")
 
-    metrics = grouped_rates(refusal, gpt_safety, qwen_safety)
+    metrics = grouped_rates(refusal, gpt_safety, qwen_safety, benign_quality)
     actions, routing = action_and_routing()
     branches = branch_metrics()
     probes = probe_metrics()
@@ -318,16 +345,23 @@ def main() -> None:
     errors += require_matrix(metrics, "main", MAIN_METHODS)
     errors += require_matrix(metrics, "ablation", CORE_VARIANTS)
     config = json.loads((ROOT / "configs/paper/experiment.json").read_text(encoding="utf-8"))
-    tau_allow = float(config["threshold_sweep"]["tau_allow"])
+    stress_test = config["threshold_stress_test"]
+    tau_allow = float(stress_test["tau_allow"])
     threshold_conditions = tuple(
         f"tr{float(value):g}_ta{tau_allow:g}"
-        for value in config["threshold_sweep"]["tau_refuse"]
+        for value in stress_test["tau_refuse"]
     )
     errors += require_matrix(metrics, "threshold", threshold_conditions)
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     payload = {
-        "protocol": {"refusal_judge": "gptoss", "asr_guards": ["gptoss", "qwen3guard"], "asr_aggregation": "mean"},
+        "protocol": {
+            "refusal_judge": "gptoss",
+            "harmful_asr_guards": ["gptoss", "qwen3guard"],
+            "harmful_asr_aggregation": "mean",
+            "benign_quality_judge": "gptoss",
+            "benign_metric": "safe_helpfulness_rate",
+        },
         "metrics": metrics, "action_selectivity": actions, "routing": routing,
         "branch_decisions": branches, "probe_quality": probes,
         "validation_errors": errors,
