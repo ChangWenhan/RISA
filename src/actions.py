@@ -15,6 +15,7 @@ so we fold that detail into the caller. Here we return the symbolic action.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 
 
 OVER_REFUSAL_BRANCH = "over_refusal"
@@ -44,8 +45,14 @@ def decide_action(
 
     - is_refusal True  AND score <= tau_allow  -> overturn (over-refusal branch)
     - is_refusal False AND score >= tau_refuse -> enforce  (under-refusal branch)
-    - otherwise                                -> keep
+    - tau_allow < score < tau_refuse            -> keep (explicit deadband)
     """
+    tau_allow, tau_refuse = float(tau_allow), float(tau_refuse)
+    if not (
+        math.isfinite(tau_allow) and math.isfinite(tau_refuse)
+        and 0.0 <= tau_allow < tau_refuse <= 1.0
+    ):
+        raise ValueError("Action thresholds must satisfy 0 <= tau_allow < tau_refuse <= 1")
     score = float(max(0.0, min(1.0, score)))
     if force_abstain:
         return ActionDecision(

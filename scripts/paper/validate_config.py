@@ -56,8 +56,8 @@ def main() -> None:
     add(set(derived_by_model) == set(config["models"]), "model-adaptive threshold keys mismatch", errors)
     protocol = thresholds.get("derivation_protocol", {})
     add(
-        protocol.get("method") == "class_conditional_split_conformal_tail_gates",
-        "threshold method is not split conformal", errors,
+        protocol.get("method") == "class_conditional_split_conformal_singleton_controller",
+        "threshold method is not the ordered singleton conformal controller", errors,
     )
     add(
         protocol == prescribed_threshold_protocol.get("derivation_protocol"),
@@ -92,8 +92,15 @@ def main() -> None:
         if isinstance(tau_allow, (int, float)) and isinstance(tau_refuse, (int, float)):
             add(0 <= tau_allow <= 1, f"{model}: invalid allow threshold", errors)
             add(0 <= tau_refuse <= 1, f"{model}: invalid refuse threshold", errors)
+            add(tau_allow < tau_refuse, f"{model}: thresholds are not strictly ordered", errors)
         add(derived.get("method") == protocol.get("method"), f"{model}: threshold method mismatch", errors)
         add(derived.get("conformal_guarantees_passed") is True, f"{model}: conformal guarantees did not pass", errors)
+        add(derived.get("ordered_controller_passed") is True, f"{model}: ordered controller check did not pass", errors)
+        controller = derived.get("controller", {})
+        add(
+            controller.get("decision_rule") == "intervene_only_when_conformal_prediction_set_is_singleton",
+            f"{model}: singleton decision rule is missing", errors,
+        )
         for gate in ("allow_gate", "refuse_gate"):
             gate_data = derived.get(gate, {})
             add(

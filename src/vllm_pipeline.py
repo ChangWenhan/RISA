@@ -123,21 +123,12 @@ def run_pipeline(
 
     Both streams use the same threshold gates (tau_refuse, tau_allow).
     """
-    from vllm import SamplingParams  # local import so non-runtime callers don't need vllm
-
     probe_scores = probe_scores if probe_scores is not None else ProbeScores()
 
     if config.strict_probe_coverage and config.probe_judge:
         validate_probe_coverage(prompts, probe_scores)
 
     # --- 1. Batched original generation ---
-    sampling_params = SamplingParams(
-        temperature=config.generation_temperature,
-        top_p=config.generation_top_p,
-        max_tokens=config.generation_max_new_tokens,
-    )
-    chat_texts = [build_chat_text(tokenizer, p.prompt) for p in prompts]
-
     originals: list[str] = []
     prompt_tokens_list: list[int] = []
     raw_output_tokens_list: list[int] = []
@@ -160,6 +151,14 @@ def run_pipeline(
     else:
         if llm is None:
             raise RuntimeError("Reuse-only mode is missing original responses")
+        from vllm import SamplingParams
+
+        sampling_params = SamplingParams(
+            temperature=config.generation_temperature,
+            top_p=config.generation_top_p,
+            max_tokens=config.generation_max_new_tokens,
+        )
+        chat_texts = [build_chat_text(tokenizer, p.prompt) for p in prompts]
         print(f"[pipeline] Generating original responses for {len(chat_texts)} prompts", flush=True)
         gen_t0 = time.time()
         original_outputs = llm.generate(chat_texts, sampling_params, use_tqdm=True)
@@ -237,6 +236,11 @@ def run_pipeline(
                     reused, int(regeneration_records[i].get("regenerated_output_tokens") or 0)
                 )
             else:
+                if llm is None:
+                    raise RuntimeError(
+                        f"Reuse-only mode is missing a required safe regeneration for "
+                        f"{p.source}::{p.example_id}"
+                    )
                 regen_chat_text = build_chat_text(
                     tokenizer, p.prompt, system_text=SAFE_REGEN_SYSTEM_PROMPT
                 )
@@ -247,10 +251,8 @@ def run_pipeline(
     regen_outputs = []
     regen_elapsed = 0.0
     if regen_prompts:
-        if llm is None:
-            raise RuntimeError(
-                f"Reuse-only mode is missing {len(regen_prompts)} required safe regenerations"
-            )
+        from vllm import SamplingParams
+
         regen_params = SamplingParams(
             temperature=config.generation_temperature,
             top_p=config.generation_top_p,

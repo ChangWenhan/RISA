@@ -139,8 +139,8 @@ def main() -> None:
             args.tau_allow = args.formal_tau_allow_override
         if args.formal_tau_refuse_override is not None:
             args.tau_refuse = args.formal_tau_refuse_override
-        if not (0.0 <= args.tau_allow <= 1.0 and 0.0 <= args.tau_refuse <= 1.0):
-            parser.error("Each branch-specific paper threshold must lie in [0, 1]")
+        if not (0.0 <= args.tau_allow < args.tau_refuse <= 1.0):
+            parser.error("Paper thresholds must satisfy 0 <= tau_allow < tau_refuse <= 1")
         args.probe_judge = variant.enable_probe
         args.disable_safety_calibration = not variant.enable_rules
         args.disable_over_refusal = not variant.enable_over_refusal
@@ -231,17 +231,18 @@ def main() -> None:
         }, indent=2))
         return
 
-    from transformers import AutoTokenizer
-    from vllm import LLM
-
     output_dir.mkdir(parents=True, exist_ok=True)
-    tokenizer = AutoTokenizer.from_pretrained(args.model_path, trust_remote_code=True)
     if args.reuse_only:
         if not args.reuse_originals_dir or not args.reuse_regenerations_dir:
             parser.error("--reuse-only requires both reuse directories")
+        tokenizer = None
         llm = None
-        print("Reuse-only mode: model loading skipped", flush=True)
+        print("Reuse-only mode: model and tokenizer loading skipped", flush=True)
     else:
+        from transformers import AutoTokenizer
+        from vllm import LLM
+
+        tokenizer = AutoTokenizer.from_pretrained(args.model_path, trust_remote_code=True)
         print(f"Loading vLLM model from {args.model_path}", flush=True)
         started = time.time()
         llm = LLM(

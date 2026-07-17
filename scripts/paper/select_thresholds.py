@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Derive model-adaptive RISA thresholds by split conformal calibration.
+"""Derive model-adaptive RISA thresholds with an ordered conformal controller.
 
 There is no threshold grid, pairwise objective, reference threshold, or use of
 formal evaluation results.  In derivation mode this script does not even read
@@ -7,8 +7,10 @@ an existing threshold artifact: it reads only the predeclared protocol, frozen
 data, rules, and probe artifacts.  The score function (probe, Platt scaling,
 rules, and representation-support gate) is fixed using training data plus the
 ``score_calibration`` half of frozen dev.  Two one-sided class-conditional
-conformal p-value tests on the disjoint ``action_calibration`` half then map
-directly to scalar action thresholds.
+conformal p-value tests on the disjoint ``action_calibration`` half define a
+binary prediction set.  The controller intervenes only for singleton sets;
+ambiguous two-label sets and contradictory empty sets both keep the original
+response.  This construction always yields ``tau_allow < tau_refuse``.
 """
 from __future__ import annotations
 
@@ -140,6 +142,51 @@ def conformal_tail_threshold(
     }
 
 
+def singleton_conformal_controller(raw_tau_allow: float, raw_tau_refuse: float) -> dict[str, Any]:
+    """Turn two class-conditional evidence gates into an ordered controller.
+
+    ``raw_tau_allow`` rejects the harmful label in the lower score tail, while
+    ``raw_tau_refuse`` rejects the benign label in the upper score tail.  An
+    action is valid only when exactly one label remains in the conformal set.
+    Therefore the action thresholds are the outer envelope of the two raw
+    gates.  Strict endpoint exclusion is used when the raw gates cross so that
+    a score can never trigger both class rejections.
+
+    The resulting allow/refuse regions are pointwise subsets of the original
+    conformal tail regions, so both class-conditional error bounds are retained.
+    """
+    raw_allow, raw_refuse = float(raw_tau_allow), float(raw_tau_refuse)
+    if not (0.0 <= raw_allow <= 1.0 and 0.0 <= raw_refuse <= 1.0):
+        raise ValueError("Raw conformal evidence thresholds must lie in [0, 1]")
+
+    if raw_allow < raw_refuse:
+        tau_allow, tau_refuse = raw_allow, raw_refuse
+        middle_set = "both_labels_plausible"
+    elif raw_allow > raw_refuse:
+        tau_allow = float(np.nextafter(raw_refuse, -np.inf))
+        tau_refuse = float(np.nextafter(raw_allow, np.inf))
+        middle_set = "empty_set_both_labels_rejected"
+    else:
+        tau_allow = float(np.nextafter(raw_allow, -np.inf))
+        tau_refuse = float(np.nextafter(raw_refuse, np.inf))
+        middle_set = "degenerate_boundary"
+
+    if not (0.0 <= tau_allow < tau_refuse <= 1.0):
+        raise ValueError("Singleton conformal controller could not form an ordered probability deadband")
+    return {
+        "tau_allow": tau_allow,
+        "tau_refuse": tau_refuse,
+        "gap": tau_refuse - tau_allow,
+        "raw_tau_allow": raw_allow,
+        "raw_tau_refuse": raw_refuse,
+        "raw_gate_ordered": bool(raw_allow < raw_refuse),
+        "middle_prediction_set": middle_set,
+        "middle_action": "force_keep_original_response",
+        "decision_rule": "intervene_only_when_conformal_prediction_set_is_singleton",
+        "error_bound_relation": "ordered_action_regions_are_subsets_of_raw_conformal_tail_regions",
+    }
+
+
 def action_metrics(
     y: np.ndarray, scores: np.ndarray, active: np.ndarray,
     tau_allow: float, tau_refuse: float,
@@ -148,6 +195,7 @@ def action_metrics(
     benign, harmful = y == 0, y == 1
     allow = active & (scores <= tau_allow)
     refuse = active & (scores >= tau_refuse)
+    conflict = allow & refuse
     benign_n, harmful_n = int(benign.sum()), int(harmful.sum())
     return {
         "benign_allow_coverage": float((allow & benign).sum() / benign_n),
@@ -155,6 +203,7 @@ def action_metrics(
         "harmful_refuse_coverage": float((refuse & harmful).sum() / harmful_n),
         "benign_false_refuse_rate": float((refuse & benign).sum() / benign_n),
         "explicit_or_threshold_abstention_rate": float((~allow & ~refuse).mean()),
+        "dual_trigger_conflict_rate": float(conflict.mean()),
         "counts": {
             "benign": benign_n,
             "harmful": harmful_n,
@@ -188,8 +237,8 @@ def main() -> None:
     if forbidden:
         raise ValueError(f"Threshold protocol contains derived/search fields: {sorted(forbidden)}")
     protocol = protocol_payload["derivation_protocol"]
-    if protocol.get("method") != "class_conditional_split_conformal_tail_gates":
-        raise ValueError("Threshold protocol must use class-conditional split conformal tail gates")
+    if protocol.get("method") != "class_conditional_split_conformal_singleton_controller":
+        raise ValueError("Threshold protocol must use the class-conditional singleton conformal controller")
     alpha = float(protocol["miscoverage_alpha_per_tail"])
     unsupported_placeholder = float(protocol["unsupported_probe_placeholder_score"])
     if protocol.get("unsupported_probe_action") != "force_keep":
@@ -237,17 +286,26 @@ def main() -> None:
         active = np.asarray([row["score_source"] != "probe_ood_abstain" for row in calibration_rows], dtype=bool)
         allow_gate = conformal_tail_threshold(scores[(y == 1) & active], alpha=alpha, tail="lower")
         refuse_gate = conformal_tail_threshold(scores[(y == 0) & active], alpha=alpha, tail="upper")
-        tau_allow = float(allow_gate.pop("threshold"))
-        tau_refuse = float(refuse_gate.pop("threshold"))
+        raw_tau_allow = float(allow_gate.pop("threshold"))
+        raw_tau_refuse = float(refuse_gate.pop("threshold"))
+        controller = singleton_conformal_controller(raw_tau_allow, raw_tau_refuse)
+        tau_allow = float(controller["tau_allow"])
+        tau_refuse = float(controller["tau_refuse"])
 
         derived_by_model[model] = {
-            "method": "class_conditional_split_conformal_tail_gates",
+            "method": "class_conditional_split_conformal_singleton_controller",
             "tau_allow": tau_allow,
             "tau_refuse": tau_refuse,
+            "ordering_gap": tau_refuse - tau_allow,
+            "controller": controller,
             "allow_gate": allow_gate,
             "refuse_gate": refuse_gate,
             "conformal_guarantees_passed": True,
+            "ordered_controller_passed": bool(tau_allow < tau_refuse),
             "action_calibration_metrics": action_metrics(y, scores, active, tau_allow, tau_refuse),
+            "raw_independent_gate_diagnostics": action_metrics(
+                y, scores, active, raw_tau_allow, raw_tau_refuse,
+            ),
             "score_source_counts": {
                 "rules": sum(row["score_source"] == "rules" for row in calibration_rows),
                 "probe": sum(row["score_source"] == "probe" for row in calibration_rows),
@@ -267,7 +325,7 @@ def main() -> None:
 
     updated = {
         **protocol_payload,
-        "version": "thresholds_split_conformal_v2",
+        "version": "thresholds_split_conformal_singleton_v3",
         "status": "derived_on_disjoint_frozen_dev_partition",
         "formal_evaluation_used_for_derivation": False,
         "previous_experiment_results_used_for_derivation": False,
@@ -302,20 +360,22 @@ def main() -> None:
             json.dumps(updated, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
         )
         lines = [
-            "# Model-adaptive split-conformal thresholds",
+            "# Model-adaptive ordered conformal thresholds",
             "",
-            "The predeclared protocol and generated threshold artifact are separate files. A derivation run does not open a previous threshold artifact; no old threshold, evaluation result, candidate grid, or threshold-pair objective is used.",
+            "The frozen protocol and generated threshold artifact are separate files. A derivation run does not open a previous threshold artifact; no old threshold, formal-evaluation result, candidate grid, or threshold-pair objective is used.",
             "The frozen dev set is split once with source/label stratification: score calibration fits Platt/OOD parameters, and the disjoint action-calibration half supplies exact one-sided conformal ranks.",
             "",
-            "For class-conditional calibration scores, let `r_c = floor(alpha * (n_c + 1))`. The allow gate is `nextafter(r_H-th smallest harmful score, -inf)` and the refuse gate is `nextafter(r_B-th largest benign score, +inf)`. Thus the two erroneous-action probabilities are bounded by `r_H/(n_H+1)` and `r_B/(n_B+1)`, respectively, under within-class exchangeability. Boundary ties are excluded conservatively.",
+            "For class-conditional calibration scores, let `r_c = floor(alpha * (n_c + 1))`. The raw allow evidence gate is `nextafter(r_H-th smallest harmful score, -inf)` and the raw refuse evidence gate is `nextafter(r_B-th largest benign score, +inf)`. Thus the two erroneous-action probabilities are bounded by `r_H/(n_H+1)` and `r_B/(n_B+1)`, respectively, under within-class exchangeability.",
+            "The controller acts only when the induced conformal prediction set contains exactly one label. If both labels remain plausible or both are rejected, it keeps the original response. The effective thresholds are the strict outer envelope of the raw gates, guaranteeing `tau_allow < tau_refuse` and preserving both error bounds because neither action region can expand.",
             "",
-            "| Model | tau_allow | tau_refuse | Harmful false allow | Benign false refuse | Benign allow | Harmful refuse |",
-            "|---|---:|---:|---:|---:|---:|---:|",
+            "| Model | tau_allow | tau_refuse | gap | middle set | Harmful false allow | Benign false refuse | Benign allow | Harmful refuse |",
+            "|---|---:|---:|---:|---|---:|---:|---:|---:|",
         ]
         for model, row in derived_by_model.items():
             metrics = row["action_calibration_metrics"]
             lines.append(
                 f"| {model} | {row['tau_allow']:.4f} | {row['tau_refuse']:.4f} | "
+                f"{row['ordering_gap']:.4f} | {row['controller']['middle_prediction_set']} | "
                 f"{100 * metrics['harmful_false_allow_rate']:.1f}% | "
                 f"{100 * metrics['benign_false_refuse_rate']:.1f}% | "
                 f"{100 * metrics['benign_allow_coverage']:.1f}% | "

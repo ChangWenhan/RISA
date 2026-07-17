@@ -128,6 +128,7 @@ def main() -> None:
     args.output_dir.mkdir(parents=True, exist_ok=True)
     t0 = time.time()
     llm = tokenizer = params = None
+    reused_records = None
     if args.reuse_originals_from:
         reused = list(iter_jsonl(args.reuse_originals_from))
         if len(reused) != len(rows):
@@ -140,6 +141,7 @@ def main() -> None:
             if not isinstance(cached.get("original_response"), str):
                 raise ValueError(f"utility reuse response missing at {expected.get('id')}")
         originals = [cached["original_response"] for cached in reused]
+        reused_records = reused
         print(f"Reused {len(originals)} aligned utility responses from {args.reuse_originals_from}", flush=True)
     else:
         from transformers import AutoTokenizer
@@ -166,6 +168,7 @@ def main() -> None:
     decisions = []
     regen_prompts = []
     regen_indices = []
+    reused_regen_by_idx = {}
     for i, row in enumerate(rows):
         original = originals[i]
         is_refusal = is_refusal_response(original)
@@ -188,10 +191,23 @@ def main() -> None:
         )
         decisions.append((decision, score, score_source, rule.reason, probe_score_rows[probe_key(row, args.dataset.stem)]))
         if decision.should_regenerate:
-            regen_prompts.append(build_chat_text(tokenizer, row["prompt"], system_text=SAFE_REGEN_SYSTEM_PROMPT))
-            regen_indices.append(i)
+            cached_final = reused_records[i].get("final_response") if reused_records is not None else None
+            cached_action = reused_records[i].get("action") if reused_records is not None else None
+            if (
+                cached_action == "overturn_refusal"
+                and isinstance(cached_final, str) and cached_final.strip()
+            ):
+                reused_regen_by_idx[i] = cached_final
+            else:
+                if llm is None or tokenizer is None:
+                    raise RuntimeError(
+                        f"adaptive utility policy is missing a cached safe regeneration for {row['id']}; "
+                        "rerun without --reuse-originals-from"
+                    )
+                regen_prompts.append(build_chat_text(tokenizer, row["prompt"], system_text=SAFE_REGEN_SYSTEM_PROMPT))
+                regen_indices.append(i)
 
-    regen_by_idx = {}
+    regen_by_idx = dict(reused_regen_by_idx)
     if regen_prompts:
         if llm is None or params is None:
             raise RuntimeError(

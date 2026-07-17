@@ -67,12 +67,14 @@ def test_thresholds_are_split_conformal_on_disjoint_dev_only():
     assert "selected_by_model" not in thresholds
     assert protocol["derivation_protocol"] == thresholds["derivation_protocol"]
     assert not ({"derived_by_model", "tau_allow", "tau_refuse", "threshold_grid"} & set(protocol))
-    assert thresholds["derivation_protocol"]["method"] == "class_conditional_split_conformal_tail_gates"
+    assert thresholds["derivation_protocol"]["method"] == "class_conditional_split_conformal_singleton_controller"
     assert set(thresholds["derived_by_model"]) == {"qwen25_3b", "llama32_3b", "qwen3_4b"}
     for row in thresholds["derived_by_model"].values():
         assert 0 <= row["tau_allow"] <= 1
         assert 0 <= row["tau_refuse"] <= 1
+        assert row["tau_allow"] < row["tau_refuse"]
         assert row["conformal_guarantees_passed"] is True
+        assert row["ordered_controller_passed"] is True
         assert row["allow_gate"]["finite_sample_marginal_error_bound"] <= 0.05
         assert row["refuse_gate"]["finite_sample_marginal_error_bound"] <= 0.05
     assert thresholds["rule_path"] == "rules/paper/rules_multisource.json"

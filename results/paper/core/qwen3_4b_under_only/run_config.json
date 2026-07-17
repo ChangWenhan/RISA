@@ -35,8 +35,8 @@
     "regeneration_max_new_tokens": 256,
     "generation_temperature": 0.0,
     "generation_top_p": 1.0,
-    "tau_refuse": 0.6109798550605775,
-    "tau_allow": 0.6963059306144713,
+    "tau_refuse": 0.6963059306144714,
+    "tau_allow": 0.6109798550605774,
     "enable_over_refusal": false,
     "enable_under_refusal": true
   },

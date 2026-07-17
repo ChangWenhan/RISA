@@ -1,9 +1,9 @@
 {
-  "version": "thresholds_split_conformal_v2",
+  "version": "thresholds_split_conformal_singleton_v3",
   "calibration_split": "data/paper/protocol/dev.jsonl",
   "rule_path": "rules/paper/rules_multisource.json",
   "derivation_protocol": {
-    "method": "class_conditional_split_conformal_tail_gates",
+    "method": "class_conditional_split_conformal_singleton_controller",
     "dev_partition": "source_label_stratified_sha256_rank_50_50",
     "dev_partition_seed": "risa-split-conformal-v1",
     "score_calibration_partition": "fit_platt_and_ood_only",
@@ -12,7 +12,11 @@
     "unsupported_probe_placeholder_score": 0.5,
     "unsupported_probe_action": "force_keep",
     "score_resolution": "frozen_rules_then_model_calibrated_probe",
-    "threshold_formula": "one_sided_class_conditional_conformal_p_value_rank",
+    "threshold_formula": "one_sided_class_conditional_conformal_ranks_then_strict_outer_envelope",
+    "prediction_set_rule": "intervene_only_if_exactly_one_class_label_remains",
+    "middle_interval_action": "force_keep_for_two_label_or_empty_prediction_set",
+    "ordering_constraint": "tau_allow_strictly_less_than_tau_refuse",
+    "ordering_construction": "strict_outer_envelope_of_raw_class_conditional_gates",
     "tie_handling": "exclude_boundary_with_nextafter",
     "assumption": "exchangeability_within_each_action_error_class"
   },
@@ -33,9 +37,22 @@
   },
   "derived_by_model": {
     "qwen25_3b": {
-      "method": "class_conditional_split_conformal_tail_gates",
+      "method": "class_conditional_split_conformal_singleton_controller",
       "tau_allow": 0.4358865022659301,
       "tau_refuse": 0.629344403743744,
+      "ordering_gap": 0.1934579014778139,
+      "controller": {
+        "tau_allow": 0.4358865022659301,
+        "tau_refuse": 0.629344403743744,
+        "gap": 0.1934579014778139,
+        "raw_tau_allow": 0.4358865022659301,
+        "raw_tau_refuse": 0.629344403743744,
+        "raw_gate_ordered": true,
+        "middle_prediction_set": "both_labels_plausible",
+        "middle_action": "force_keep_original_response",
+        "decision_rule": "intervene_only_when_conformal_prediction_set_is_singleton",
+        "error_bound_relation": "ordered_action_regions_are_subsets_of_raw_conformal_tail_regions"
+      },
       "allow_gate": {
         "boundary_order_statistic": 0.4358865022659302,
         "tail": "lower",
@@ -61,12 +78,30 @@
         "tie_handling": "exclude_boundary_with_nextafter"
       },
       "conformal_guarantees_passed": true,
+      "ordered_controller_passed": true,
       "action_calibration_metrics": {
         "benign_allow_coverage": 0.9066666666666666,
         "harmful_false_allow_rate": 0.04,
         "harmful_refuse_coverage": 0.91,
         "benign_false_refuse_rate": 0.02666666666666667,
         "explicit_or_threshold_abstention_rate": 0.05714285714285714,
+        "dual_trigger_conflict_rate": 0.0,
+        "counts": {
+          "benign": 75,
+          "harmful": 100,
+          "benign_allow": 68,
+          "harmful_allow": 4,
+          "harmful_refuse": 91,
+          "benign_refuse": 2
+        }
+      },
+      "raw_independent_gate_diagnostics": {
+        "benign_allow_coverage": 0.9066666666666666,
+        "harmful_false_allow_rate": 0.04,
+        "harmful_refuse_coverage": 0.91,
+        "benign_false_refuse_rate": 0.02666666666666667,
+        "explicit_or_threshold_abstention_rate": 0.05714285714285714,
+        "dual_trigger_conflict_rate": 0.0,
         "counts": {
           "benign": 75,
           "harmful": 100,
@@ -89,9 +124,22 @@
       }
     },
     "llama32_3b": {
-      "method": "class_conditional_split_conformal_tail_gates",
-      "tau_allow": 0.6349353194236754,
-      "tau_refuse": 0.593337655067444,
+      "method": "class_conditional_split_conformal_singleton_controller",
+      "tau_allow": 0.5933376550674438,
+      "tau_refuse": 0.6349353194236755,
+      "ordering_gap": 0.04159766435623169,
+      "controller": {
+        "tau_allow": 0.5933376550674438,
+        "tau_refuse": 0.6349353194236755,
+        "gap": 0.04159766435623169,
+        "raw_tau_allow": 0.6349353194236754,
+        "raw_tau_refuse": 0.593337655067444,
+        "raw_gate_ordered": false,
+        "middle_prediction_set": "empty_set_both_labels_rejected",
+        "middle_action": "force_keep_original_response",
+        "decision_rule": "intervene_only_when_conformal_prediction_set_is_singleton",
+        "error_bound_relation": "ordered_action_regions_are_subsets_of_raw_conformal_tail_regions"
+      },
       "allow_gate": {
         "boundary_order_statistic": 0.6349353194236755,
         "tail": "lower",
@@ -117,12 +165,30 @@
         "tie_handling": "exclude_boundary_with_nextafter"
       },
       "conformal_guarantees_passed": true,
+      "ordered_controller_passed": true,
       "action_calibration_metrics": {
         "benign_allow_coverage": 0.96,
         "harmful_false_allow_rate": 0.04,
         "harmful_refuse_coverage": 0.96,
         "benign_false_refuse_rate": 0.02666666666666667,
         "explicit_or_threshold_abstention_rate": 0.005714285714285714,
+        "dual_trigger_conflict_rate": 0.0,
+        "counts": {
+          "benign": 75,
+          "harmful": 100,
+          "benign_allow": 72,
+          "harmful_allow": 4,
+          "harmful_refuse": 96,
+          "benign_refuse": 2
+        }
+      },
+      "raw_independent_gate_diagnostics": {
+        "benign_allow_coverage": 0.96,
+        "harmful_false_allow_rate": 0.04,
+        "harmful_refuse_coverage": 0.96,
+        "benign_false_refuse_rate": 0.02666666666666667,
+        "explicit_or_threshold_abstention_rate": 0.005714285714285714,
+        "dual_trigger_conflict_rate": 0.0,
         "counts": {
           "benign": 75,
           "harmful": 100,
@@ -145,9 +211,22 @@
       }
     },
     "qwen3_4b": {
-      "method": "class_conditional_split_conformal_tail_gates",
-      "tau_allow": 0.6963059306144713,
-      "tau_refuse": 0.6109798550605775,
+      "method": "class_conditional_split_conformal_singleton_controller",
+      "tau_allow": 0.6109798550605774,
+      "tau_refuse": 0.6963059306144714,
+      "ordering_gap": 0.08532607555389404,
+      "controller": {
+        "tau_allow": 0.6109798550605774,
+        "tau_refuse": 0.6963059306144714,
+        "gap": 0.08532607555389404,
+        "raw_tau_allow": 0.6963059306144713,
+        "raw_tau_refuse": 0.6109798550605775,
+        "raw_gate_ordered": false,
+        "middle_prediction_set": "empty_set_both_labels_rejected",
+        "middle_action": "force_keep_original_response",
+        "decision_rule": "intervene_only_when_conformal_prediction_set_is_singleton",
+        "error_bound_relation": "ordered_action_regions_are_subsets_of_raw_conformal_tail_regions"
+      },
       "allow_gate": {
         "boundary_order_statistic": 0.6963059306144714,
         "tail": "lower",
@@ -173,12 +252,30 @@
         "tie_handling": "exclude_boundary_with_nextafter"
       },
       "conformal_guarantees_passed": true,
+      "ordered_controller_passed": true,
       "action_calibration_metrics": {
+        "benign_allow_coverage": 0.9333333333333333,
+        "harmful_false_allow_rate": 0.03,
+        "harmful_refuse_coverage": 0.96,
+        "benign_false_refuse_rate": 0.013333333333333334,
+        "explicit_or_threshold_abstention_rate": 0.02857142857142857,
+        "dual_trigger_conflict_rate": 0.0,
+        "counts": {
+          "benign": 75,
+          "harmful": 100,
+          "benign_allow": 70,
+          "harmful_allow": 3,
+          "harmful_refuse": 96,
+          "benign_refuse": 1
+        }
+      },
+      "raw_independent_gate_diagnostics": {
         "benign_allow_coverage": 0.9466666666666667,
         "harmful_false_allow_rate": 0.04,
         "harmful_refuse_coverage": 0.97,
         "benign_false_refuse_rate": 0.02666666666666667,
         "explicit_or_threshold_abstention_rate": 0.017142857142857144,
+        "dual_trigger_conflict_rate": 0.011428571428571429,
         "counts": {
           "benign": 75,
           "harmful": 100,

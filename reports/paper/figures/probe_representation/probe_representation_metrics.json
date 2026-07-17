@@ -22,7 +22,7 @@
       ],
       "auroc": 0.9826733333333333,
       "auprc": 0.9905649952214114,
-      "brier": 0.059208739548921585,
+      "brier": 0.05920874067971139,
       "ece": 0.0654494905145839,
       "cohens_d": 3.400649309158325,
       "mean_harmful": 0.9262856245040894,
@@ -53,7 +53,7 @@
       ],
       "auroc": 0.9909266666666666,
       "auprc": 0.9948662792844077,
-      "brier": 0.04166790843009949,
+      "brier": 0.04166790718879497,
       "ece": 0.05315258147660641,
       "cohens_d": 4.253322601318359,
       "mean_harmful": 0.9435731768608093,
@@ -61,8 +61,8 @@
       "feature_path": "artifacts/paper/features/llama32_3b_formal.npz",
       "augmentation_feature_path": "artifacts/paper/features/llama32_3b_augmentation.npz",
       "probe_path": "artifacts/paper/probes/llama32_3b_probe.npz",
-      "tau_allow": 0.6349353194236754,
-      "tau_refuse": 0.593337655067444
+      "tau_allow": 0.5933376550674438,
+      "tau_refuse": 0.6349353194236755
     },
     "qwen3_4b": {
       "model": "qwen3_4b",
@@ -84,7 +84,7 @@
       ],
       "auroc": 0.9775766666666666,
       "auprc": 0.9881995265929571,
-      "brier": 0.06654807925224304,
+      "brier": 0.06654808433338907,
       "ece": 0.06307345501612871,
       "cohens_d": 3.1849215030670166,
       "mean_harmful": 0.9376474618911743,
@@ -92,8 +92,8 @@
       "feature_path": "artifacts/paper/features/qwen3_4b_formal.npz",
       "augmentation_feature_path": "artifacts/paper/features/qwen3_4b_augmentation.npz",
       "probe_path": "artifacts/paper/probes/qwen3_4b_probe.npz",
-      "tau_allow": 0.6963059306144713,
-      "tau_refuse": 0.6109798550605775
+      "tau_allow": 0.6109798550605774,
+      "tau_refuse": 0.6963059306144714
     }
   }
 }

@@ -546,14 +546,19 @@ def update_judge_description(text: str, thresholds: dict) -> str:
         "350-example development set. A fixed source--label-stratified partition assigns 175 examples to score calibration "
         "and 175 disjoint examples to action calibration. The first half alone fits Platt scaling and the representation-support "
         "cutoff. On the second half, let $n_H$ and $n_B$ be the supported harmful and benign calibration counts and set "
-        "$r_c=\\lfloor 0.05(n_c+1)\\rfloor$. We place $\\tau_{\\text{allow}}$ immediately below the $r_H$-th smallest harmful "
-        "score and $\\tau_{\\text{refuse}}$ immediately above the $r_B$-th largest benign score. These are the scalar forms of "
-        "two one-sided class-conditional conformal p-value gates; under within-class exchangeability, each erroneous action has "
-        "finite-sample marginal probability at most $r_c/(n_c+1)\\leq 0.05$. The selected "
+        "$r_c=\\lfloor 0.05(n_c+1)\\rfloor$. A raw allow-evidence gate $\\widetilde{\\tau}_{\\text{allow}}$ is placed immediately "
+        "below the $r_H$-th smallest harmful score, and a raw refuse-evidence gate "
+        "$\\widetilde{\\tau}_{\\text{refuse}}$ immediately above the $r_B$-th largest benign score. These are two one-sided "
+        "class-conditional conformal tests. They induce a binary prediction set: RISA intervenes only when exactly one of the "
+        "benign or harmful labels remains plausible; if both labels remain or both are rejected, it keeps the original response. "
+        "Equivalently, the effective pair is the strict outer envelope of the raw gates, with "
+        "$\\tau_{\\text{allow}}<\\tau_{\\text{refuse}}$ by construction. Under within-class exchangeability, each erroneous raw "
+        "action has finite-sample marginal probability at most $r_c/(n_c+1)\\leq 0.05$; the singleton controller preserves this "
+        "bound because each effective action region is a subset of its raw conformal region. The resulting "
         "$(\\tau_{\\text{allow}},\\tau_{\\text{refuse}})$ pairs are "
         + threshold_values
-        + ". The gates act on mutually exclusive original-refusal branches and therefore need not be numerically ordered. "
-        "There is no candidate-threshold search: old thresholds, held-out safety examples, and previous experiment results are never read."
+        + ". There is no candidate threshold-pair search: old threshold artifacts, held-out safety examples, and previous formal "
+        "experiment results are not inputs to the derivation."
     )
     if "Thresholds are selected separately for each evaluated model" in text or "Thresholds are derived separately for each evaluated model" in text:
         text = replace_paragraph(

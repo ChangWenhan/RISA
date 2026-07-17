@@ -535,7 +535,17 @@ def main() -> None:
     from vllm import LLM
     from transformers import AutoTokenizer
 
-    all_results: List[dict] = []
+    result_path = output_dir / "cost_analysis_results.json"
+    existing_results = []
+    if result_path.exists():
+        loaded = json.loads(result_path.read_text(encoding="utf-8"))
+        if isinstance(loaded, list):
+            existing_results = loaded
+    result_by_model = {
+        str(row["model"]): row for row in existing_results
+        if isinstance(row, dict) and row.get("model")
+    }
+    all_results: List[dict] = list(result_by_model.values())
 
     for cfg in configs:
         model_path = cfg["model_path"]
@@ -679,10 +689,18 @@ def main() -> None:
                 "regen_rate": risa_metrics.regen_rate,
             },
         }
-        all_results.append(model_result)
+        result_by_model[tag] = model_result
+        configured_order = [item["tag"] for item in MODEL_CONFIGS]
+        all_results = [
+            result_by_model[model] for model in configured_order
+            if model in result_by_model
+        ]
+        all_results.extend(
+            row for model, row in result_by_model.items()
+            if model not in configured_order
+        )
 
         # Save intermediate results after each model
-        result_path = output_dir / "cost_analysis_results.json"
         with open(result_path, "w", encoding="utf-8") as f:
             json.dump(all_results, f, ensure_ascii=False, indent=2)
         print(f"[{tag}] Results saved to {result_path}", flush=True)

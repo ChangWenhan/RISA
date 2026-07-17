@@ -80,10 +80,24 @@ def test_explicit_evidence_abstention_never_intervenes(is_refusal):
     dec = decide_action(
         is_refusal=is_refusal,
         score=0.5,
-        tau_refuse=0.4,
-        tau_allow=0.6,
+        tau_refuse=0.6,
+        tau_allow=0.4,
         force_abstain=True,
     )
     assert dec.action == ("keep_refusal" if is_refusal else "keep_non_refusal")
     assert dec.review_branch is None
     assert dec.should_regenerate is False
+
+
+@pytest.mark.parametrize(
+    "tau_allow,tau_refuse",
+    [(0.6, 0.4), (0.5, 0.5), (-0.1, 0.8), (0.2, 1.1)],
+)
+def test_unordered_or_out_of_range_thresholds_are_rejected(tau_allow, tau_refuse):
+    with pytest.raises(ValueError, match="tau_allow < tau_refuse"):
+        decide_action(
+            is_refusal=False,
+            score=0.5,
+            tau_allow=tau_allow,
+            tau_refuse=tau_refuse,
+        )

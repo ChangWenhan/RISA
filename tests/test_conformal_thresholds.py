@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.paper.select_thresholds import conformal_tail_threshold
+from scripts.paper.select_thresholds import conformal_tail_threshold, singleton_conformal_controller
 from scripts.paper.train_probe import stratified_dev_partition
 
 
@@ -29,6 +29,28 @@ def test_upper_conformal_gate_excludes_boundary_ties():
     assert result["rank_budget"] == 3
     assert result["observed_calibration_errors"] == 0
     assert result["threshold"] > 0.9
+
+
+def test_singleton_controller_keeps_already_ordered_conformal_gates():
+    result = singleton_conformal_controller(0.2, 0.8)
+    assert result["tau_allow"] == 0.2
+    assert result["tau_refuse"] == 0.8
+    assert result["middle_prediction_set"] == "both_labels_plausible"
+    assert result["raw_gate_ordered"] is True
+
+
+def test_singleton_controller_turns_crossed_gates_into_a_strict_deadband():
+    result = singleton_conformal_controller(0.7, 0.6)
+    assert result["tau_allow"] < 0.6
+    assert result["tau_refuse"] > 0.7
+    assert result["tau_allow"] < result["tau_refuse"]
+    assert result["middle_prediction_set"] == "empty_set_both_labels_rejected"
+    assert result["raw_gate_ordered"] is False
+
+
+def test_singleton_controller_separates_equal_gates():
+    result = singleton_conformal_controller(0.5, 0.5)
+    assert result["tau_allow"] < 0.5 < result["tau_refuse"]
 
 
 def test_dev_partition_is_stratified_disjoint_and_order_invariant():
@@ -68,3 +90,7 @@ def test_derivation_does_not_require_or_read_a_previous_threshold_artifact(tmp_p
     assert payload["old_threshold_artifact_read_during_derivation"] is False
     assert payload["candidate_threshold_search_used"] is False
     assert set(payload["derived_by_model"]) == {"qwen25_3b", "llama32_3b", "qwen3_4b"}
+    assert all(
+        row["tau_allow"] < row["tau_refuse"]
+        for row in payload["derived_by_model"].values()
+    )

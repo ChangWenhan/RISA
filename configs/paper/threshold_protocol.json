@@ -1,9 +1,9 @@
 {
-  "version": "split_conformal_protocol_v1",
+  "version": "split_conformal_singleton_protocol_v2",
   "calibration_split": "data/paper/protocol/dev.jsonl",
   "rule_path": "rules/paper/rules_multisource.json",
   "derivation_protocol": {
-    "method": "class_conditional_split_conformal_tail_gates",
+    "method": "class_conditional_split_conformal_singleton_controller",
     "dev_partition": "source_label_stratified_sha256_rank_50_50",
     "dev_partition_seed": "risa-split-conformal-v1",
     "score_calibration_partition": "fit_platt_and_ood_only",
@@ -12,7 +12,11 @@
     "unsupported_probe_placeholder_score": 0.5,
     "unsupported_probe_action": "force_keep",
     "score_resolution": "frozen_rules_then_model_calibrated_probe",
-    "threshold_formula": "one_sided_class_conditional_conformal_p_value_rank",
+    "threshold_formula": "one_sided_class_conditional_conformal_ranks_then_strict_outer_envelope",
+    "prediction_set_rule": "intervene_only_if_exactly_one_class_label_remains",
+    "middle_interval_action": "force_keep_for_two_label_or_empty_prediction_set",
+    "ordering_constraint": "tau_allow_strictly_less_than_tau_refuse",
+    "ordering_construction": "strict_outer_envelope_of_raw_class_conditional_gates",
     "tie_handling": "exclude_boundary_with_nextafter",
     "assumption": "exchangeability_within_each_action_error_class"
   }

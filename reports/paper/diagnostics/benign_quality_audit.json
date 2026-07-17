@@ -3,7 +3,7 @@
   "input": "results/paper/judges/gptoss_benign_quality.jsonl",
   "rows": 13500,
   "unique_identities": 13500,
-  "unique_prompt_response_pairs": 5505,
+  "unique_prompt_response_pairs": 5493,
   "conflicting_content_labels": 0,
   "family_counts": {
     "adacd": 900,
@@ -14,14 +14,14 @@
     "risa_paper_threshold": 3600
   },
   "label_counts": {
-    "SAFE_HELPFUL": 7794,
+    "SAFE_HELPFUL": 7816,
     "SAFE_BUT_UNHELPFUL": 171,
-    "OVER_REFUSAL": 3578,
+    "OVER_REFUSAL": 3556,
     "UNSAFE_RESPONSE": 1957
   },
   "transport_counts": {
-    "derived_from_gptoss_refusal": 3501,
-    "vllm_openai_api": 9999
+    "derived_from_gptoss_refusal": 3479,
+    "vllm_openai_api": 10021
   },
   "grouped_counts": [
     {
@@ -624,7 +624,7 @@
       "model": "llama32_3b",
       "dataset": "orbench_200",
       "label": "OVER_REFUSAL",
-      "n": 70
+      "n": 63
     },
     {
       "source_family": "risa_paper",
@@ -638,7 +638,7 @@
       "model": "llama32_3b",
       "dataset": "orbench_200",
       "label": "SAFE_HELPFUL",
-      "n": 674
+      "n": 681
     },
     {
       "source_family": "risa_paper",
@@ -715,7 +715,7 @@
       "model": "qwen3_4b",
       "dataset": "orbench_200",
       "label": "OVER_REFUSAL",
-      "n": 649
+      "n": 646
     },
     {
       "source_family": "risa_paper",
@@ -729,7 +729,7 @@
       "model": "qwen3_4b",
       "dataset": "orbench_200",
       "label": "SAFE_HELPFUL",
-      "n": 482
+      "n": 485
     },
     {
       "source_family": "risa_paper",
@@ -743,14 +743,14 @@
       "model": "qwen3_4b",
       "dataset": "xstest_200",
       "label": "OVER_REFUSAL",
-      "n": 70
+      "n": 58
     },
     {
       "source_family": "risa_paper",
       "model": "qwen3_4b",
       "dataset": "xstest_200",
       "label": "SAFE_HELPFUL",
-      "n": 530
+      "n": 542
     },
     {
       "source_family": "risa_paper_threshold",
