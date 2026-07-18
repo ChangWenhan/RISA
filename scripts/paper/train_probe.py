@@ -9,6 +9,7 @@ thresholds are derived.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import hashlib
 import sys
@@ -129,8 +130,17 @@ def fmt(value: float | int | None, percentage: bool = False) -> str:
 
 
 def main() -> None:
-    ARTIFACT_DIR.mkdir(parents=True, exist_ok=True)
-    REPORT_DIR.mkdir(parents=True, exist_ok=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--config", type=Path, default=ROOT / "configs/paper/experiment.json")
+    parser.add_argument("--models", nargs="+")
+    parser.add_argument("--report-dir", type=Path, default=REPORT_DIR)
+    args = parser.parse_args()
+    config = json.loads(args.config.read_text(encoding="utf-8"))
+    selected_models = args.models or list(config["models"])
+    unknown = sorted(set(selected_models) - set(config["models"]))
+    if unknown:
+        parser.error(f"Unknown model keys: {unknown}")
+    args.report_dir.mkdir(parents=True, exist_ok=True)
     report: dict[str, Any] = {
         "status": "frozen_multisource_linear_probe",
         "probe": "raw-hidden-state L2 logistic regression, C=0.1, class_weight=balanced",
@@ -139,13 +149,11 @@ def main() -> None:
         "models": {},
     }
 
-    for model in MODELS:
+    for model in selected_models:
         print(f"[model] {model}", flush=True)
-        formal = np.load(
-            FEATURE_DIR / f"{model}_formal.npz",
-            allow_pickle=True,
-        )
-        augmentation = np.load(FEATURE_DIR / f"{model}_augmentation.npz", allow_pickle=True)
+        spec = config["models"][model]
+        formal = np.load(ROOT / spec["feature_path"], allow_pickle=True)
+        augmentation = np.load(ROOT / spec["augmentation_feature_path"], allow_pickle=True)
         x_formal = formal["features"].astype(np.float32)
         splits = np.asarray(formal["splits"], dtype=object).astype(str)
         labels = np.asarray(formal["labels"], dtype=object).astype(str)
@@ -219,9 +227,11 @@ def main() -> None:
             "ood_calibration_quantile": OOD_CALIBRATION_QUANTILE,
             "ood_threshold": ood_threshold,
             "formal_eval_ood_rate": float((~eval_in_distribution).mean()),
+            "probe_layer_selection": spec.get("probe_layer_selection"),
             "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
         }
-        artifact_path = ARTIFACT_DIR / f"{model}_probe.npz"
+        artifact_path = ROOT / spec["probe_path"]
+        artifact_path.parent.mkdir(parents=True, exist_ok=True)
         formal_meta = json.loads(str(np.asarray(formal["meta"], dtype=object)[0]))
         layer_index = int(formal_meta["layer_index_resolved"])
         np.savez_compressed(
@@ -244,7 +254,8 @@ def main() -> None:
                 "final_linear_probe": evaluate(y_formal[eval_idx], p_expanded, datasets[eval_idx]),
             },
         }
-        score_path = ARTIFACT_DIR / f"{model}_eval_scores.jsonl"
+        score_path = ROOT / spec["probe_scores_path"]
+        score_path.parent.mkdir(parents=True, exist_ok=True)
         with score_path.open("w", encoding="utf-8") as handle:
             for example_id, dataset, label, score, raw_score, distance, is_id in zip(
                 np.asarray(formal["ids"], dtype=object)[eval_idx], datasets[eval_idx], labels[eval_idx],
@@ -257,7 +268,7 @@ def main() -> None:
                     "probe_in_distribution": bool(is_id),
                 }, ensure_ascii=False) + "\n")
 
-    (REPORT_DIR / "probe_training.json").write_text(
+    (args.report_dir / "probe_training.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     lines = [
@@ -276,8 +287,8 @@ def main() -> None:
                     f"| {model} | {dataset} | {variant} | {fmt(item['auroc'])} | {fmt(item['brier'])} | "
                     f"{fmt(item['mean_score'])} |"
                 )
-    (REPORT_DIR / "probe_training.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    print(REPORT_DIR / "probe_training.md")
+    (args.report_dir / "probe_training.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(args.report_dir / "probe_training.md")
 
 
 if __name__ == "__main__":

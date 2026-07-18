@@ -249,9 +249,6 @@ def main() -> None:
     rules = RuleSet.load(ROOT / config["rules"], require_frozen=True)
     derived_by_model: dict[str, dict[str, Any]] = {}
     common_action_ids: set[str] | None = None
-    score_dir = ROOT / "artifacts/paper/probes"
-    score_dir.mkdir(parents=True, exist_ok=True)
-
     for model in config["models"]:
         probe, probe_supported, action_ids, artifact_meta = calibrated_probe_scores(model, config, dev_rows)
         if common_action_ids is None:
@@ -319,6 +316,8 @@ def main() -> None:
             },
         }
         if not args.check:
+            score_dir = (ROOT / config["models"][model]["probe_scores_path"]).parent
+            score_dir.mkdir(parents=True, exist_ok=True)
             with (score_dir / f"{model}_dev_scores.jsonl").open("w", encoding="utf-8") as handle:
                 for row in audit_rows:
                     handle.write(json.dumps(row, ensure_ascii=False) + "\n")
