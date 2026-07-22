@@ -14,6 +14,11 @@ Unsupported probe representations explicitly force a keep action.
 
 ## Commands
 
+For a fully audited rerun that archives the current outputs, tests both local
+judge APIs, resumes by stage, preserves inherited baseline responses, runs the
+layer-wise observation separately, and compiles the local manuscript, follow
+[`FRESH_REPRODUCTION.md`](FRESH_REPRODUCTION.md).
+
 ```bash
 # Validate every input and experiment entry point without loading a model.
 bash scripts/paper/run_all.sh --preflight

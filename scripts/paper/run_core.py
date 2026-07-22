@@ -67,6 +67,16 @@ def row_count(path: Path) -> int:
     return sum(1 for line in path.open(encoding="utf-8") if line.strip()) if path.exists() else 0
 
 
+def requires_matched_full_run(variant: str) -> bool:
+    """Only derived comparison variants depend on Full-RISA responses.
+
+    Full-RISA is the source run and must be able to start in an empty output
+    directory.  Base and every ablation are materialized afterwards from its
+    aligned original responses and available regenerations.
+    """
+    return variant != "full_risa"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", type=Path, default=ROOT / "configs/paper/experiment.json")
@@ -142,7 +152,7 @@ def main() -> None:
                 "--generation-top-p", str(generation["top_p"]),
                 "--vllm-gpu-memory-utilization", str(args.gpu_memory_utilization),
             ]
-            if not args.preflight_only:
+            if not args.preflight_only and requires_matched_full_run(variant):
                 full_dir = ROOT / config["output_root"] / f"{model}_full_risa"
                 if not complete(full_dir, dataset_names):
                     raise FileNotFoundError(

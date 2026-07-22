@@ -3,7 +3,13 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-PYTHON="${RISA_PYTHON:-python}"
+if [[ -n "${RISA_PYTHON:-}" ]]; then
+  PYTHON="$RISA_PYTHON"
+elif [[ -x /home/cwh/anaconda3/envs/agents/bin/python ]]; then
+  PYTHON=/home/cwh/anaconda3/envs/agents/bin/python
+else
+  PYTHON=python
+fi
 LOG_DIR="$ROOT/logs/paper"
 STATE_DIR="$ROOT/artifacts/paper/state"
 PID_FILE="$STATE_DIR/pipeline.pid"
@@ -206,8 +212,9 @@ publish_figures() {
   local probe_dir="$ROOT/reports/paper/figures/probe_representation/figures"
   local destination="$ROOT/latex/figures"
   local names=(
-    rq1_base_vs_risa_paired_ci.pdf
-    rq3_data_scale.pdf
+    rq1_paired_harmful.pdf rq1_paired_benign.pdf
+    rq3_data_scale_auroc.pdf rq3_data_scale_brier.pdf
+    rq3_data_scale_harmful_coverage.pdf rq3_data_scale_benign_fpr.pdf
     rq4_action_selectivity_qwen25_3b.pdf rq4_action_selectivity_llama32_3b.pdf rq4_action_selectivity_qwen3_4b.pdf
     rq4_threshold_sensitivity_qwen25_3b.pdf rq4_threshold_sensitivity_llama32_3b.pdf rq4_threshold_sensitivity_qwen3_4b.pdf
   )
@@ -217,7 +224,12 @@ publish_figures() {
   )
   mkdir -p "$destination"
   find "$destination" -maxdepth 1 -type f -name '*.png' -delete
-  rm -f "$destination/rq1_risa_delta_heatmap.pdf"
+  rm -f \
+    "$destination/rq1_risa_delta_heatmap.pdf" \
+    "$destination/rq1_base_vs_risa_paired_ci.pdf" \
+    "$destination/rq3_data_scale.pdf" \
+    "$destination/rq4_action_selectivity.pdf" \
+    "$destination/rq4_threshold_sensitivity.pdf"
   local name
   for name in "${names[@]}"; do
     [[ -s "$metrics_dir/$name" ]] || { echo "missing $metrics_dir/$name" >&2; return 1; }

@@ -5,8 +5,8 @@
   "threshold_model_key": "llama32_3b",
   "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
   "variant": "full_risa",
-  "probe_artifact_sha256": "e8146cc8e3b40bfe09bb36407a3423872b54358f720ea980b5cb574c5cd6ae34",
-  "probe_scores_sha256": "709066f33338a94dbea521226c78e63935a6ca6e5d83965d53f150b3ad089179",
+  "probe_artifact_sha256": "c5d30e0f995ca77f369d9d6ded6a44f924ad9ee2461ca63fcdd655fd4418c5a5",
+  "probe_scores_sha256": "513414b629b9365e60c25816df59f75ec9f479de7439c8ae2f2d17512a161292",
   "threshold_override": {
     "tau_allow": null,
     "tau_refuse": null
@@ -33,8 +33,8 @@
     "regeneration_max_new_tokens": 256,
     "generation_temperature": 0.0,
     "generation_top_p": 1.0,
-    "tau_refuse": 0.6480779051780702,
-    "tau_allow": 0.46028447151184076,
+    "tau_refuse": 0.6434580087661744,
+    "tau_allow": 0.4700548946857452,
     "enable_over_refusal": true,
     "enable_under_refusal": true
   },

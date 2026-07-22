@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 from risa.config import IARRConfig
 from risa.vllm_pipeline import PromptSpec, run_pipeline
+from scripts.paper.run_core import requires_matched_full_run
 
 
 class FakeSamplingParams:
@@ -72,3 +73,9 @@ def test_generates_only_missing_regeneration(monkeypatch):
     assert len(llm.calls) == 1
     assert len(llm.calls[0]) == 1
     assert results[0].final_response == "A newly generated direct answer."
+
+
+def test_full_risa_is_the_dependency_free_source_run():
+    assert requires_matched_full_run("full_risa") is False
+    for variant in ("base", "rules_only", "probe_only", "over_only", "under_only"):
+        assert requires_matched_full_run(variant) is True

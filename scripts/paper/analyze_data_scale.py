@@ -176,13 +176,23 @@ def write_csv(path: Path, rows: list[dict[str, Any]]) -> None:
 
 def plot_learning_curves(summary: list[dict[str, Any]], output: Path) -> None:
     panels = (
-        ("auroc", r"AUROC $\uparrow$", False),
-        ("brier", r"Brier score $\downarrow$", False),
-        ("harmful_refuse_coverage_at_070", r"Harmful coverage $\uparrow$ (%)", True),
-        ("benign_false_refuse_at_070", r"Benign FPR $\downarrow$ (%)", True),
+        ("auroc", "auroc", r"AUROC $\uparrow$", False),
+        ("brier", "brier", r"Brier score $\downarrow$", False),
+        ("harmful_refuse_coverage_at_070", "harmful_coverage", r"Harmful coverage $\uparrow$ (%)", True),
+        ("benign_false_refuse_at_070", "benign_fpr", r"Benign FPR $\downarrow$ (%)", True),
     )
-    fig, axes = plt.subplots(1, 4, figsize=(7.15, 1.95))
-    for axis, (metric, title, percentage) in zip(axes, panels):
+    plt.rcParams.update({
+        "font.size": 8,
+        "axes.labelsize": 8,
+        "xtick.labelsize": 7,
+        "ytick.labelsize": 7,
+        "legend.fontsize": 6.5,
+        "pdf.fonttype": 42,
+        "ps.fonttype": 42,
+    })
+    output.parent.mkdir(parents=True, exist_ok=True)
+    for metric, suffix, ylabel, percentage in panels:
+        fig, axis = plt.subplots(figsize=(3.45, 2.45))
         for model in MODELS:
             rows = [row for row in summary if row["model"] == model]
             x = np.asarray([row["train_n"] for row in rows], dtype=float)
@@ -195,23 +205,18 @@ def plot_learning_curves(summary: list[dict[str, Any]], output: Path) -> None:
                 linewidth=1.25, markersize=3.2, label=MODEL_NAMES[model], color=COLORS[model],
             )
             axis.fill_between(x, mean - std, mean + std, alpha=0.15, color=COLORS[model], linewidth=0)
-        axis.set_title(title, fontsize=7.2, pad=3.0)
+        axis.set_xlabel("Probe training examples")
+        axis.set_ylabel(ylabel)
         axis.set_xticks((200, 600, 1000))
         axis.yaxis.set_major_locator(MaxNLocator(nbins=4))
-        axis.tick_params(axis="both", labelsize=6.2, length=2.5, pad=1.5)
+        axis.tick_params(axis="both", length=2.5, pad=1.5)
         axis.grid(True, color="#d9d9d9", linewidth=0.45, alpha=0.75)
         axis.spines[["top", "right"]].set_visible(False)
-    handles, labels = axes[0].get_legend_handles_labels()
-    fig.legend(
-        handles, labels, loc="upper center", ncol=3, frameon=False,
-        bbox_to_anchor=(0.5, 0.995), fontsize=6.8, handlelength=2.1,
-        columnspacing=1.4, handletextpad=0.45,
-    )
-    fig.supxlabel("Probe training examples", fontsize=7.0, y=0.025)
-    fig.subplots_adjust(left=0.055, right=0.995, bottom=0.24, top=0.70, wspace=0.38)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    fig.savefig(output, bbox_inches="tight", pad_inches=0.015)
-    plt.close(fig)
+        axis.legend(loc="best", frameon=False, handlelength=2.0)
+        fig.tight_layout(pad=0.35)
+        panel_output = output.with_name(f"rq3_data_scale_{suffix}.pdf")
+        fig.savefig(panel_output, bbox_inches="tight", pad_inches=0.015)
+        plt.close(fig)
 
 
 def required_inputs(config: dict[str, Any]) -> list[Path]:

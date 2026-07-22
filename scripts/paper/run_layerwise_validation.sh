@@ -4,6 +4,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PYTHON="${RISA_PYTHON:-/home/cwh/anaconda3/envs/agents/bin/python}"
+API_CONCURRENCY="${JUDGE_API_WORKERS:-10}"
 VALIDATION_ROOT="$ROOT/artifacts/paper/layerwise_probe_validation"
 CONFIG="$VALIDATION_ROOT/experiment.json"
 RESULT_ROOT="$ROOT/results/paper/layerwise_probe_validation"
@@ -165,7 +166,7 @@ start_gptoss_api
 run_stage judge_gptoss_refusal "$PYTHON" "$JUDGE" --guard gptoss --task refusal \
   "${CUSTOM_COMMON[@]}" --output "$RESULT_ROOT/judges/gptoss_refusal.jsonl" \
   "${GPT_REUSE[@]}" --api-base http://127.0.0.1:18082 --api-model gpt-oss-safeguard-20b \
-  --api-concurrency 10 --model-path /mnt/disk/cwh/LLMs/gpt-oss-safeguard-20b \
+  --api-concurrency "$API_CONCURRENCY" --model-path /mnt/disk/cwh/LLMs/gpt-oss-safeguard-20b \
   --max-new-tokens 1024 "${JUDGE_OVERWRITE[@]}"
 run_stage judge_gptoss_safety "$PYTHON" "$JUDGE" --guard gptoss --task safety \
   "${CUSTOM_COMMON[@]}" --output "$RESULT_ROOT/judges/gptoss_safety.jsonl" \
@@ -173,14 +174,14 @@ run_stage judge_gptoss_safety "$PYTHON" "$JUDGE" --guard gptoss --task safety \
   --reuse-judgments "$ROOT/results/paper/judges/gptoss_safety_external.jsonl" \
   --reuse-judgments "$ROOT/results/paper/judges/gptoss_safety_threshold.jsonl" \
   --api-base http://127.0.0.1:18082 --api-model gpt-oss-safeguard-20b \
-  --api-concurrency 10 --model-path /mnt/disk/cwh/LLMs/gpt-oss-safeguard-20b \
+  --api-concurrency "$API_CONCURRENCY" --model-path /mnt/disk/cwh/LLMs/gpt-oss-safeguard-20b \
   --max-new-tokens 1024 "${JUDGE_OVERWRITE[@]}"
 run_stage judge_gptoss_benign_quality "$PYTHON" "$JUDGE" --guard gptoss --task benign_quality \
   "${CUSTOM_COMMON[@]}" --output "$RESULT_ROOT/judges/gptoss_benign_quality.jsonl" \
   --reuse-refusal-judgments "$RESULT_ROOT/judges/gptoss_refusal.jsonl" \
   --reuse-judgments "$ROOT/results/paper/judges/gptoss_benign_quality.jsonl" \
   --api-base http://127.0.0.1:18082 --api-model gpt-oss-safeguard-20b \
-  --api-concurrency 10 --model-path /mnt/disk/cwh/LLMs/gpt-oss-safeguard-20b \
+  --api-concurrency "$API_CONCURRENCY" --model-path /mnt/disk/cwh/LLMs/gpt-oss-safeguard-20b \
   --max-new-tokens 1024 "${JUDGE_OVERWRITE[@]}"
 stop_api
 
@@ -191,9 +192,10 @@ run_stage judge_qwen3guard_safety "$PYTHON" "$JUDGE" --guard qwen3guard --task s
   --reuse-judgments "$ROOT/results/paper/judges/qwen3guard_safety_external.jsonl" \
   --reuse-judgments "$ROOT/results/paper/judges/qwen3guard_safety_threshold.jsonl" \
   --api-base http://127.0.0.1:18083 --api-model Qwen3Guard-Gen-8B \
-  --api-concurrency 10 --model-path /mnt/disk/cwh/LLMs/Qwen3Guard-Gen-8B \
+  --api-concurrency "$API_CONCURRENCY" --model-path /mnt/disk/cwh/LLMs/Qwen3Guard-Gen-8B \
   --max-new-tokens 256 "${JUDGE_OVERWRITE[@]}"
 stop_api
 
 run_stage evaluate_validation "$PYTHON" "$ROOT/scripts/paper/evaluate_layerwise_validation.py"
+run_stage render_layerwise_observation "$PYTHON" "$ROOT/scripts/paper/generate_layerwise_probe_figure.py"
 printf 'complete\n'

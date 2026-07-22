@@ -3,16 +3,16 @@
   "config": "configs/paper/experiment.json",
   "thresholds": {
     "qwen25_3b": {
-      "tau_allow": 0.4358865022659301,
-      "tau_refuse": 0.629344403743744
+      "tau_allow": 0.38530111312866205,
+      "tau_refuse": 0.6296298503875734
     },
     "llama32_3b": {
-      "tau_allow": 0.5933376550674438,
-      "tau_refuse": 0.6349353194236755
+      "tau_allow": 0.5679248571395874,
+      "tau_refuse": 0.6862749457359314
     },
     "qwen3_4b": {
-      "tau_allow": 0.6109798550605774,
-      "tau_refuse": 0.6963059306144714
+      "tau_allow": 0.5721798539161682,
+      "tau_refuse": 0.7006707191467285
     }
   },
   "rules": {

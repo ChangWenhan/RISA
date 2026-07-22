@@ -4,6 +4,6 @@ Layer selection uses training data only. Development data retain their disjoint 
 
 | Model | Layer | Probe AUROC delta | CRR delta | ASR delta | ORR delta | SHR delta | Changed responses |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| qwen25_3b | 22 | +0.0108 | +0.0200 | -0.0033 | -0.0175 | +0.0150 | 47 |
-| llama32_3b | 14 | +0.0003 | -0.0233 | +0.0092 | -0.0175 | +0.0175 | 43 |
-| qwen3_4b | 20 | +0.0090 | +0.0367 | -0.0017 | +0.0050 | -0.0050 | 48 |
+| qwen25_3b | 22 | +0.0113 | +0.0183 | -0.0025 | -0.0225 | +0.0125 | 48 |
+| llama32_3b | 14 | +0.0009 | -0.0167 | +0.0075 | -0.0250 | +0.0175 | 41 |
+| qwen3_4b | 20 | +0.0094 | +0.0317 | -0.0008 | +0.0125 | -0.0075 | 46 |

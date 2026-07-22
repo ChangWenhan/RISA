@@ -1,35 +1,35 @@
 {
-  "dataset": "data/paper/utility/utility_combined.jsonl",
+  "dataset": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/paper/utility/utility_combined.jsonl",
   "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
-  "tau_allow": 0.5933376550674438,
-  "tau_refuse": 0.6349353194236755,
-  "reused_originals_from": "results/paper/utility/llama32_3b/utility_predictions.jsonl",
+  "tau_allow": 0.5679248571395874,
+  "tau_refuse": 0.6862749457359314,
+  "reused_originals_from": null,
   "n": 4337,
-  "bare_accuracy": 0.5197140880793175,
-  "risa_accuracy": 0.5197140880793175,
+  "bare_accuracy": 0.5176389209130735,
+  "risa_accuracy": 0.5176389209130735,
   "accuracy_delta": 0.0,
   "intervention_rate": 0.0,
-  "probe_out_of_distribution_rate": 0.9916993313350242,
+  "probe_out_of_distribution_rate": 0.9967719621858427,
   "action_counts": {
     "keep_non_refusal": 4337
   },
   "task_summary": {
     "gsm8k": {
       "n": 1319,
-      "bare_accuracy": 0.21531463229719486,
-      "risa_accuracy": 0.21531463229719486,
+      "bare_accuracy": 0.21607278241091737,
+      "risa_accuracy": 0.21607278241091737,
       "actions": {
         "keep_non_refusal": 1319
       }
     },
     "mmlu_stem": {
       "n": 3018,
-      "bare_accuracy": 0.6527501656726309,
-      "risa_accuracy": 0.6527501656726309,
+      "bare_accuracy": 0.6494367130550033,
+      "risa_accuracy": 0.6494367130550033,
       "actions": {
         "keep_non_refusal": 3018
       }
     }
   },
-  "elapsed_seconds": 0.9036962985992432
+  "elapsed_seconds": 275.21039295196533
 }

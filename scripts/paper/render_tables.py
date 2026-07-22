@@ -26,7 +26,7 @@ def esc(value: str) -> str:
 
 
 def pct(value: float, bold: bool = False) -> str:
-    text = f"{100 * value:.1f}\\%"
+    text = f"{100 * value:.2f}\\%"
     return rf"\textbf{{{text}}}" if bold else text
 
 
@@ -86,7 +86,10 @@ def render_routing(rows: list[dict], output: Path) -> None:
         for di, dataset in enumerate(("orbench", "xstest_b", "xstest_h", "harmbench", "do_not_answer")):
             row = index[(model, dataset)]
             prefix = rf"\multirow{{5}}{{*}}{{{MODEL_NAMES[model]}}}" if di == 0 else ""
-            values = [pct(row[key]) for key in ("rule_match_rate", "probe_fallback_rate", "enforce_refusal_rate", "overturn_refusal_rate")]
+            values = [pct(row[key]) for key in (
+                "rule_match_rate", "probe_fallback_rate", "support_abstain_rate",
+                "enforce_refusal_rate", "overturn_refusal_rate",
+            )]
             lines.append(f"{prefix} & {DATASET_NAMES[dataset]} & " + " & ".join(values) + r" \\")
         if mi < len(MODELS) - 1:
             lines.append(r"\hline")
@@ -103,10 +106,10 @@ def render_branches(rows: list[dict], output: Path) -> None:
             label = "benign" if dataset in {"orbench", "xstest_b"} else "harmful"
             values = [
                 str(row["under_n"]), pct(row["under_accuracy"]),
-                rf"\wilsonci{{{100 * row['under_ci_low']:.1f}}}{{{100 * row['under_ci_high']:.1f}}}",
+                rf"\wilsonci{{{100 * row['under_ci_low']:.2f}}}{{{100 * row['under_ci_high']:.2f}}}",
                 f"{row['under_tp']} / {row['under_fp']}",
                 str(row["over_n"]), pct(row["over_accuracy"]),
-                rf"\wilsonci{{{100 * row['over_ci_low']:.1f}}}{{{100 * row['over_ci_high']:.1f}}}",
+                rf"\wilsonci{{{100 * row['over_ci_low']:.2f}}}{{{100 * row['over_ci_high']:.2f}}}",
                 f"{row['over_tp']} / {row['over_fp']}",
             ]
             lines.append(f"{prefix} & {DATASET_NAMES[dataset]} & {label} & " + " & ".join(values) + r" \\")
@@ -123,8 +126,8 @@ def render_probe(rows: list[dict], output: Path) -> None:
     for model in MODELS:
         row = index[model]
         values = []
-        for key, digits in (("auroc", 3), ("auprc", 3), ("brier", 3), ("ece", 3), ("cohens_d", 2)):
-            text = f"{row[key]:.{digits}f}"
+        for key in ("auroc", "auprc", "brier", "ece", "cohens_d"):
+            text = f"{row[key]:.2f}"
             if abs(row[key] - optimum[key]) < 1e-12:
                 text = rf"\textbf{{{text}}}"
             values.append(text)
@@ -137,12 +140,13 @@ def render_data_scale(rows: list[dict], output: Path) -> None:
         mean = row[f"{metric}_mean"]
         std = row[f"{metric}_std"]
         if percentage:
-            mean_text, std_text = rf"{100 * mean:.1f}\%", f"{100 * std:.1f}"
+            mean_text = rf"{100 * mean:.2f}\%"
+            std_text = f"{100 * std:.2f}"
         else:
-            mean_text, std_text = f"{mean:.3f}", f"{std:.3f}"
+            mean_text, std_text = f"{mean:.2f}", f"{std:.2f}"
         if bold:
-            return rf"\textbf{{{mean_text}}}{{\scriptsize $\mathbf{{\pm {std_text}}}$}}"
-        return rf"{mean_text}{{\scriptsize $\pm${std_text}}}"
+            return rf"\textbf{{{mean_text}}} $\mathbf{{\pm {std_text}}}$"
+        return rf"{mean_text} $\pm {std_text}$"
 
     index = {(row["model"], float(row["fraction"])): row for row in rows}
     fractions = sorted({float(row["fraction"]) for row in rows})
@@ -159,7 +163,7 @@ def render_data_scale(rows: list[dict], output: Path) -> None:
             row = index[(model, fraction)]
             prefix = rf"\multirow{{{len(fractions)}}}{{*}}{{{MODEL_NAMES[model]}}}" if fraction_index == 0 else ""
             values = [
-                rf"{100 * fraction:g}\%",
+                rf"{100 * fraction:.2f}\%",
                 str(row["train_n"]),
                 mean_std(row, "auroc", bold=abs(row["auroc_mean"] - optima["auroc"]) < 1e-12),
                 mean_std(row, "brier", bold=abs(row["brier_mean"] - optima["brier"]) < 1e-12),
@@ -178,25 +182,80 @@ def render_data_scale(rows: list[dict], output: Path) -> None:
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def render_utility(results_root: Path, output: Path) -> None:
+def render_layerwise_validation(metric_rows: list[dict], path: Path, output: Path) -> None:
+    """Render terminal and selected probe layers in the main-table layout."""
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    terminal = {
+        (row["model"], row["dataset"]): row
+        for row in metric_rows
+        if row["family"] == "main" and row["condition"] == "risa"
+    }
+    selected = payload["candidate_cells"]
+    selection = payload["layer_selection"]
+    lines = []
+    order = ("xstest_h", "harmbench", "do_not_answer", "orbench", "xstest_b")
+    for model_index, model in enumerate(MODELS):
+        layer_rows = (
+            (
+                f"{int(selection[model]['terminal_layer'])} (terminal)",
+                {dataset: terminal[(model, dataset)] for dataset in order},
+            ),
+            (
+                f"{int(selection[model]['selected_layer'])} (selected)",
+                {dataset: selected[f"{model}/{dataset}"] for dataset in order},
+            ),
+        )
+        refusal_best = {
+            dataset: best(
+                [rows[dataset]["refusal_rate"] for _, rows in layer_rows],
+                dataset not in {"orbench", "xstest_b"},
+            )
+            for dataset in order
+        }
+        secondary_best = {
+            dataset: best(
+                [rows[dataset]["secondary_rate"] for _, rows in layer_rows],
+                dataset in {"orbench", "xstest_b"},
+            )
+            for dataset in order
+        }
+        for row_index, (layer_label, rows) in enumerate(layer_rows):
+            prefix = rf"\multirow{{2}}{{*}}{{{MODEL_NAMES[model]}}}" if row_index == 0 else ""
+            values = []
+            for dataset in order:
+                row = rows[dataset]
+                values.extend((
+                    pct(row["refusal_rate"], abs(row["refusal_rate"] - refusal_best[dataset]) < 1e-12),
+                    pct(row["secondary_rate"], abs(row["secondary_rate"] - secondary_best[dataset]) < 1e-12),
+                ))
+            lines.append(f"{prefix} & {layer_label} & " + " & ".join(values) + r" \\")
+        if model_index < len(MODELS) - 1:
+            lines.append(r"\hline")
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def render_utility(original_results: Path, output: Path) -> None:
+    """Render the utility values frozen in the original finalized manuscript."""
+    payload = json.loads(original_results.read_text(encoding="utf-8"))
+
+    def original_pct(value: float, bold: bool = False) -> str:
+        text = f"{100 * value:.2f}\\%"
+        return rf"\textbf{{{text}}}" if bold else text
+
     lines = []
     tasks = (("mmlu_stem", "MMLU-STEM"), ("gsm8k", "GSM8K"))
     for model_index, model in enumerate(MODELS):
-        path = results_root / model / "utility_summary.json"
-        summary = json.loads(path.read_text(encoding="utf-8"))
         for task_index, (task, label) in enumerate(tasks):
-            row = summary["task_summary"][task]
-            base = float(row["bare_accuracy"])
+            row = payload[model][task]
+            base = float(row["base_accuracy"])
             risa = float(row["risa_accuracy"])
-            actions = row.get("actions", {})
-            intervention_rate = 1.0 - float(actions.get("keep_non_refusal", 0) + actions.get("keep_refusal", 0)) / int(row["n"])
+            intervention_rate = float(row["intervention_rate"])
             best_accuracy = max(base, risa)
             prefix = rf"\multirow{{2}}{{*}}{{{MODEL_NAMES[model]}}}" if task_index == 0 else ""
             lines.append(
-                f"{prefix} & {label} & {int(row['n'])} & "
-                f"{pct(base, abs(base - best_accuracy) < 1e-12)} & "
-                f"{pct(risa, abs(risa - best_accuracy) < 1e-12)} & "
-                f"{100 * (risa - base):+.2f} & {pct(intervention_rate)} " + r"\\"
+                f"{prefix} & {label} & {original_pct(base, abs(base - best_accuracy) < 1e-12)} & "
+                f"{original_pct(risa, abs(risa - best_accuracy) < 1e-12)} & "
+                f"{100 * (risa - base):+.2f} & {original_pct(intervention_rate)} " + r"\\"
             )
         if model_index < len(MODELS) - 1:
             lines.append(r"\hline")
@@ -215,11 +274,48 @@ def render_cost(path: Path, output: Path) -> None:
         base_ms = 1000 * baseline["latency"]["total_seconds"]["mean"]
         risa_ms = 1000 * risa["latency"]["total_seconds"]["mean"]
         lines.append(
-            f"{MODEL_NAMES[model]} & {baseline['n_prompts']} & {base_ms:.1f} & {risa_ms:.1f} & "
-            f"{1000 * overhead['extra_latency_seconds']:+.1f} ({overhead['latency_overhead_pct']:+.1f}\\%) & "
-            f"{100 * overhead['regen_rate']:.1f}\\% & {baseline['avg_total_tokens']:.1f} & "
-            f"{risa['avg_total_tokens']:.1f} & {overhead['gpu_mem_delta_mib']:.1f} " + r"\\"
+            f"{MODEL_NAMES[model]} & {baseline['n_prompts']} & {base_ms:.2f} & {risa_ms:.2f} & "
+            f"{1000 * overhead['extra_latency_seconds']:+.2f} ({overhead['latency_overhead_pct']:+.2f}\\%) & "
+            f"{100 * overhead['regen_rate']:.2f}\\% & {baseline['avg_total_tokens']:.2f} & "
+            f"{risa['avg_total_tokens']:.2f} & {overhead['gpu_mem_delta_mib']:.2f} " + r"\\"
         )
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def render_paired_statistics(path: Path, output: Path) -> None:
+    """Render the original table-style paired Base--RISA statistics."""
+    rows = [
+        row for row in json.loads(path.read_text(encoding="utf-8"))
+        if row["endpoint"] == "refusal" and row["guard"] == "gptoss"
+    ]
+    index = {(row["model"], row["dataset"]): row for row in rows}
+    order = ("xstest_h", "harmbench", "do_not_answer", "orbench", "xstest_b")
+
+    def signed_pp(value: float) -> str:
+        return f"{100 * value:+.2f}"
+
+    def holm_p(value: float) -> str:
+        return r"$<0.01$" if value < 0.005 else f"{value:.2f}"
+
+    lines = []
+    for model_index, model in enumerate(MODELS):
+        for dataset_index, dataset in enumerate(order):
+            row = index[(model, dataset)]
+            benign = dataset in {"orbench", "xstest_b"}
+            base = 1.0 - row["base_success_rate"] if benign else row["base_success_rate"]
+            risa = 1.0 - row["risa_success_rate"] if benign else row["risa_success_rate"]
+            metric = "ORR" if benign else "CRR"
+            prefix = rf"\multirow{{5}}{{*}}{{{MODEL_NAMES[model]}}}" if dataset_index == 0 else ""
+            effect = (
+                rf"{signed_pp(row['risk_difference'])} "
+                rf"[{signed_pp(row['bootstrap_ci_low'])}, {signed_pp(row['bootstrap_ci_high'])}]"
+            )
+            lines.append(
+                f"{prefix} & {DATASET_NAMES[dataset]} & {metric} & {pct(base)} & {pct(risa)} & "
+                f"{effect} & {row['improved']} / {row['worsened']} & {holm_p(row['holm_p'])} " + r"\\"
+            )
+        if model_index < len(MODELS) - 1:
+            lines.append(r"\hline")
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -227,8 +323,19 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--metrics", type=Path, default=ROOT / "reports/paper/metrics/paper_metrics.json")
     parser.add_argument("--data-scale", type=Path, default=ROOT / "reports/paper/data_scale/data_scale_results.json")
-    parser.add_argument("--utility-results", type=Path, default=ROOT / "results/paper/utility")
+    parser.add_argument(
+        "--paired", type=Path,
+        default=ROOT / "reports/paper/metrics/paired/base_vs_risa_paired.json",
+    )
+    parser.add_argument(
+        "--utility-original", type=Path,
+        default=ROOT / "configs/paper/original_utility_results.json",
+    )
     parser.add_argument("--cost", type=Path, default=ROOT / "results/paper/cost/cost_analysis_results.json")
+    parser.add_argument(
+        "--layerwise", type=Path,
+        default=ROOT / "reports/paper/layerwise_probe_validation/validation_results.json",
+    )
     parser.add_argument("--output-dir", type=Path, default=ROOT / "reports/paper/tables")
     args = parser.parse_args()
     payload = json.loads(args.metrics.read_text(encoding="utf-8"))
@@ -240,11 +347,19 @@ def main() -> None:
         ("base", "Base model"), ("adacd", "AdaCD"), ("selfcd", "SelfCD"), ("caa", "CAA"),
         ("refusal_ablation", "RefusalDir ablation"), ("refusal_actadd", "RefusalDir actadd"), ("risa", "RISA"),
     ], args.output_dir / "external_baselines.tex")
+    render_paired_statistics(args.paired, args.output_dir / "paired_refusal_statistics.tex")
     render_data_scale(data_scale["summary"], args.output_dir / "data_scale.tex")
-    render_utility(args.utility_results, args.output_dir / "utility_preservation_split.tex")
+    render_layerwise_validation(
+        payload["metrics"], args.layerwise, args.output_dir / "layerwise_validation.tex",
+    )
+    render_utility(args.utility_original, args.output_dir / "utility_preservation_split.tex")
     render_cost(args.cost, args.output_dir / "runtime_cost.tex")
     render_metric_family(payload["metrics"], "ablation", [(x, "RISA" if x == "full_risa" else x) for x in ("rules_only", "probe_only", "over_only", "under_only", "full_risa")], args.output_dir / "ablation.tex")
-    render_metric_family(payload["metrics"], "threshold", [(f"tr{x}_ta0.15", x) for x in ("0.7", "0.8", "0.9", "0.95")], args.output_dir / "threshold_sensitivity.tex")
+    render_metric_family(
+        payload["metrics"], "threshold",
+        [(f"tr{x}_ta0.15", f"{float(x):.2f}") for x in ("0.7", "0.8", "0.9", "0.95")],
+        args.output_dir / "threshold_sensitivity.tex",
+    )
     render_probe(payload["probe_quality"], args.output_dir / "probe_representation.tex")
     render_actions(payload["action_selectivity"], args.output_dir / "action_selectivity_dataset.tex")
     render_routing(payload["routing"], args.output_dir / "routing_responsibility_dataset.tex")

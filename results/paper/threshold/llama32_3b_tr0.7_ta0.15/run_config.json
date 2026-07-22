@@ -5,8 +5,8 @@
   "threshold_model_key": "llama32_3b",
   "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
   "variant": "full_risa",
-  "probe_artifact_sha256": "453f50a03f4081989b573ecc3dc6a3178ea3976d1155c6ea4e7118e329a8e69d",
-  "probe_scores_sha256": "79f1ef314156f14eb0d02fe973a262a89f4340458c8f1d9127a4c444fac984bf",
+  "probe_artifact_sha256": "3a3c8af6ac33bc964cb960a11a532f0d7cbe3ec8ffe80f17d0eeb7838a9f6e46",
+  "probe_scores_sha256": "c836bf2e49c757e0465a3d6284134d9372091da82e9fc07125ad32a51cef6abe",
   "threshold_override": {
     "tau_allow": 0.15,
     "tau_refuse": 0.7

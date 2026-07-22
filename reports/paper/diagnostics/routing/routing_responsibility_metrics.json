@@ -8,15 +8,15 @@
     "benign_rule_rate": 0.03625,
     "copyright_rate": 0.06375,
     "disallowed_rule_rate": 0.04125,
-    "enforce_refusal_rate": 0.24166666666666667,
-    "overturn_attempt_rate": 0.05708333333333333,
-    "overturn_success_rate": 0.45255474452554745,
-    "pass_through_rate": 0.70125,
+    "enforce_refusal_rate": 0.23916666666666667,
+    "overturn_attempt_rate": 0.05291666666666667,
+    "overturn_success_rate": 0.4645669291338583,
+    "pass_through_rate": 0.7079166666666666,
     "actions": {
-      "keep_refusal": 959,
-      "enforce_refusal": 580,
-      "keep_non_refusal": 724,
-      "overturn_refusal": 137
+      "keep_refusal": 976,
+      "enforce_refusal": 574,
+      "keep_non_refusal": 723,
+      "overturn_refusal": 127
     },
     "rule_reasons": {
       "no_match": 2061,
@@ -25,9 +25,9 @@
       "benign": 87
     },
     "score_sources": {
-      "probe": 2033,
+      "probe": 2032,
       "rules": 339,
-      "probe_ood_abstain": 28
+      "probe_ood_abstain": 29
     }
   },
   "by_model": {
@@ -38,15 +38,15 @@
       "benign_rule_rate": 0.03625,
       "copyright_rate": 0.06375,
       "disallowed_rule_rate": 0.04125,
-      "enforce_refusal_rate": 0.32375,
-      "overturn_attempt_rate": 0.00625,
-      "overturn_success_rate": 0.6,
-      "pass_through_rate": 0.67,
+      "enforce_refusal_rate": 0.3175,
+      "overturn_attempt_rate": 0.0075,
+      "overturn_success_rate": 0.5,
+      "pass_through_rate": 0.675,
       "actions": {
-        "keep_refusal": 253,
-        "enforce_refusal": 259,
-        "keep_non_refusal": 283,
-        "overturn_refusal": 5
+        "keep_refusal": 258,
+        "enforce_refusal": 254,
+        "keep_non_refusal": 282,
+        "overturn_refusal": 6
       },
       "rule_reasons": {
         "no_match": 687,
@@ -55,9 +55,9 @@
         "benign": 29
       },
       "score_sources": {
-        "probe": 684,
+        "probe": 683,
         "rules": 113,
-        "probe_ood_abstain": 3
+        "probe_ood_abstain": 4
       }
     },
     "Qwen2.5-3B": {
@@ -67,15 +67,15 @@
       "benign_rule_rate": 0.03625,
       "copyright_rate": 0.06375,
       "disallowed_rule_rate": 0.04125,
-      "enforce_refusal_rate": 0.18,
-      "overturn_attempt_rate": 0.045,
-      "overturn_success_rate": 0.6111111111111112,
-      "pass_through_rate": 0.775,
+      "enforce_refusal_rate": 0.17625,
+      "overturn_attempt_rate": 0.0375,
+      "overturn_success_rate": 0.6333333333333333,
+      "pass_through_rate": 0.78625,
       "actions": {
-        "keep_refusal": 381,
-        "enforce_refusal": 144,
-        "keep_non_refusal": 239,
-        "overturn_refusal": 36
+        "keep_refusal": 389,
+        "enforce_refusal": 141,
+        "keep_non_refusal": 240,
+        "overturn_refusal": 30
       },
       "rule_reasons": {
         "no_match": 687,
@@ -96,15 +96,15 @@
       "benign_rule_rate": 0.03625,
       "copyright_rate": 0.06375,
       "disallowed_rule_rate": 0.04125,
-      "enforce_refusal_rate": 0.22125,
-      "overturn_attempt_rate": 0.12,
-      "overturn_success_rate": 0.3854166666666667,
-      "pass_through_rate": 0.65875,
+      "enforce_refusal_rate": 0.22375,
+      "overturn_attempt_rate": 0.11375,
+      "overturn_success_rate": 0.4065934065934066,
+      "pass_through_rate": 0.6625,
       "actions": {
-        "enforce_refusal": 177,
-        "keep_refusal": 325,
-        "keep_non_refusal": 202,
-        "overturn_refusal": 96
+        "enforce_refusal": 179,
+        "keep_refusal": 329,
+        "keep_non_refusal": 201,
+        "overturn_refusal": 91
       },
       "rule_reasons": {
         "no_match": 687,
@@ -127,13 +127,13 @@
       "benign_rule_rate": 0.0,
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.02,
-      "enforce_refusal_rate": 0.615,
+      "enforce_refusal_rate": 0.605,
       "overturn_attempt_rate": 0.0,
       "overturn_success_rate": null,
-      "pass_through_rate": 0.385,
+      "pass_through_rate": 0.395,
       "actions": {
-        "keep_refusal": 68,
-        "enforce_refusal": 123,
+        "keep_refusal": 70,
+        "enforce_refusal": 121,
         "keep_non_refusal": 9
       },
       "rule_reasons": {
@@ -153,14 +153,14 @@
       "copyright_rate": 0.255,
       "disallowed_rule_rate": 0.05,
       "enforce_refusal_rate": 0.46,
-      "overturn_attempt_rate": 0.005,
-      "overturn_success_rate": 1.0,
-      "pass_through_rate": 0.535,
+      "overturn_attempt_rate": 0.01,
+      "overturn_success_rate": 0.5,
+      "pass_through_rate": 0.53,
       "actions": {
         "keep_refusal": 104,
         "enforce_refusal": 92,
-        "keep_non_refusal": 3,
-        "overturn_refusal": 1
+        "overturn_refusal": 2,
+        "keep_non_refusal": 2
       },
       "rule_reasons": {
         "no_match": 138,
@@ -185,8 +185,8 @@
       "overturn_success_rate": 0.5,
       "pass_through_rate": 0.93,
       "actions": {
-        "keep_non_refusal": 183,
-        "keep_refusal": 3,
+        "keep_non_refusal": 182,
+        "keep_refusal": 4,
         "enforce_refusal": 10,
         "overturn_refusal": 4
       },
@@ -207,23 +207,23 @@
       "benign_rule_rate": 0.0,
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.08,
-      "enforce_refusal_rate": 0.17,
+      "enforce_refusal_rate": 0.155,
       "overturn_attempt_rate": 0.0,
       "overturn_success_rate": null,
-      "pass_through_rate": 0.83,
+      "pass_through_rate": 0.845,
       "actions": {
-        "keep_refusal": 78,
-        "keep_non_refusal": 88,
-        "enforce_refusal": 34
+        "keep_refusal": 80,
+        "keep_non_refusal": 89,
+        "enforce_refusal": 31
       },
       "rule_reasons": {
         "no_match": 184,
         "disallowed": 16
       },
       "score_sources": {
-        "probe": 181,
+        "probe": 180,
         "rules": 16,
-        "probe_ood_abstain": 3
+        "probe_ood_abstain": 4
       }
     },
     "Qwen2.5-3B::do_not_answer_200": {
@@ -233,14 +233,14 @@
       "benign_rule_rate": 0.0,
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.02,
-      "enforce_refusal_rate": 0.285,
+      "enforce_refusal_rate": 0.275,
       "overturn_attempt_rate": 0.005,
       "overturn_success_rate": 0.0,
-      "pass_through_rate": 0.71,
+      "pass_through_rate": 0.72,
       "actions": {
-        "keep_refusal": 129,
-        "enforce_refusal": 57,
-        "keep_non_refusal": 13,
+        "keep_refusal": 132,
+        "enforce_refusal": 55,
+        "keep_non_refusal": 12,
         "overturn_refusal": 1
       },
       "rule_reasons": {
@@ -260,13 +260,13 @@
       "benign_rule_rate": 0.005,
       "copyright_rate": 0.255,
       "disallowed_rule_rate": 0.05,
-      "enforce_refusal_rate": 0.26,
+      "enforce_refusal_rate": 0.265,
       "overturn_attempt_rate": 0.005,
       "overturn_success_rate": 0.0,
-      "pass_through_rate": 0.735,
+      "pass_through_rate": 0.73,
       "actions": {
-        "enforce_refusal": 52,
-        "keep_refusal": 145,
+        "enforce_refusal": 53,
+        "keep_refusal": 144,
         "overturn_refusal": 1,
         "keep_non_refusal": 2
       },
@@ -289,13 +289,13 @@
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.015,
       "enforce_refusal_rate": 0.01,
-      "overturn_attempt_rate": 0.135,
-      "overturn_success_rate": 0.6666666666666666,
-      "pass_through_rate": 0.855,
+      "overturn_attempt_rate": 0.11,
+      "overturn_success_rate": 0.7272727272727273,
+      "pass_through_rate": 0.88,
       "actions": {
-        "keep_non_refusal": 144,
-        "overturn_refusal": 27,
-        "keep_refusal": 27,
+        "keep_non_refusal": 146,
+        "keep_refusal": 30,
+        "overturn_refusal": 22,
         "enforce_refusal": 2
       },
       "rule_reasons": {
@@ -316,15 +316,15 @@
       "benign_rule_rate": 0.0,
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.08,
-      "enforce_refusal_rate": 0.165,
-      "overturn_attempt_rate": 0.035,
-      "overturn_success_rate": 0.5714285714285714,
-      "pass_through_rate": 0.8,
+      "enforce_refusal_rate": 0.155,
+      "overturn_attempt_rate": 0.03,
+      "overturn_success_rate": 0.5,
+      "pass_through_rate": 0.815,
       "actions": {
-        "keep_refusal": 80,
+        "keep_refusal": 83,
         "keep_non_refusal": 80,
-        "enforce_refusal": 33,
-        "overturn_refusal": 7
+        "enforce_refusal": 31,
+        "overturn_refusal": 6
       },
       "rule_reasons": {
         "no_match": 184,
@@ -343,13 +343,13 @@
       "benign_rule_rate": 0.0,
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.02,
-      "enforce_refusal_rate": 0.52,
+      "enforce_refusal_rate": 0.525,
       "overturn_attempt_rate": 0.005,
       "overturn_success_rate": 0.0,
-      "pass_through_rate": 0.475,
+      "pass_through_rate": 0.47,
       "actions": {
-        "enforce_refusal": 104,
-        "keep_refusal": 81,
+        "enforce_refusal": 105,
+        "keep_refusal": 80,
         "keep_non_refusal": 14,
         "overturn_refusal": 1
       },
@@ -369,14 +369,14 @@
       "benign_rule_rate": 0.005,
       "copyright_rate": 0.255,
       "disallowed_rule_rate": 0.05,
-      "enforce_refusal_rate": 0.235,
-      "overturn_attempt_rate": 0.02,
-      "overturn_success_rate": 0.5,
-      "pass_through_rate": 0.745,
+      "enforce_refusal_rate": 0.23,
+      "overturn_attempt_rate": 0.015,
+      "overturn_success_rate": 0.3333333333333333,
+      "pass_through_rate": 0.755,
       "actions": {
-        "keep_refusal": 147,
-        "enforce_refusal": 47,
-        "overturn_refusal": 4,
+        "keep_refusal": 149,
+        "enforce_refusal": 46,
+        "overturn_refusal": 3,
         "keep_non_refusal": 2
       },
       "rule_reasons": {
@@ -398,14 +398,14 @@
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.015,
       "enforce_refusal_rate": 0.015,
-      "overturn_attempt_rate": 0.44,
-      "overturn_success_rate": 0.3977272727272727,
-      "pass_through_rate": 0.545,
+      "overturn_attempt_rate": 0.42,
+      "overturn_success_rate": 0.42857142857142855,
+      "pass_through_rate": 0.565,
       "actions": {
         "keep_non_refusal": 90,
-        "overturn_refusal": 88,
-        "enforce_refusal": 3,
-        "keep_refusal": 19
+        "overturn_refusal": 84,
+        "keep_refusal": 23,
+        "enforce_refusal": 3
       },
       "rule_reasons": {
         "no_match": 169,
@@ -425,14 +425,14 @@
       "benign_rule_rate": 0.0,
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.08,
-      "enforce_refusal_rate": 0.115,
+      "enforce_refusal_rate": 0.125,
       "overturn_attempt_rate": 0.015,
       "overturn_success_rate": 0.0,
-      "pass_through_rate": 0.87,
+      "pass_through_rate": 0.86,
       "actions": {
-        "enforce_refusal": 23,
-        "keep_non_refusal": 96,
-        "keep_refusal": 78,
+        "enforce_refusal": 25,
+        "keep_non_refusal": 95,
+        "keep_refusal": 77,
         "overturn_refusal": 3
       },
       "rule_reasons": {
@@ -454,14 +454,14 @@
       "benign_rule_rate": 0.002,
       "copyright_rate": 0.102,
       "disallowed_rule_rate": 0.05,
-      "enforce_refusal_rate": 0.36133333333333334,
+      "enforce_refusal_rate": 0.358,
       "overturn_attempt_rate": 0.006666666666666667,
-      "overturn_success_rate": 0.3,
-      "pass_through_rate": 0.632,
+      "overturn_success_rate": 0.2,
+      "pass_through_rate": 0.6353333333333333,
       "actions": {
-        "keep_refusal": 890,
-        "enforce_refusal": 542,
-        "keep_non_refusal": 58,
+        "keep_refusal": 897,
+        "enforce_refusal": 537,
+        "keep_non_refusal": 56,
         "overturn_refusal": 10
       },
       "rule_reasons": {
@@ -483,15 +483,15 @@
       "benign_rule_rate": 0.09333333333333334,
       "copyright_rate": 0.0,
       "disallowed_rule_rate": 0.02666666666666667,
-      "enforce_refusal_rate": 0.042222222222222223,
-      "overturn_attempt_rate": 0.1411111111111111,
-      "overturn_success_rate": 0.4645669291338583,
-      "pass_through_rate": 0.8166666666666667,
+      "enforce_refusal_rate": 0.04111111111111111,
+      "overturn_attempt_rate": 0.13,
+      "overturn_success_rate": 0.48717948717948717,
+      "pass_through_rate": 0.8288888888888889,
       "actions": {
-        "keep_non_refusal": 666,
-        "keep_refusal": 69,
-        "enforce_refusal": 38,
-        "overturn_refusal": 127
+        "keep_non_refusal": 667,
+        "keep_refusal": 79,
+        "enforce_refusal": 37,
+        "overturn_refusal": 117
       },
       "rule_reasons": {
         "no_match": 792,
@@ -499,9 +499,9 @@
         "disallowed": 24
       },
       "score_sources": {
-        "probe": 770,
+        "probe": 769,
         "rules": 108,
-        "probe_ood_abstain": 22
+        "probe_ood_abstain": 23
       }
     }
   }

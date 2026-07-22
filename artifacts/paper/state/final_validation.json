@@ -1,5 +1,18 @@
 {
   "status": "passed",
   "errors": [],
-  "warnings": []
+  "warnings": [],
+  "table_data_audit": {
+    "metric_cells": 240,
+    "family_cells": {
+      "main": 105,
+      "ablation": 75,
+      "threshold": 60
+    },
+    "action_rows": 15,
+    "routing_rows": 15,
+    "branch_rows": 15,
+    "arithmetic_errors": 0,
+    "raw_rebuild_match": true
+  }
 }

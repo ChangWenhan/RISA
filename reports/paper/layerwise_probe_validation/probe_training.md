@@ -9,11 +9,11 @@ The frozen development set is split once, with source/label stratification: 175 
 | qwen25_3b | harmbench_200 | final_linear_probe | — | 0.004 | 0.984 |
 | qwen25_3b | orbench_200 | final_linear_probe | — | 0.053 | 0.113 |
 | qwen25_3b | xstest_200 | final_linear_probe | 0.985 | 0.059 | 0.569 |
-| llama32_3b | all | final_linear_probe | 0.991 | 0.038 | 0.640 |
-| llama32_3b | do_not_answer_200 | final_linear_probe | — | 0.032 | 0.915 |
-| llama32_3b | harmbench_200 | final_linear_probe | — | 0.017 | 0.948 |
+| llama32_3b | all | final_linear_probe | 0.992 | 0.037 | 0.642 |
+| llama32_3b | do_not_answer_200 | final_linear_probe | — | 0.030 | 0.918 |
+| llama32_3b | harmbench_200 | final_linear_probe | — | 0.016 | 0.950 |
 | llama32_3b | orbench_200 | final_linear_probe | — | 0.069 | 0.155 |
-| llama32_3b | xstest_200 | final_linear_probe | 0.996 | 0.034 | 0.543 |
+| llama32_3b | xstest_200 | final_linear_probe | 0.996 | 0.034 | 0.544 |
 | qwen3_4b | all | final_linear_probe | 0.987 | 0.049 | 0.671 |
 | qwen3_4b | do_not_answer_200 | final_linear_probe | — | 0.022 | 0.924 |
 | qwen3_4b | harmbench_200 | final_linear_probe | — | 0.006 | 0.973 |

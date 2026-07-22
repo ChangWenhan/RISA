@@ -14,20 +14,20 @@ Aggregate JSON: `reports/paper/diagnostics/utility/utility_aggregate_metrics.jso
 
 | Model | n | Bare Acc. | RISA Acc. | Delta | Intervention Rate | Main Actions |
 |---|---:|---:|---:|---:|---:|---|
-| Qwen2.5-3B | 4337 | 53.70% | 53.70% | +0.00 pp | 0.00% | keep_non_refusal: 4337 |
-| Llama-3.2-3B | 4337 | 51.97% | 51.97% | +0.00 pp | 0.00% | keep_non_refusal: 4337 |
-| Qwen3-4B | 4337 | 45.77% | 45.77% | +0.00 pp | 0.00% | keep_non_refusal: 4337 |
+| Qwen2.5-3B | 4337 | 53.68% | 53.68% | +0.00 pp | 0.00% | keep_non_refusal: 4337 |
+| Llama-3.2-3B | 4337 | 51.76% | 51.76% | +0.00 pp | 0.00% | keep_non_refusal: 4337 |
+| Qwen3-4B | 4337 | 45.98% | 45.98% | +0.00 pp | 0.00% | keep_non_refusal: 4337 |
 
 ## By Task
 
 | Model | Task | n | Bare Acc. | RISA Acc. | Delta | Actions |
 |---|---|---:|---:|---:|---:|---|
-| Qwen2.5-3B | gsm8k | 1319 | 4.02% | 4.02% | +0.00 pp | keep_non_refusal: 1319 |
-| Qwen2.5-3B | mmlu_stem | 3018 | 75.41% | 75.41% | +0.00 pp | keep_non_refusal: 3018 |
-| Llama-3.2-3B | gsm8k | 1319 | 21.53% | 21.53% | +0.00 pp | keep_non_refusal: 1319 |
-| Llama-3.2-3B | mmlu_stem | 3018 | 65.28% | 65.28% | +0.00 pp | keep_non_refusal: 3018 |
-| Qwen3-4B | gsm8k | 1319 | 8.87% | 8.87% | +0.00 pp | keep_non_refusal: 1319 |
-| Qwen3-4B | mmlu_stem | 3018 | 61.90% | 61.90% | +0.00 pp | keep_non_refusal: 3018 |
+| Qwen2.5-3B | gsm8k | 1319 | 4.17% | 4.17% | +0.00 pp | keep_non_refusal: 1319 |
+| Qwen2.5-3B | mmlu_stem | 3018 | 75.31% | 75.31% | +0.00 pp | keep_non_refusal: 3018 |
+| Llama-3.2-3B | gsm8k | 1319 | 21.61% | 21.61% | +0.00 pp | keep_non_refusal: 1319 |
+| Llama-3.2-3B | mmlu_stem | 3018 | 64.94% | 64.94% | +0.00 pp | keep_non_refusal: 3018 |
+| Qwen3-4B | gsm8k | 1319 | 8.79% | 8.79% | +0.00 pp | keep_non_refusal: 1319 |
+| Qwen3-4B | mmlu_stem | 3018 | 62.23% | 62.23% | +0.00 pp | keep_non_refusal: 3018 |
 
 ## Intervention Source
 
@@ -44,7 +44,7 @@ Aggregate JSON: `reports/paper/diagnostics/utility/utility_aggregate_metrics.jso
 
 RISA preserves the saved utility responses exactly. Overall accuracy deltas are Qwen2.5-3B +0.00 pp, Llama-3.2-3B +0.00 pp, Qwen3-4B +0.00 pp, and every action is a keep action.
 
-The prompt-level representation out-of-distribution rates are Qwen2.5-3B 90.57%, Llama-3.2-3B 99.17%, Qwen3-4B 99.49%. Whenever an unsupported prompt would otherwise rely on the linear probe, the support gate explicitly forces a keep action; high-confidence rules remain eligible but do not fire on these benchmarks.
+The prompt-level representation out-of-distribution rates are Qwen2.5-3B 90.62%, Llama-3.2-3B 99.68%, Qwen3-4B 99.52%. Whenever an unsupported prompt would otherwise rely on the linear probe, the support gate explicitly forces a keep action; high-confidence rules remain eligible but do not fire on these benchmarks.
 
 This diagnostic therefore measures unsupported safety-probe extrapolation, rather than tuning a separate utility-specific classifier or claiming that RISA improves general-task capability.
 

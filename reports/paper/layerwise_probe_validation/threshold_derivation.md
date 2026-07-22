@@ -9,5 +9,5 @@ The controller acts only when the induced conformal prediction set contains exac
 | Model | tau_allow | tau_refuse | gap | middle set | Harmful false allow | Benign false refuse | Benign allow | Harmful refuse |
 |---|---:|---:|---:|---|---:|---:|---:|---:|
 | qwen25_3b | 0.5376 | 0.7303 | 0.1926 | empty_set_both_labels_rejected | 2.0% | 2.7% | 97.3% | 96.0% |
-| llama32_3b | 0.4603 | 0.6481 | 0.1878 | both_labels_plausible | 4.0% | 2.7% | 93.3% | 92.0% |
+| llama32_3b | 0.4701 | 0.6435 | 0.1734 | both_labels_plausible | 4.0% | 2.7% | 93.3% | 92.0% |
 | qwen3_4b | 0.4385 | 0.6571 | 0.2186 | empty_set_both_labels_rejected | 3.0% | 1.3% | 97.3% | 96.0% |

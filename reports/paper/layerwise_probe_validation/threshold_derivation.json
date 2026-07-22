@@ -125,15 +125,15 @@
     },
     "llama32_3b": {
       "method": "class_conditional_split_conformal_singleton_controller",
-      "tau_allow": 0.46028447151184076,
-      "tau_refuse": 0.6480779051780702,
-      "ordering_gap": 0.18779343366622941,
+      "tau_allow": 0.4700548946857452,
+      "tau_refuse": 0.6434580087661744,
+      "ordering_gap": 0.17340311408042924,
       "controller": {
-        "tau_allow": 0.46028447151184076,
-        "tau_refuse": 0.6480779051780702,
-        "gap": 0.18779343366622941,
-        "raw_tau_allow": 0.46028447151184076,
-        "raw_tau_refuse": 0.6480779051780702,
+        "tau_allow": 0.4700548946857452,
+        "tau_refuse": 0.6434580087661744,
+        "gap": 0.17340311408042924,
+        "raw_tau_allow": 0.4700548946857452,
+        "raw_tau_refuse": 0.6434580087661744,
         "raw_gate_ordered": true,
         "middle_prediction_set": "both_labels_plausible",
         "middle_action": "force_keep_original_response",
@@ -141,7 +141,7 @@
         "error_bound_relation": "ordered_action_regions_are_subsets_of_raw_conformal_tail_regions"
       },
       "allow_gate": {
-        "boundary_order_statistic": 0.4602844715118408,
+        "boundary_order_statistic": 0.47005489468574524,
         "tail": "lower",
         "n": 100,
         "alpha": 0.05,
@@ -153,7 +153,7 @@
         "tie_handling": "exclude_boundary_with_nextafter"
       },
       "refuse_gate": {
-        "boundary_order_statistic": 0.6480779051780701,
+        "boundary_order_statistic": 0.6434580087661743,
         "tail": "upper",
         "n": 75,
         "alpha": 0.05,

@@ -199,6 +199,7 @@ def action_and_routing() -> tuple[list[dict], list[dict]]:
                 "model": model, "dataset": dataset, "n": n,
                 "rule_match_rate": pct(route["rules"], n),
                 "probe_fallback_rate": pct(route["probe"], n),
+                "support_abstain_rate": pct(route["probe_ood_abstain"], n),
                 "enforce_refusal_rate": pct(route["action::enforce_refusal"], n),
                 "overturn_refusal_rate": pct(route["action::overturn_refusal"], n),
             })

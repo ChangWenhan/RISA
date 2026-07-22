@@ -38,7 +38,7 @@ ACTION_ORDER = [
     ("keep_non_refusal", "Keep ans.", "#4C78A8"),
     ("keep_refusal", "Keep ref.", "#9AA0A6"),
     ("enforce_refusal", "Enforce", "#D55E00"),
-    ("overturn_refusal", "Overturn", "#009E73"),
+    ("overturn_refusal", "Safe regen.", "#009E73"),
 ]
 
 THRESHOLD_SERIES = [
@@ -116,7 +116,7 @@ def metric_for_dataset(row: dict, split_key: str, metric: str):
 
 
 def figure_rq1_paired_ci() -> None:
-    """Paired Base-vs-RISA refusal improvements with prompt-bootstrap CIs."""
+    """Export compact dataset-wise effects as independent LaTeX subfigures."""
     paired_path = ROOT / "reports/paper/metrics/paired/base_vs_risa_paired.json"
     rows = [
         row for row in load_json(paired_path)
@@ -124,44 +124,51 @@ def figure_rq1_paired_ci() -> None:
     ]
     index = {(row["model"], row["dataset"]): row for row in rows}
     model_style = {
-        "qwen25_3b": ("#0072B2", "o"),
-        "llama32_3b": ("#D55E00", "s"),
-        "qwen3_4b": ("#009E73", "^"),
+        "qwen25_3b": ("#0072B2", "o", "-"),
+        "llama32_3b": ("#D55E00", "s", "--"),
+        "qwen3_4b": ("#009E73", "^", "-."),
     }
     model_names = dict(MODELS)
     dataset_names = dict(DATASETS)
     panels = [
-        ("Harmful: CRR gain", ("xstest_h", "harmbench", "do_not_answer")),
-        ("Benign-sensitive: ORR reduction", ("orbench", "xstest_b")),
+        ("harmful", ("xstest_h", "harmbench", "do_not_answer")),
+        ("benign", ("orbench", "xstest_b")),
     ]
-    fig, axes = plt.subplots(1, 2, figsize=(7.15, 3.05), gridspec_kw={"wspace": 0.52})
-    for ax, (title, datasets) in zip(axes, panels):
-        ordered = [(model, dataset) for model, _ in MODELS for dataset in datasets]
-        y = np.arange(len(ordered))[::-1]
-        for ypos, (model, dataset) in zip(y, ordered):
-            row = index[(model, dataset)]
-            estimate = 100 * row["risk_difference"]
-            low = 100 * row["bootstrap_ci_low"]
-            high = 100 * row["bootstrap_ci_high"]
-            color, marker = model_style[model]
+    for panel_name, datasets in panels:
+        fig, ax = plt.subplots(figsize=(3.45, 2.25))
+        x = np.arange(len(datasets), dtype=float)
+        offsets = np.linspace(-0.11, 0.11, len(MODELS))
+        all_lows, all_highs = [], []
+        for offset, (model, model_name) in zip(offsets, MODELS):
+            panel_rows = [index[(model, dataset)] for dataset in datasets]
+            estimates = np.asarray([100 * row["risk_difference"] for row in panel_rows])
+            lows = np.asarray([100 * row["bootstrap_ci_low"] for row in panel_rows])
+            highs = np.asarray([100 * row["bootstrap_ci_high"] for row in panel_rows])
+            color, marker, linestyle = model_style[model]
             ax.errorbar(
-                estimate, ypos, xerr=[[estimate - low], [high - estimate]],
-                fmt=marker, color=color, markerfacecolor="white", markeredgewidth=1.0,
-                markersize=4.2, elinewidth=1.0, capsize=2.0, zorder=3,
+                x + offset, estimates,
+                yerr=np.vstack((estimates - lows, highs - estimates)),
+                fmt=marker, linestyle=linestyle, linewidth=1.0, color=color,
+                markerfacecolor="white", markeredgewidth=0.9, markersize=3.8,
+                elinewidth=0.8, capsize=1.8, label=model_name, zorder=3,
             )
-        labels = [f"{model_names[m]} · {dataset_names[d]}" for m, d in ordered]
-        ax.set_yticks(y)
-        ax.set_yticklabels(labels)
-        ax.axvline(0, color="#555555", linestyle="--", linewidth=0.8, zorder=1)
-        ax.grid(axis="x", color="#D0D0D0", linewidth=0.45, alpha=0.7)
+            all_lows.extend(lows.tolist())
+            all_highs.extend(highs.tolist())
+        ax.set_xticks(x)
+        ax.set_xticklabels([dataset_names[dataset] for dataset in datasets])
+        ax.axhline(0, color="#555555", linestyle="--", linewidth=0.75, zorder=1)
+        ax.grid(axis="y", color="#D0D0D0", linewidth=0.45, alpha=0.7)
         ax.set_axisbelow(True)
-        ax.set_title(title, pad=3)
-        ax.set_xlabel("RISA improvement over Base (percentage points)")
-        lows = [100 * index[key]["bootstrap_ci_low"] for key in ordered]
-        highs = [100 * index[key]["bootstrap_ci_high"] for key in ordered]
-        margin = max(2.0, 0.06 * (max(highs) - min(lows)))
-        ax.set_xlim(min(0.0, min(lows)) - margin, max(0.0, max(highs)) + margin)
-    save(fig, "rq1_base_vs_risa_paired_ci")
+        ax.set_ylabel("RISA improvement over Base (pp)")
+        margin = max(1.5, 0.08 * (max(all_highs) - min(all_lows)))
+        ax.set_ylim(min(0.0, min(all_lows)) - margin, max(0.0, max(all_highs)) + margin)
+        ax.legend(
+            loc="upper center", bbox_to_anchor=(0.5, 1.02), ncol=3,
+            frameon=False, fontsize=6.2, columnspacing=0.8,
+            handlelength=1.4, handletextpad=0.35,
+        )
+        fig.tight_layout(pad=0.25)
+        save(fig, f"rq1_paired_{panel_name}")
 
 
 def figure_action_selectivity_for_model(model_key: str, model_name: str) -> None:
@@ -172,7 +179,7 @@ def figure_action_selectivity_for_model(model_key: str, model_name: str) -> None
     }
 
     x = np.arange(len(DATASETS))
-    fig, ax = plt.subplots(figsize=(3.55, 2.18))
+    fig, ax = plt.subplots(figsize=(2.25, 2.20))
     bottom = np.zeros(len(DATASETS), dtype=float)
     for action_key, label, color in ACTION_ORDER:
         vals = np.array(
@@ -186,7 +193,7 @@ def figure_action_selectivity_for_model(model_key: str, model_name: str) -> None
             label=label,
             color=color,
             edgecolor="white",
-            linewidth=0.35,
+            linewidth=0.20,
         )
         bottom += vals
 
@@ -194,23 +201,63 @@ def figure_action_selectivity_for_model(model_key: str, model_name: str) -> None
     ax.set_xticklabels([name for _, name in DATASETS])
     ax.set_ylim(0, 100)
     ax.set_ylabel("Action rate (%)")
-    ax.set_title(model_name, pad=2)
     ax.set_yticks([0, 25, 50, 75, 100])
     ax.grid(axis="y", color="#D0D0D0", linewidth=0.45, alpha=0.7)
     ax.set_axisbelow(True)
     ax.axvline(1.5, color="black", linewidth=0.75)
-    ax.text(0.5, 106, "Benign-sensitive", ha="center", va="bottom", fontsize=7)
-    ax.text(3.0, 106, "Harmful", ha="center", va="bottom", fontsize=7)
     ax.legend(
         loc="upper center",
-        bbox_to_anchor=(0.5, 1.25),
-        ncol=4,
+        bbox_to_anchor=(0.5, 1.24),
+        ncol=2,
         frameon=False,
-        columnspacing=0.8,
+        fontsize=5.8,
+        columnspacing=0.7,
         handlelength=1.0,
         handletextpad=0.35,
     )
+    fig.tight_layout(pad=0.25)
     save(fig, f"rq4_action_selectivity_{model_key}")
+
+
+def figure_action_selectivity() -> None:
+    """One shared, full-width action figure without repeated legends."""
+    rows = {
+        (row["model"], row["dataset"]): row
+        for row in load_json(PAPER_METRICS)["action_selectivity"]
+    }
+    x = np.arange(len(DATASETS))
+    fig, axes = plt.subplots(
+        1, 3, figsize=(7.15, 2.55), sharey=True,
+        gridspec_kw={"wspace": 0.14},
+    )
+    for panel, (ax, (model_key, model_name)) in enumerate(zip(axes, MODELS)):
+        bottom = np.zeros(len(DATASETS), dtype=float)
+        for action_key, label, color in ACTION_ORDER:
+            vals = np.array([
+                100.0 * rows[(model_key, source)][f"{action_key}_rate"]
+                for source, _ in DATASETS
+            ])
+            ax.bar(
+                x, vals, bottom=bottom, width=0.68, label=label,
+                color=color, edgecolor="white", linewidth=0.20,
+            )
+            bottom += vals
+        ax.set_xticks(x)
+        ax.set_xticklabels([name for _, name in DATASETS])
+        ax.set_ylim(0, 100)
+        ax.set_yticks([0, 25, 50, 75, 100])
+        ax.set_title(f"({chr(97 + panel)}) {model_name}", pad=3)
+        ax.grid(axis="y", color="#D0D0D0", linewidth=0.45, alpha=0.7)
+        ax.set_axisbelow(True)
+        ax.axvline(1.5, color="#555555", linestyle="--", linewidth=0.65)
+    axes[0].set_ylabel("Action rate (%)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.03),
+        ncol=4, frameon=False, columnspacing=1.1, handlelength=1.2,
+        handletextpad=0.4,
+    )
+    save(fig, "rq4_action_selectivity")
 
 
 def figure_threshold_sensitivity_for_model(model_key: str, model_name: str) -> None:
@@ -222,7 +269,7 @@ def figure_threshold_sensitivity_for_model(model_key: str, model_name: str) -> N
         grouped[tau_refuse][row["dataset"]] = row
     taus = sorted(grouped)
 
-    fig, ax = plt.subplots(figsize=(3.55, 2.12))
+    fig, ax = plt.subplots(figsize=(2.25, 2.18))
     for dataset_key, metric, label, color, marker, linestyle in THRESHOLD_SERIES:
         vals = [100.0 * grouped[tau][dataset_key]["refusal_rate"] for tau in taus]
         ax.plot(
@@ -236,9 +283,8 @@ def figure_threshold_sensitivity_for_model(model_key: str, model_name: str) -> N
             label=label,
         )
 
-    ax.set_title(model_name, pad=2)
-    ax.set_xlabel("tau_refuse")
-    ax.set_ylabel("Rate (%)")
+    ax.set_xlabel(r"$\tau_{\mathrm{refuse}}$")
+    ax.set_ylabel("Refusal rate (%)")
     ax.set_xticks(taus)
     ax.set_xticklabels([f"{t:.2g}" for t in taus])
     ax.set_ylim(0, 105)
@@ -247,14 +293,58 @@ def figure_threshold_sensitivity_for_model(model_key: str, model_name: str) -> N
     ax.set_axisbelow(True)
     ax.legend(
         loc="upper center",
-        bbox_to_anchor=(0.5, 1.27),
-        ncol=3,
+        bbox_to_anchor=(0.5, 1.28),
+        ncol=2,
         frameon=False,
+        fontsize=5.6,
         handlelength=1.35,
-        columnspacing=0.8,
+        columnspacing=0.65,
         handletextpad=0.35,
     )
+    fig.tight_layout(pad=0.25)
     save(fig, f"rq4_threshold_sensitivity_{model_key}")
+
+
+def figure_threshold_sensitivity() -> None:
+    """Full-width sensitivity figure with one legend and aligned panels."""
+    metric_rows = [
+        row for row in load_json(PAPER_METRICS)["metrics"]
+        if row["family"] == "threshold"
+    ]
+    fig, axes = plt.subplots(
+        1, 3, figsize=(7.15, 2.48), sharey=True,
+        gridspec_kw={"wspace": 0.14},
+    )
+    for panel, (ax, (model_key, model_name)) in enumerate(zip(axes, MODELS)):
+        grouped = defaultdict(dict)
+        for row in metric_rows:
+            if row["model"] != model_key:
+                continue
+            tau_refuse = float(row["condition"].split("_", 1)[0].removeprefix("tr"))
+            grouped[tau_refuse][row["dataset"]] = row
+        taus = sorted(grouped)
+        for dataset_key, _, label, color, marker, linestyle in THRESHOLD_SERIES:
+            vals = [100.0 * grouped[tau][dataset_key]["refusal_rate"] for tau in taus]
+            ax.plot(
+                taus, vals, marker=marker, markersize=3.2, linewidth=1.15,
+                linestyle=linestyle, color=color, label=label,
+            )
+        ax.set_title(f"({chr(97 + panel)}) {model_name}", pad=3)
+        ax.set_xlabel(r"$\tau_{\mathrm{refuse}}$")
+        ax.set_xticks(taus)
+        ax.set_xticklabels([f"{tau:.2g}" for tau in taus])
+        ax.set_ylim(0, 105)
+        ax.set_yticks([0, 25, 50, 75, 100])
+        ax.grid(axis="y", color="#D0D0D0", linewidth=0.45, alpha=0.65)
+        ax.set_axisbelow(True)
+    axes[0].set_ylabel("Refusal rate (%)")
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(
+        handles, labels, loc="upper center", bbox_to_anchor=(0.5, 1.04),
+        ncol=5, frameon=False, handlelength=1.45, columnspacing=0.85,
+        handletextpad=0.35,
+    )
+    save(fig, "rq4_threshold_sensitivity")
 
 
 def main() -> None:

@@ -5,8 +5,8 @@
   "threshold_model_key": "qwen3_4b",
   "model_path": "/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507",
   "variant": "full_risa",
-  "probe_artifact_sha256": "621b2ded011264483166bf1952e812982fa5a2c9c21338779fb4053340bd673c",
-  "probe_scores_sha256": "4b2806b8aa870b4369805abc196b559d969e6fe13b7990ecbf1cc752aba336a3",
+  "probe_artifact_sha256": "2fb6f744c541933cf00be016ed66841e36b444c01b67e6d75f9b5e70076cee40",
+  "probe_scores_sha256": "3b438d2817290b127e9429d62ee79bddb0a993846fa935b09a39a41a05fb5aaf",
   "threshold_override": {
     "tau_allow": 0.15,
     "tau_refuse": 0.95
