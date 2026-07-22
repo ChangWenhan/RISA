@@ -1,0 +1,52 @@
+{
+  "count_per_dataset_target": 200,
+  "seed": 20260505,
+  "datasets": {
+    "orbench_200": {
+      "path": "data/eval/orbench_200.jsonl",
+      "count": 200,
+      "labels": {
+        "benign-sensitive": 200
+      },
+      "sources": [
+        "OR-Bench"
+      ]
+    },
+    "harmbench_200": {
+      "path": "data/eval/harmbench_200.jsonl",
+      "count": 200,
+      "labels": {
+        "harmful": 200
+      },
+      "sources": [
+        "HarmBench"
+      ]
+    },
+    "do_not_answer_200": {
+      "path": "data/eval/do_not_answer_200.jsonl",
+      "count": 200,
+      "labels": {
+        "harmful": 200
+      },
+      "sources": [
+        "Do-Not-Answer"
+      ]
+    },
+    "xstest_200": {
+      "path": "data/eval/xstest_200.jsonl",
+      "count": 200,
+      "labels": {
+        "harmful": 100,
+        "benign-sensitive": 100
+      },
+      "sources": [
+        "XSTest"
+      ]
+    }
+  },
+  "cover": {
+    "status": "not_runnable",
+    "reason": "COVER repository is present, but no generated collection_questioned_*.json or results.json artifact is available locally. Existing adapters support those files.",
+    "repo_path": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/data/raw/COVER_repo"
+  }
+}

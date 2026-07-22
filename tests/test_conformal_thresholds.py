@@ -77,7 +77,7 @@ def test_derivation_does_not_require_or_read_a_previous_threshold_artifact(tmp_p
     subprocess.run(
         [
             sys.executable,
-            str(ROOT / "scripts/paper/select_thresholds.py"),
+            str(ROOT / "scripts/select_thresholds.py"),
             "--thresholds", str(output),
             "--report-dir", str(tmp_path / "report"),
         ],

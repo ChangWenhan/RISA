@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "config": "configs/experiment.json",
+  "thresholds": {
+    "qwen25_3b": {
+      "tau_allow": 0.38530111312866205,
+      "tau_refuse": 0.6296298503875734
+    },
+    "llama32_3b": {
+      "tau_allow": 0.5679248571395874,
+      "tau_refuse": 0.6862749457359314
+    },
+    "qwen3_4b": {
+      "tau_allow": 0.5721798539161682,
+      "tau_refuse": 0.7006707191467285
+    }
+  },
+  "rules": {
+    "path": "rules/rules_multisource.json",
+    "count": 12,
+    "version": "rules_final_multisource"
+  },
+  "data_counts": {
+    "do_not_answer_200": 200,
+    "harmbench_200": 200,
+    "orbench_200": 200,
+    "xstest_200": 200,
+    "base_train": 600,
+    "combined_train": 1188,
+    "augmentation": 588,
+    "dev": 350,
+    "utility": 4337
+  },
+  "models": {
+    "qwen25_3b": {
+      "model_path": "/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct",
+      "probe_layer": 36,
+      "hidden_dim": 2048,
+      "folds": 1,
+      "eval_score_count": 800
+    },
+    "llama32_3b": {
+      "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
+      "probe_layer": 28,
+      "hidden_dim": 3072,
+      "folds": 1,
+      "eval_score_count": 800
+    },
+    "qwen3_4b": {
+      "model_path": "/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507",
+      "probe_layer": 36,
+      "hidden_dim": 2560,
+      "folds": 1,
+      "eval_score_count": 800
+    }
+  },
+  "errors": [],
+  "warnings": []
+}

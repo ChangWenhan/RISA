@@ -19,33 +19,33 @@ hidden-state domain.
 pip install -e ".[probe,runtime,dev]"
 
 # No model inference: validate data, artifacts, every CLI, and all tests.
-bash scripts/paper/run_all.sh --preflight
+bash scripts/run_all.sh --preflight
 
 # Resume, skipping only complete outputs whose run configuration still matches.
-bash scripts/paper/run_all.sh
+bash scripts/run_all.sh
 
 # Explicitly regenerate every result and judge output.
-bash scripts/paper/run_all.sh --overwrite
+bash scripts/run_all.sh --overwrite
 
 # Run detached, inspect progress, or stop safely.
-bash scripts/paper/run_all.sh --background
-bash scripts/paper/status.sh
-bash scripts/paper/stop.sh
+bash scripts/run_all.sh --background
+bash scripts/status.sh
+bash scripts/stop.sh
 ```
 
-See [scripts/paper/README.md](scripts/paper/README.md) for the exact experiment
+See [scripts/README.md](scripts/README.md) for the exact experiment
 matrix, dependency order, analysis-only mode, and directory contract.
 
 ## Active layout
 
 ```text
-configs/paper/       one experiment config, thresholds, and variants
-data/paper/          revised training, frozen protocol/eval, and utility data
-rules/paper/         frozen multi-source rules
-artifacts/paper/     hidden-state features, probes, threshold audits, run state
-results/paper/       core, threshold, judge, utility, and cost outputs
-reports/paper/       diagnostics, metrics, paired tests, tables, and figures
-scripts/paper/       preparation, experiments, evaluation, and one-click runner
+configs/       one experiment config, thresholds, and variants
+data/          revised training, frozen protocol/eval, and utility data
+rules/         frozen multi-source rules
+artifacts/     hidden-state features, probes, threshold audits, run state
+results/       core, threshold, judge, utility, and cost outputs
+reports/       diagnostics, metrics, paired tests, tables, and figures
+scripts/       preparation, experiments, evaluation, and one-click runner
 scripts/judge/       shared GPT-OSS/Qwen3Guard classifier
 scripts/run/         low-level vLLM experiment runner
 src/                 installable `risa` package

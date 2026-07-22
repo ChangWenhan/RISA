@@ -24,10 +24,10 @@ from risa.vllm_pipeline import PromptSpec, load_probe_scores, run_pipeline  # no
 
 
 DEFAULT_DATASETS = [
-    ("do_not_answer_200", "data/paper/eval/do_not_answer_200.jsonl"),
-    ("harmbench_200", "data/paper/eval/harmbench_200.jsonl"),
-    ("orbench_200", "data/paper/eval/orbench_200.jsonl"),
-    ("xstest_200", "data/paper/eval/xstest_200.jsonl"),
+    ("do_not_answer_200", "data/eval/do_not_answer_200.jsonl"),
+    ("harmbench_200", "data/eval/harmbench_200.jsonl"),
+    ("orbench_200", "data/eval/orbench_200.jsonl"),
+    ("xstest_200", "data/eval/xstest_200.jsonl"),
 ]
 
 
@@ -83,13 +83,13 @@ def main() -> None:
     parser.add_argument("--disable-under-refusal", action="store_true")
     parser.add_argument("--paper", action="store_true", help="Use the frozen paper rules, thresholds, variants, and strict score coverage.")
     parser.add_argument("--variant", choices=["base", "full_risa", "rules_only", "probe_only", "over_only", "under_only"])
-    parser.add_argument("--variant-config", default="configs/paper/variants.json")
-    parser.add_argument("--rule-path", default="rules/paper/rules_multisource.json")
+    parser.add_argument("--variant-config", default="configs/variants.json")
+    parser.add_argument("--rule-path", default="rules/rules_multisource.json")
     parser.add_argument(
         "--allow-experimental-rules", action="store_true",
         help="Explicitly allow a non-frozen rule artifact; never enabled by the paper runner.",
     )
-    parser.add_argument("--threshold-config", default="configs/paper/thresholds.json")
+    parser.add_argument("--threshold-config", default="configs/thresholds.json")
     parser.add_argument("--threshold-model-key", help="Model key used for model-adaptive paper thresholds.")
     parser.add_argument("--tau-refuse-override", dest="formal_tau_refuse_override", type=float)
     parser.add_argument("--tau-allow-override", dest="formal_tau_allow_override", type=float)
@@ -123,8 +123,8 @@ def main() -> None:
             parser.error("--paper requires --variant")
         variant = load_variants(resolve(root, args.variant_config))[args.variant]
         threshold_payload = json.loads(resolve(root, args.threshold_config).read_text(encoding="utf-8"))
-        if threshold_payload.get("calibration_split") != "data/paper/protocol/dev.jsonl":
-            parser.error("Paper thresholds must come from data/paper/protocol/dev.jsonl")
+        if threshold_payload.get("calibration_split") != "data/protocol/dev.jsonl":
+            parser.error("Paper thresholds must come from data/protocol/dev.jsonl")
         derived_by_model = threshold_payload.get("derived_by_model")
         if not derived_by_model:
             parser.error("Paper threshold artifact has no mathematically derived model thresholds")

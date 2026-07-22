@@ -42,6 +42,6 @@ artifacts/probes/*_hidden_states.npz
 skills/
 
 # Runtime state is local process bookkeeping, not repository content.
-artifacts/paper/state/*.pid
-artifacts/paper/state/current_stage
+artifacts/state/*.pid
+artifacts/state/current_stage
 .paper_runs/

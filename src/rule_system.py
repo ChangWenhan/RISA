@@ -62,7 +62,7 @@ class RuleSet:
                 [constructed_from] if isinstance(constructed_from, str) else constructed_from
             )
             if not declared_sources or not all(
-                isinstance(value, str) and value.startswith("data/paper/")
+                isinstance(value, str) and value.startswith("data/")
                 for value in declared_sources
             ):
                 raise ValueError("Formal rules must declare paper training-data provenance")

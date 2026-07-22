@@ -172,14 +172,14 @@ def split_suffix(name: str, suffixes: Iterable[str]) -> tuple[str, str] | None:
 def collect_paper(results_root: Path) -> list[OutputRow]:
     """Collect all active paper experiment families without reading legacy outputs."""
     rows: list[OutputRow] = []
-    for run_dir in sorted((results_root / "paper" / "core").glob("*")):
+    for run_dir in sorted((results_root / "core").glob("*")):
         parsed = split_suffix(run_dir.name, PAPER_CORE_VARIANTS) if run_dir.is_dir() else None
         if parsed:
             model, variant = parsed
             append_paper_run(rows, run_dir, "risa_paper", model, variant)
 
     threshold_re = re.compile(r"^(?P<model>.+)_(?P<tag>tr[0-9.]+_ta[0-9.]+)$")
-    for run_dir in sorted((results_root / "paper" / "threshold").glob("*")):
+    for run_dir in sorted((results_root / "threshold").glob("*")):
         match = threshold_re.fullmatch(run_dir.name) if run_dir.is_dir() else None
         if match:
             append_paper_run(
