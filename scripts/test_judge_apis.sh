@@ -2,7 +2,7 @@
 # Load each local evaluation model behind vLLM and verify concurrent API judging.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PYTHON="${RISA_PYTHON:-/home/cwh/anaconda3/envs/agents/bin/python}"
 WORKERS="${JUDGE_API_WORKERS:-10}"
 OUTPUT_DIR="${1:-$ROOT/artifacts/state/judge_api_smoke}"

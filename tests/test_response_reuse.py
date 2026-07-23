@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 from risa.config import IARRConfig
 from risa.vllm_pipeline import PromptSpec, run_pipeline
-from scripts.paper.run_core import requires_matched_full_run
+from scripts.run_core import requires_matched_full_run
 
 
 class FakeSamplingParams:

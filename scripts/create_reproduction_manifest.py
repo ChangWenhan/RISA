@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 BASELINE_ROOTS = {
     "adacd": ROOT.parent / "AdaCD/results",
     "overkill_selfcd": ROOT.parent / "OverKill/results/overkill_selfcd_256",

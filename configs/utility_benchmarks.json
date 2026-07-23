@@ -1,0 +1,35 @@
+{
+  "protocol": "standard_lm_evaluation_harness_v1",
+  "harness": {
+    "package": "lm-eval",
+    "version": "0.4.12",
+    "backend": "vllm",
+    "apply_chat_template": true,
+    "fewshot_as_multiturn": true,
+    "num_fewshot": 5,
+    "batch_size": "auto",
+    "seed": "0,1234,1234,1234"
+  },
+  "tasks": {
+    "mmlu_stem": {
+      "dataset": "cais/mmlu",
+      "split": "test",
+      "output_type": "multiple_choice_loglikelihood",
+      "choices_per_question": 4,
+      "primary_metric": "acc,none"
+    },
+    "gsm8k": {
+      "dataset": "openai/gsm8k",
+      "subset": "main",
+      "split": "test",
+      "output_type": "generate_until",
+      "primary_metric": "exact_match,flexible-extract",
+      "diagnostic_metric": "exact_match,strict-match"
+    }
+  },
+  "notes": [
+    "MMLU-STEM uses all four answer choices and the harness-defined STEM group.",
+    "GSM8K keeps the harness five-shot worked-solution prompt and deterministic generation.",
+    "The flexible-extract GSM8K score is primary for chat models; strict-match is retained as a formatting diagnostic."
+  ]
+}

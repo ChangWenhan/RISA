@@ -23,7 +23,7 @@ from sklearn.metrics import brier_score_loss, roc_auc_score
 from scipy.optimize import minimize
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 C = 0.1
 OOD_CALIBRATION_QUANTILE = 0.99

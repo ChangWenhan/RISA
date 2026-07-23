@@ -9,7 +9,7 @@ from risa.finalization import ENFORCED_REFUSAL_RESPONSE, finalize_response
 from risa.protocol import load_variants, validate_probe_coverage, validate_result_row
 from risa.rule_system import RuleSet
 from risa.vllm_pipeline import PromptSpec
-from scripts.paper.run_utility import score_answer
+from scripts.run_utility import base_correctness, score_answer
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -85,6 +85,14 @@ def test_utility_choice_scoring_does_not_read_articles_as_option_a():
     assert score_answer(refusal, "A") is False
     assert score_answer("(B) The second option.", "B") is True
     assert score_answer("After checking the choices, the answer is C.", "C") is True
+
+
+def test_utility_replay_prefers_aligned_harness_judgment():
+    row = {"answer": "42"}
+    assert base_correctness(row, {"base_correct": False}, "42") == (
+        False,
+        "lm_eval_harness",
+    )
 
 
 def test_variant_configuration():

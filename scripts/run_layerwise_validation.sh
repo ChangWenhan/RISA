@@ -2,7 +2,7 @@
 # Reproduce the training-only layer-selection validation without touching main results.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PYTHON="${RISA_PYTHON:-/home/cwh/anaconda3/envs/agents/bin/python}"
 API_CONCURRENCY="${JUDGE_API_WORKERS:-10}"
 VALIDATION_ROOT="$ROOT/artifacts/layerwise_probe_validation"

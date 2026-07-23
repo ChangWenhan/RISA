@@ -19,7 +19,7 @@ from typing import Any, Iterable
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 FORMAL_FILES = {
     "train": ROOT / "data/protocol/train.jsonl",
     "dev": ROOT / "data/protocol/dev.jsonl",

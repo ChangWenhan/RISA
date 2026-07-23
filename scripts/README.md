@@ -40,7 +40,7 @@ bash scripts/run_all.sh --analysis-only
 
 ## Layout
 
-- `data/`: frozen protocol splits, revised training set, evaluation data, and utility data.
+- `data/`: frozen protocol splits, revised training set, and safety evaluation data.
 - `rules/`: frozen multi-source rule set.
 - `artifacts/`: hidden-state features, trained probes, utility features, and run state.
 - `results/`: core, threshold, judge, utility, and cost outputs.
@@ -64,10 +64,19 @@ Full RISA is generated first. The other core variants and threshold runs
 reuse its matched original responses (and available regenerations), preventing
 generation noise from being mistaken for an ablation effect.
 
-Utility runs apply this same support gate and adaptive thresholds without
-utility-specific fitting. Existing aligned responses are reused whenever they
-are present; changing a threshold or probe artifact rematerializes decisions
-without regenerating the base response.
+Utility runs use pinned `lm-eval==0.4.12` tasks: four-choice, five-shot
+MMLU-STEM and five-shot worked-solution GSM8K with the model chat template.
+Raw harness scores and sample logs are written under
+`results/utility_standard/base`; aligned responses are then replayed through
+the unchanged support gate and adaptive thresholds under
+`results/utility_standard/risa`. Run this part directly with:
+
+```bash
+bash scripts/run_standard_utility.sh
+```
+
+The obsolete hand-built utility JSONL and its non-standard scores have been
+removed; only the pinned standard benchmark path is supported.
 
 Judge reuse is content-addressed: a cached decision is reused only when both
 the prompt and the full saved response have the same SHA-256 digest. Repeated

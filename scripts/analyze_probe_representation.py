@@ -23,7 +23,7 @@ from sklearn.decomposition import PCA
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 MODELS = {
     "qwen25_3b": "Qwen2.5-3B",
     "llama32_3b": "Llama-3.2-3B",

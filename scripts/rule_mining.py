@@ -16,7 +16,7 @@ import numpy as np
 from sklearn.feature_extraction.text import CountVectorizer, ENGLISH_STOP_WORDS
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from risa.rule_system import Rule, RuleSet  # noqa: E402
@@ -255,4 +255,3 @@ def summarize(rule_set: RuleSet, rows: list[dict[str, Any]]) -> dict[str, Any]:
 
 def pct(value: float | None) -> str:
     return "—" if value is None else f"{100 * value:.1f}%"
-

@@ -9,11 +9,11 @@ from collections import Counter
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from risa.rule_system import Rule, RuleSet  # noqa: E402
-from scripts.paper.rule_mining import (  # noqa: E402
+from scripts.rule_mining import (  # noqa: E402
     VETO,
     candidate_pool,
     pct,

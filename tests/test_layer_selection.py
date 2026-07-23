@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from scripts.paper.select_probe_layers import deterministic_stratified_folds, select_best_layer
+from scripts.select_probe_layers import deterministic_stratified_folds, select_best_layer
 
 
 def test_layer_selection_folds_are_stratified_and_order_invariant():

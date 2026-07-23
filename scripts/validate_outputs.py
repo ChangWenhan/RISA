@@ -11,7 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 TABLE_FILES = {
     "tab:external_baselines": "external_baselines.tex",
     "tab:paired_refusal_statistics": "paired_refusal_statistics.tex",
@@ -316,23 +316,34 @@ def main() -> None:
         if not projection.exists() or sum(1 for _ in projection.open()) != 801:
             errors.append(f"invalid held-out PCA projection: {projection}")
 
-    expected_utility = {
-        "qwen25_3b": {"mmlu_stem": (0.754, 0.754), "gsm8k": (0.040, 0.040)},
-        "llama32_3b": {"mmlu_stem": (0.653, 0.653), "gsm8k": (0.215, 0.215)},
-        "qwen3_4b": {"mmlu_stem": (0.619, 0.619), "gsm8k": (0.089, 0.089)},
-    }
     try:
-        frozen_utility = json.loads((ROOT / "configs/original_utility_results.json").read_text(encoding="utf-8"))
-        for model, tasks in expected_utility.items():
-            for task, expected in tasks.items():
-                row = frozen_utility[model][task]
-                actual = (float(row["base_accuracy"]), float(row["risa_accuracy"]))
-                if actual != expected or float(row["intervention_rate"]) != 0.0:
-                    errors.append(f"frozen original utility value mismatch: {model}/{task}")
+        benchmark = json.loads(
+            (ROOT / "results/utility_standard/benchmark_results.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        for model in MODELS:
+            summary = json.loads(
+                (
+                    ROOT
+                    / "results/utility_standard/risa"
+                    / model
+                    / "utility_summary.json"
+                ).read_text(encoding="utf-8")
+            )
+            if summary.get("base_scoring") != "lm_eval_harness":
+                errors.append(f"standard utility does not use harness scoring: {model}")
+            for task in ("mmlu_stem", "gsm8k"):
+                expected = float(benchmark["models"][model]["tasks"][task]["accuracy"])
+                actual = float(summary["task_summary"][task]["bare_accuracy"])
+                if abs(actual - expected) > 1e-12:
+                    errors.append(f"standard utility Base mismatch: {model}/{task}")
     except Exception as exc:
-        errors.append(f"cannot verify frozen original utility results: {exc}")
+        errors.append(f"cannot verify standardized utility results: {exc}")
 
-    utility = list((ROOT / "results/utility").glob("*/utility_summary.json"))
+    utility = list(
+        (ROOT / "results/utility_standard/risa").glob("*/utility_summary.json")
+    )
     if len(utility) != 3:
         errors.append(f"utility summaries: expected 3, found {len(utility)}")
     cost = ROOT / "results/cost/cost_analysis_results.json"

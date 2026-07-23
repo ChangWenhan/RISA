@@ -7,8 +7,8 @@ from pathlib import Path
 
 import numpy as np
 
-from scripts.paper.select_thresholds import conformal_tail_threshold, singleton_conformal_controller
-from scripts.paper.train_probe import stratified_dev_partition
+from scripts.select_thresholds import conformal_tail_threshold, singleton_conformal_controller
+from scripts.train_probe import stratified_dev_partition
 
 
 ROOT = Path(__file__).resolve().parents[1]

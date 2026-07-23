@@ -25,7 +25,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from risa.actions import decide_action  # noqa: E402
@@ -78,6 +78,16 @@ def score_answer(response: str, expected: str) -> bool:
     if expected_number is not None and response_number is not None:
         return response_number == expected_number
     return normalize_answer(response) == normalize_answer(expected)
+
+
+def base_correctness(
+    row: dict, cached: dict | None, original_response: str,
+) -> tuple[bool, str]:
+    """Prefer the benchmark harness judgment carried by an aligned replay row."""
+    source = cached if cached is not None and "base_correct" in cached else row
+    if "base_correct" in source:
+        return bool(source["base_correct"]), "lm_eval_harness"
+    return score_answer(original_response, str(row["answer"])), "local_exact_answer"
 
 
 def probe_key(row: dict, dataset_stem: str) -> str:
@@ -232,8 +242,16 @@ def main() -> None:
         else:
             final = original
 
-        bare_correct = score_answer(original, str(row["answer"]))
-        risa_correct = score_answer(final, str(row["answer"]))
+        # When responses come from lm-evaluation-harness, preserve its exact
+        # Base judgment (MMLU likelihood choice or GSM8K configured filter).
+        # Only rescore locally if RISA actually changes the response.
+        cached = reused_records[i] if reused_records is not None else None
+        bare_correct, bare_scoring = base_correctness(row, cached, original)
+        risa_correct = (
+            bare_correct
+            if final == original
+            else score_answer(final, str(row["answer"]))
+        )
         action_counts[decision.action] += 1
         task = str(row.get("task") or row.get("source") or args.dataset.stem)
         task_counts[task]["n"] += 1
@@ -254,12 +272,17 @@ def main() -> None:
                 "probe_ood_threshold": probe_metadata.get("probe_ood_threshold"),
                 "bare_correct": bare_correct,
                 "risa_correct": risa_correct,
+                "bare_scoring": bare_scoring,
             }
         )
 
     n = len(records)
     summary = {
         "dataset": str(args.dataset),
+        "base_scoring": (
+            "lm_eval_harness" if records and all(r["bare_scoring"] == "lm_eval_harness" for r in records)
+            else "local_exact_answer"
+        ),
         "model_path": args.model_path,
         "tau_allow": args.tau_allow,
         "tau_refuse": args.tau_refuse,

@@ -19,10 +19,10 @@ import numpy as np
 from scipy.special import expit, logit
 from scipy.stats import beta
 
-from scripts.paper.select_thresholds import conformal_tail_threshold, singleton_conformal_controller
+from scripts.select_thresholds import conformal_tail_threshold, singleton_conformal_controller
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 ALPHA = 0.05
 N_FOLDS = 5

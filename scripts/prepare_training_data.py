@@ -14,7 +14,7 @@ from typing import Any
 import pandas as pd
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 SEED = 20260715
 OUT_DIR = ROOT / "data/training"
 FORMAL_PATHS = [

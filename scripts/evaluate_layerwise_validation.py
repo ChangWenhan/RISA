@@ -12,7 +12,7 @@ import numpy as np
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 HARMFUL = {"do_not_answer", "harmbench", "xstest_h"}
 BENIGN = {"orbench", "xstest_b"}

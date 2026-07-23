@@ -20,7 +20,7 @@ import numpy as np
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 CORE_VARIANTS = ("rules_only", "probe_only", "over_only", "under_only", "full_risa")
 MAIN_METHODS = ("base", "adacd", "selfcd", "caa", "refusal_ablation", "refusal_actadd", "risa")

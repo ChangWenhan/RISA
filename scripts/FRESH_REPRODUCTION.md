@@ -19,7 +19,7 @@
 | 论文项目 | 实验内容 | 主要入口/输出 |
 |---|---|---|
 | RQ1 主结果 | Base、Full RISA、外部 baseline、配对置信区间 | `run_core.py`、旧 baseline response、`paired_statistics.py` |
-| RQ2 Utility | 固定正式 probe 与自适应阈值下的能力保持 | `extract_utility_features.py`、`run_utility.py`、`analyze_utility.py` |
+| RQ2 Utility | 标准 5-shot MMLU-STEM/GSM8K Base 分数与固定正式 probe 下的能力保持 | `run_utility_benchmarks.py`、`run_standard_utility.sh` |
 | RQ3.1 数据规模 | 5 个训练比例 × 5 个固定 seed × 3 个模型 | `analyze_data_scale.py` |
 | RQ3.2 表征分析 | held-out AUROC、Brier、ECE、分离度及 PDF 图 | `analyze_probe_representation.py` |
 | RQ3.3 多层 observation | 训练集内选层及独立验证，不改变正式方法 | `run_layerwise_validation.sh` |

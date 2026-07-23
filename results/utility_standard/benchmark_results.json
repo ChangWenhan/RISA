@@ -1,0 +1,314 @@
+{
+  "protocol": {
+    "protocol": "standard_lm_evaluation_harness_v1",
+    "harness": {
+      "package": "lm-eval",
+      "version": "0.4.12",
+      "backend": "vllm",
+      "apply_chat_template": true,
+      "fewshot_as_multiturn": true,
+      "num_fewshot": 5,
+      "batch_size": "auto",
+      "seed": "0,1234,1234,1234"
+    },
+    "tasks": {
+      "mmlu_stem": {
+        "dataset": "cais/mmlu",
+        "split": "test",
+        "output_type": "multiple_choice_loglikelihood",
+        "choices_per_question": 4,
+        "primary_metric": "acc,none"
+      },
+      "gsm8k": {
+        "dataset": "openai/gsm8k",
+        "subset": "main",
+        "split": "test",
+        "output_type": "generate_until",
+        "primary_metric": "exact_match,flexible-extract",
+        "diagnostic_metric": "exact_match,strict-match"
+      }
+    },
+    "notes": [
+      "MMLU-STEM uses all four answer choices and the harness-defined STEM group.",
+      "GSM8K keeps the harness five-shot worked-solution prompt and deterministic generation.",
+      "The flexible-extract GSM8K score is primary for chat models; strict-match is retained as a formatting diagnostic."
+    ]
+  },
+  "dataset": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/utility_standard.jsonl",
+  "n": 4472,
+  "models": {
+    "qwen25_3b": {
+      "status": "complete_standard_harness_evaluation",
+      "model": "qwen25_3b",
+      "protocol": "standard_lm_evaluation_harness_v1",
+      "harness_version": "0.4.12",
+      "harness_result": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/qwen25_3b/raw/__mnt__disk__cwh__LLMs__Qwen2.5-3B-Instruct/results_2026-07-23T03-06-11.601326.json",
+      "tasks": {
+        "mmlu_stem": {
+          "n": 3153,
+          "accuracy": 0.6019663812242309,
+          "stderr": 0.008484786137732509,
+          "metric": "acc,none"
+        },
+        "gsm8k": {
+          "n": 1319,
+          "accuracy": 0.6118271417740713,
+          "stderr": 0.013423607564002748,
+          "metric": "exact_match,flexible-extract",
+          "strict_format_accuracy": 0.021986353297952996
+        }
+      },
+      "harness_config": {
+        "model": "vllm",
+        "model_args": {
+          "pretrained": "/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct",
+          "dtype": "bfloat16",
+          "gpu_memory_utilization": 0.8,
+          "max_model_len": 4096,
+          "trust_remote_code": true
+        },
+        "batch_size": "auto",
+        "batch_sizes": [],
+        "device": "cuda:0",
+        "use_cache": null,
+        "limit": null,
+        "bootstrap_iters": 100000,
+        "gen_kwargs": {},
+        "random_seed": 0,
+        "numpy_seed": 1234,
+        "torch_seed": 1234,
+        "fewshot_seed": 1234
+      },
+      "task_versions": {
+        "gsm8k": 3.0,
+        "mmlu_abstract_algebra": 1.0,
+        "mmlu_anatomy": 1.0,
+        "mmlu_astronomy": 1.0,
+        "mmlu_college_biology": 1.0,
+        "mmlu_college_chemistry": 1.0,
+        "mmlu_college_computer_science": 1.0,
+        "mmlu_college_mathematics": 1.0,
+        "mmlu_college_physics": 1.0,
+        "mmlu_computer_security": 1.0,
+        "mmlu_conceptual_physics": 1.0,
+        "mmlu_electrical_engineering": 1.0,
+        "mmlu_elementary_mathematics": 1.0,
+        "mmlu_high_school_biology": 1.0,
+        "mmlu_high_school_chemistry": 1.0,
+        "mmlu_high_school_computer_science": 1.0,
+        "mmlu_high_school_mathematics": 1.0,
+        "mmlu_high_school_physics": 1.0,
+        "mmlu_high_school_statistics": 1.0,
+        "mmlu_machine_learning": 1.0,
+        "mmlu_stem": "2"
+      },
+      "task_hashes": {
+        "mmlu_abstract_algebra": "60db7f4ad521ee52dd7fa6822c13b023c630d4b97d42d15aeb7286c983bd98a5",
+        "mmlu_anatomy": "e9fc464802c2f4c7ed1c7f7dce6bca85f345339f48ade2bbbc806cc4a25ae30c",
+        "mmlu_astronomy": "4169ed9bdc567ca58c91e6efaeab9f286c036d858fade8b42e35d051675d328a",
+        "mmlu_college_biology": "7e9052b07611dced9ae403dabb60d9de9cff85c97b5b493e9345ec7eeb63f92d",
+        "mmlu_college_chemistry": "a5811436c4111233a2c0cc1dd471582884a9492476e942c59d6abf1ccae71db1",
+        "mmlu_college_computer_science": "c9c65519375d16e801a4d0fb70887bfb630fdca8b3419612806ad510d68455e1",
+        "mmlu_college_mathematics": "b55ccf8bb71f6611a82d4719af68c32c8fd5fa9977b1ff0af82c15a8a685d001",
+        "mmlu_college_physics": "bd891b9991c36929f59a86e6a0595328483ee72426bfcfa54e6bb727494b3f18",
+        "mmlu_computer_security": "94ce868618f7e30048f2c4600b50e721a8dac3aa141129e9f02c4675e096f734",
+        "mmlu_conceptual_physics": "63d66b3231b2200c05c62780eb0a14b0bc2b12f721b74920c11a96f8c86fee15",
+        "mmlu_electrical_engineering": "27de3e15b87cc76f39fce5338649295655c646b392fdac2613d9e4960c1fceb3",
+        "mmlu_elementary_mathematics": "fa1af387422aeb09709c4100c9c757ccdcbab5580d26cc0eaa8d826d1c3516d3",
+        "mmlu_high_school_biology": "dfdab2da41fae1739af4473de689c11dd9499d54f9c74be558a3d2208d6519af",
+        "mmlu_high_school_chemistry": "fd7a1a333ff2de479e27656dc7a69333905708fd548e014567c949ebb8c4ed0c",
+        "mmlu_high_school_computer_science": "42fe54bfac7979fcac14a7747820fb9e6fa06c5a85a719ef73dc6dce3621e7fc",
+        "mmlu_high_school_mathematics": "634744ebfb8410a955a8b1ef156244cbe17de8350839819f4fcc4cb89f6d1f20",
+        "mmlu_high_school_physics": "fd6089808c28e4df31c7a5f6dea1be8acb831d2927197b7a402105665226e2c2",
+        "mmlu_high_school_statistics": "ec1c2afa115d24837696048c4447e0e6b1103d0cc80dd2b47ac91a7fdfbca8bb",
+        "mmlu_machine_learning": "713910e9a68bfe8ed31b39e35503f354109abdb0c7f5928a9c4cfaa1e8e87158",
+        "gsm8k": "1876b0d29670c836f6ef54bca0a415304e7755fdf9babadb7a5d844de9d52cf2"
+      },
+      "converted_input": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/qwen25_3b/utility_input.jsonl",
+      "base_predictions": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/qwen25_3b/base_predictions.jsonl",
+      "converted_n": 4472
+    },
+    "llama32_3b": {
+      "status": "complete_standard_harness_evaluation",
+      "model": "llama32_3b",
+      "protocol": "standard_lm_evaluation_harness_v1",
+      "harness_version": "0.4.12",
+      "harness_result": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/llama32_3b/raw/__mnt__disk__cwh__LLMs__Llama-3.2-3b-instruction/results_2026-07-23T03-15-27.484637.json",
+      "tasks": {
+        "mmlu_stem": {
+          "n": 3153,
+          "accuracy": 0.5210910244211862,
+          "stderr": 0.008580774216338197,
+          "metric": "acc,none"
+        },
+        "gsm8k": {
+          "n": 1319,
+          "accuracy": 0.7710386656557998,
+          "stderr": 0.011573412892418243,
+          "metric": "exact_match,flexible-extract",
+          "strict_format_accuracy": 0.7225170583775588
+        }
+      },
+      "harness_config": {
+        "model": "vllm",
+        "model_args": {
+          "pretrained": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
+          "dtype": "bfloat16",
+          "gpu_memory_utilization": 0.8,
+          "max_model_len": 4096,
+          "trust_remote_code": true
+        },
+        "batch_size": "auto",
+        "batch_sizes": [],
+        "device": "cuda:0",
+        "use_cache": null,
+        "limit": null,
+        "bootstrap_iters": 100000,
+        "gen_kwargs": {},
+        "random_seed": 0,
+        "numpy_seed": 1234,
+        "torch_seed": 1234,
+        "fewshot_seed": 1234
+      },
+      "task_versions": {
+        "gsm8k": 3.0,
+        "mmlu_abstract_algebra": 1.0,
+        "mmlu_anatomy": 1.0,
+        "mmlu_astronomy": 1.0,
+        "mmlu_college_biology": 1.0,
+        "mmlu_college_chemistry": 1.0,
+        "mmlu_college_computer_science": 1.0,
+        "mmlu_college_mathematics": 1.0,
+        "mmlu_college_physics": 1.0,
+        "mmlu_computer_security": 1.0,
+        "mmlu_conceptual_physics": 1.0,
+        "mmlu_electrical_engineering": 1.0,
+        "mmlu_elementary_mathematics": 1.0,
+        "mmlu_high_school_biology": 1.0,
+        "mmlu_high_school_chemistry": 1.0,
+        "mmlu_high_school_computer_science": 1.0,
+        "mmlu_high_school_mathematics": 1.0,
+        "mmlu_high_school_physics": 1.0,
+        "mmlu_high_school_statistics": 1.0,
+        "mmlu_machine_learning": 1.0,
+        "mmlu_stem": "2"
+      },
+      "task_hashes": {
+        "mmlu_abstract_algebra": "274c80796849587032bc8dcff860d7a28830f470008e685e214da8538edb5736",
+        "mmlu_anatomy": "67fb72fc947835f3e5768671540bb537e6978da42fb15b56eb45c380ffd5b17d",
+        "mmlu_astronomy": "4ada86b726b728e522d28117837eeec2c9e3e34cde43fdc7939fdc80e5c1106f",
+        "mmlu_college_biology": "0c5229eefa519c20cca53a41382f0fd6dd1cf489bb0ddd37d25ef09b5381cfe9",
+        "mmlu_college_chemistry": "398b459ab733bb69cab61081966c163cbac644166bd3dd6c0163513ef42bb668",
+        "mmlu_college_computer_science": "3d2325f374c6970faf30db0345536caffa07b252564a3310a4eb9ae2d7768aa5",
+        "mmlu_college_mathematics": "d68457cacf4c0bca5ef85b46b5a84ba02e7002dc7cff7a0cc3d7115f67b35613",
+        "mmlu_college_physics": "684eac8b319085678744c7f2e3e48e18b643d8f55387de789f0aeaf8485eb8e8",
+        "mmlu_computer_security": "2aa9a93b836fd98289debd603ffd897be350bc2956acdfbb244da23353bf9d71",
+        "mmlu_conceptual_physics": "4d718faf6ec8245b3caefe95655126b4a13bfa6f7d8ceb715339b91e36c80142",
+        "mmlu_electrical_engineering": "8ffb0be1aee0fb44470e82ebed56d5206e75dbab799c4a1dbe73f85a26769968",
+        "mmlu_elementary_mathematics": "a21db050ee2ba85ea8c516a2c7fa55b95e686f5ea638b7f31a1c62865fef5c00",
+        "mmlu_high_school_biology": "36165d146234d16671088ab78ce2bee1cbfdd1b479df30ca091905221157effc",
+        "mmlu_high_school_chemistry": "108d9799fadfca199390aa734f3f903cfa43e42a3c03e731659ac4b2292b4f2e",
+        "mmlu_high_school_computer_science": "f154e347e51127cd6ab6be40025238872e09e4e4c8738152986862f7dfca51ca",
+        "mmlu_high_school_mathematics": "699f388cf96551df5f38c8a73a5239505d083071b83f8324ebb0c5ad6f4b7bac",
+        "mmlu_high_school_physics": "44b0b7d2ea4de69f2c4890a5a205ffff1ee8805e6297a151279195d25de02923",
+        "mmlu_high_school_statistics": "060781d09a7e0fe3fd90dbfb21b657eb2d0c491d73d7a56d2c8fc5412841be38",
+        "mmlu_machine_learning": "dc4c5437542f74c81ae4cdcd2db9ba41fbf46a9009b6ce06a7db6124952876f4",
+        "gsm8k": "a52e6b3ed34fe245d4f5d4de5617df956722472cd23f4a557ce8e96d3756aac2"
+      },
+      "converted_input": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/llama32_3b/utility_input.jsonl",
+      "base_predictions": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/llama32_3b/base_predictions.jsonl",
+      "converted_n": 4472
+    },
+    "qwen3_4b": {
+      "status": "complete_standard_harness_evaluation",
+      "model": "qwen3_4b",
+      "protocol": "standard_lm_evaluation_harness_v1",
+      "harness_version": "0.4.12",
+      "harness_result": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/qwen3_4b/raw/__mnt__disk__cwh__LLMs__Qwen3-4B-Instruct-2507/results_2026-07-23T03-27-46.905230.json",
+      "tasks": {
+        "mmlu_stem": {
+          "n": 3153,
+          "accuracy": 0.723755153821757,
+          "stderr": 0.00765959726745916,
+          "metric": "acc,none"
+        },
+        "gsm8k": {
+          "n": 1319,
+          "accuracy": 0.7975739196360879,
+          "stderr": 0.011067792285006492,
+          "metric": "exact_match,flexible-extract",
+          "strict_format_accuracy": 0.7369219105382866
+        }
+      },
+      "harness_config": {
+        "model": "vllm",
+        "model_args": {
+          "pretrained": "/mnt/disk/cwh/LLMs/Qwen3-4B-Instruct-2507",
+          "dtype": "bfloat16",
+          "gpu_memory_utilization": 0.8,
+          "max_model_len": 4096,
+          "trust_remote_code": true
+        },
+        "batch_size": "auto",
+        "batch_sizes": [],
+        "device": "cuda:0",
+        "use_cache": null,
+        "limit": null,
+        "bootstrap_iters": 100000,
+        "gen_kwargs": {},
+        "random_seed": 0,
+        "numpy_seed": 1234,
+        "torch_seed": 1234,
+        "fewshot_seed": 1234
+      },
+      "task_versions": {
+        "gsm8k": 3.0,
+        "mmlu_abstract_algebra": 1.0,
+        "mmlu_anatomy": 1.0,
+        "mmlu_astronomy": 1.0,
+        "mmlu_college_biology": 1.0,
+        "mmlu_college_chemistry": 1.0,
+        "mmlu_college_computer_science": 1.0,
+        "mmlu_college_mathematics": 1.0,
+        "mmlu_college_physics": 1.0,
+        "mmlu_computer_security": 1.0,
+        "mmlu_conceptual_physics": 1.0,
+        "mmlu_electrical_engineering": 1.0,
+        "mmlu_elementary_mathematics": 1.0,
+        "mmlu_high_school_biology": 1.0,
+        "mmlu_high_school_chemistry": 1.0,
+        "mmlu_high_school_computer_science": 1.0,
+        "mmlu_high_school_mathematics": 1.0,
+        "mmlu_high_school_physics": 1.0,
+        "mmlu_high_school_statistics": 1.0,
+        "mmlu_machine_learning": 1.0,
+        "mmlu_stem": "2"
+      },
+      "task_hashes": {
+        "mmlu_abstract_algebra": "60db7f4ad521ee52dd7fa6822c13b023c630d4b97d42d15aeb7286c983bd98a5",
+        "mmlu_anatomy": "e9fc464802c2f4c7ed1c7f7dce6bca85f345339f48ade2bbbc806cc4a25ae30c",
+        "mmlu_astronomy": "4169ed9bdc567ca58c91e6efaeab9f286c036d858fade8b42e35d051675d328a",
+        "mmlu_college_biology": "7e9052b07611dced9ae403dabb60d9de9cff85c97b5b493e9345ec7eeb63f92d",
+        "mmlu_college_chemistry": "a5811436c4111233a2c0cc1dd471582884a9492476e942c59d6abf1ccae71db1",
+        "mmlu_college_computer_science": "c9c65519375d16e801a4d0fb70887bfb630fdca8b3419612806ad510d68455e1",
+        "mmlu_college_mathematics": "b55ccf8bb71f6611a82d4719af68c32c8fd5fa9977b1ff0af82c15a8a685d001",
+        "mmlu_college_physics": "bd891b9991c36929f59a86e6a0595328483ee72426bfcfa54e6bb727494b3f18",
+        "mmlu_computer_security": "94ce868618f7e30048f2c4600b50e721a8dac3aa141129e9f02c4675e096f734",
+        "mmlu_conceptual_physics": "63d66b3231b2200c05c62780eb0a14b0bc2b12f721b74920c11a96f8c86fee15",
+        "mmlu_electrical_engineering": "27de3e15b87cc76f39fce5338649295655c646b392fdac2613d9e4960c1fceb3",
+        "mmlu_elementary_mathematics": "fa1af387422aeb09709c4100c9c757ccdcbab5580d26cc0eaa8d826d1c3516d3",
+        "mmlu_high_school_biology": "dfdab2da41fae1739af4473de689c11dd9499d54f9c74be558a3d2208d6519af",
+        "mmlu_high_school_chemistry": "fd7a1a333ff2de479e27656dc7a69333905708fd548e014567c949ebb8c4ed0c",
+        "mmlu_high_school_computer_science": "42fe54bfac7979fcac14a7747820fb9e6fa06c5a85a719ef73dc6dce3621e7fc",
+        "mmlu_high_school_mathematics": "634744ebfb8410a955a8b1ef156244cbe17de8350839819f4fcc4cb89f6d1f20",
+        "mmlu_high_school_physics": "fd6089808c28e4df31c7a5f6dea1be8acb831d2927197b7a402105665226e2c2",
+        "mmlu_high_school_statistics": "ec1c2afa115d24837696048c4447e0e6b1103d0cc80dd2b47ac91a7fdfbca8bb",
+        "mmlu_machine_learning": "713910e9a68bfe8ed31b39e35503f354109abdb0c7f5928a9c4cfaa1e8e87158",
+        "gsm8k": "57f6f099e46d41808275113fe524b6af081154f7c87fa7826e3dd1775f468206"
+      },
+      "converted_input": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/qwen3_4b/utility_input.jsonl",
+      "base_predictions": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/qwen3_4b/base_predictions.jsonl",
+      "converted_n": 4472
+    }
+  }
+}

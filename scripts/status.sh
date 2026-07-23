@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -u
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE="$ROOT/artifacts/state"
 LOGS="$ROOT/logs/paper"
 PID_FILE="$STATE/pipeline.pid"

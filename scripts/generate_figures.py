@@ -16,7 +16,7 @@ import numpy as np
 from matplotlib import font_manager
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 OUT_DIR = ROOT / "reports" / "figures" / "metrics"
 PAPER_METRICS = ROOT / "reports" / "metrics" / "paper_metrics.json"
 

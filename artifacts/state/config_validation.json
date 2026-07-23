@@ -29,7 +29,7 @@
     "combined_train": 1188,
     "augmentation": 588,
     "dev": 350,
-    "utility": 4337
+    "utility": 4472
   },
   "models": {
     "qwen25_3b": {

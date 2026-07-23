@@ -38,6 +38,11 @@ latex/
 # scripts/extract_prompt_hidden_states.py.
 artifacts/probes/*_hidden_states.npz
 
+# Standard utility intermediates are reproducible from the pinned benchmark
+# wrapper. Keep compact summaries, aligned predictions, and reports tracked.
+artifacts/utility_standard/
+results/utility_standard/base/*/raw/
+
 # Local skill bundles are environment-owned, not repository content.
 skills/
 

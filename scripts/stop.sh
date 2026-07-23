@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -u
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PID_FILE="$ROOT/artifacts/state/pipeline.pid"
 GPTOSS_API_PID_FILE="$ROOT/artifacts/state/gptoss_api.pid"
 QWEN_API_PID_FILE="$ROOT/artifacts/state/qwen_api.pid"

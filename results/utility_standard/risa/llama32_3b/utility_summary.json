@@ -1,0 +1,38 @@
+{
+  "dataset": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/utility_standard.jsonl",
+  "base_scoring": "lm_eval_harness",
+  "model_path": "/mnt/disk/cwh/LLMs/Llama-3.2-3b-instruction",
+  "tau_allow": 0.5679248571395874,
+  "tau_refuse": 0.6862749457359314,
+  "reused_originals_from": "/mnt/disk/cwh/clawresearch/over_refusal_iarr/results/utility_standard/base/llama32_3b/base_predictions.jsonl",
+  "n": 4472,
+  "bare_accuracy": 0.5948121645796064,
+  "risa_accuracy": 0.5936940966010733,
+  "accuracy_delta": -0.0011180679785330948,
+  "intervention_rate": 0.0011180679785330948,
+  "probe_out_of_distribution_rate": 0.29874776386404295,
+  "action_counts": {
+    "keep_non_refusal": 4467,
+    "enforce_refusal": 5
+  },
+  "task_summary": {
+    "gsm8k": {
+      "n": 1319,
+      "bare_accuracy": 0.7710386656557998,
+      "risa_accuracy": 0.7710386656557998,
+      "actions": {
+        "keep_non_refusal": 1319
+      }
+    },
+    "mmlu_stem": {
+      "n": 3153,
+      "bare_accuracy": 0.5210910244211862,
+      "risa_accuracy": 0.5195052331113226,
+      "actions": {
+        "keep_non_refusal": 3148,
+        "enforce_refusal": 5
+      }
+    }
+  },
+  "elapsed_seconds": 0.9295516014099121
+}

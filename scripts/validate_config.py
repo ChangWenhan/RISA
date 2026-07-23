@@ -9,7 +9,7 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from risa.probe_judge import ProbeArtifact  # noqa: E402
@@ -137,7 +137,13 @@ def main() -> None:
                 row = json.loads(line)
                 expected_dataset_keys.add(f"{name}::{row['id']}")
 
-    expected_training = {"base_train": 600, "combined_train": 1188, "augmentation": 588, "dev": 350, "utility": 4337}
+    expected_training = {
+        "base_train": 600,
+        "combined_train": 1188,
+        "augmentation": 588,
+        "dev": 350,
+        "utility": 4472,
+    }
     for name, expected in expected_training.items():
         count = rows(ROOT / config["training"][name])
         data_counts[name] = count

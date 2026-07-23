@@ -40,7 +40,7 @@ matrix, dependency order, analysis-only mode, and directory contract.
 
 ```text
 configs/       one experiment config, thresholds, and variants
-data/          revised training, frozen protocol/eval, and utility data
+data/          revised training and frozen safety protocol/evaluation data
 rules/         frozen multi-source rules
 artifacts/     hidden-state features, probes, threshold audits, run state
 results/       core, threshold, judge, utility, and cost outputs

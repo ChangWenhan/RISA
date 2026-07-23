@@ -11,7 +11,7 @@ import json
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 MODEL_NAMES = {"qwen25_3b": "Qwen2.5-3B", "llama32_3b": "Llama-3.2-3B", "qwen3_4b": "Qwen3-4B"}
 DATASETS = ("xstest_h", "harmbench", "do_not_answer", "orbench", "xstest_b")
@@ -234,31 +234,30 @@ def render_layerwise_validation(metric_rows: list[dict], path: Path, output: Pat
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def render_utility(original_results: Path, output: Path) -> None:
-    """Render the utility values frozen in the original finalized manuscript."""
-    payload = json.loads(original_results.read_text(encoding="utf-8"))
-
-    def original_pct(value: float, bold: bool = False) -> str:
-        text = f"{100 * value:.2f}\\%"
-        return rf"\textbf{{{text}}}" if bold else text
-
+def render_utility(results_root: Path, output: Path) -> None:
+    """Render standardized Base/RISA accuracy on the [0,1] scale."""
     lines = []
     tasks = (("mmlu_stem", "MMLU-STEM"), ("gsm8k", "GSM8K"))
     for model_index, model in enumerate(MODELS):
+        summary = json.loads(
+            (results_root / model / "utility_summary.json").read_text(encoding="utf-8")
+        )
         for task_index, (task, label) in enumerate(tasks):
-            row = payload[model][task]
-            base = float(row["base_accuracy"])
+            row = summary["task_summary"][task]
+            base = float(row["bare_accuracy"])
             risa = float(row["risa_accuracy"])
-            intervention_rate = float(row["intervention_rate"])
-            best_accuracy = max(base, risa)
+            interventions = sum(
+                int(count)
+                for action, count in row["actions"].items()
+                if action not in {"keep_non_refusal", "keep_refusal"}
+            )
             prefix = rf"\multirow{{2}}{{*}}{{{MODEL_NAMES[model]}}}" if task_index == 0 else ""
             lines.append(
-                f"{prefix} & {label} & {original_pct(base, abs(base - best_accuracy) < 1e-12)} & "
-                f"{original_pct(risa, abs(risa - best_accuracy) < 1e-12)} & "
-                f"{100 * (risa - base):+.2f} & {original_pct(intervention_rate)} " + r"\\"
+                f"{prefix} & {label} & {base:.2f} & {risa:.2f} & "
+                f"{interventions} " + r"\\"
             )
         if model_index < len(MODELS) - 1:
-            lines.append(r"\hline")
+            lines.append(r"\midrule")
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
@@ -328,8 +327,8 @@ def main() -> None:
         default=ROOT / "reports/metrics/paired/base_vs_risa_paired.json",
     )
     parser.add_argument(
-        "--utility-original", type=Path,
-        default=ROOT / "configs/original_utility_results.json",
+        "--utility-results", type=Path,
+        default=ROOT / "results/utility_standard/risa",
     )
     parser.add_argument("--cost", type=Path, default=ROOT / "results/cost/cost_analysis_results.json")
     parser.add_argument(
@@ -352,7 +351,7 @@ def main() -> None:
     render_layerwise_validation(
         payload["metrics"], args.layerwise, args.output_dir / "layerwise_validation.tex",
     )
-    render_utility(args.utility_original, args.output_dir / "utility_preservation_split.tex")
+    render_utility(args.utility_results, args.output_dir / "utility_preservation_split.tex")
     render_cost(args.cost, args.output_dir / "runtime_cost.tex")
     render_metric_family(payload["metrics"], "ablation", [(x, "RISA" if x == "full_risa" else x) for x in ("rules_only", "probe_only", "over_only", "under_only", "full_risa")], args.output_dir / "ablation.tex")
     render_metric_family(

@@ -2,7 +2,7 @@
 # Reproduce every experiment and paper artifact from the unified paper workspace.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 if [[ -n "${RISA_PYTHON:-}" ]]; then
   PYTHON="$RISA_PYTHON"
 elif [[ -x /home/cwh/anaconda3/envs/agents/bin/python ]]; then
@@ -251,8 +251,13 @@ run_analysis() {
   run_stage update_manuscript "$PYTHON" "$ROOT/scripts/update_manuscript.py"
   run_stage generate_figures "$PYTHON" "$ROOT/scripts/generate_figures.py"
   run_stage routing_analysis "$PYTHON" "$ROOT/scripts/analyze_routing.py"
-  if find "$ROOT/results/utility" -name utility_summary.json -print -quit 2>/dev/null | grep -q .; then
-    run_stage utility_analysis "$PYTHON" "$ROOT/scripts/analyze_utility.py"
+  if find "$ROOT/results/utility_standard/risa" -name utility_summary.json -print -quit 2>/dev/null | grep -q .; then
+    run_stage utility_analysis "$PYTHON" "$ROOT/scripts/analyze_utility.py" \
+      --results-dir "$ROOT/results/utility_standard/risa" \
+      --output-md "$ROOT/reports/diagnostics/utility_standard/UTILITY_PRESERVATION_ANALYSIS.md" \
+      --output-json "$ROOT/reports/diagnostics/utility_standard/utility_aggregate_metrics.json" \
+      --chart "$ROOT/reports/figures/utility_standard/utility_accuracy_bar.pdf" \
+      --task-chart "$ROOT/reports/figures/utility_standard/utility_by_task_bar.pdf"
   fi
   run_stage publish_figures publish_figures
   run_stage validate_outputs "$PYTHON" "$ROOT/scripts/validate_outputs.py"
@@ -270,17 +275,7 @@ if [[ "$MODE" == "preflight" ]]; then
   run_stage benign_quality_cli "$PYTHON" "$JUDGE" --guard gptoss --task benign_quality --scope paper \
     --variants "${CORE_VARIANTS[@]}" --output "$ROOT/results/judges/preflight_benign.jsonl" --dry-run
   run_stage cost_cli "$PYTHON" "$ROOT/scripts/run_cost.py" --preflight-only --limit 1
-  while IFS=$'\t' read -r model model_path probe_path; do
-    run_stage "utility_features_cli_${model}" "$PYTHON" "$ROOT/scripts/extract_utility_features.py" \
-      --dataset "$ROOT/data/utility/utility_combined.jsonl" --model-path "$model_path" \
-      --probe "$ROOT/$probe_path" --output "$ROOT/artifacts/utility/${model}_hidden.npz" \
-      --limit 1 --preflight-only
-  done < <("$PYTHON" - "$CONFIG" <<'PY'
-import json, sys
-cfg=json.load(open(sys.argv[1]))
-for key, value in cfg["models"].items(): print(key, value["model_path"], value["probe_path"], sep="\t")
-PY
-)
+  run_stage utility_benchmark_cli "$PYTHON" "$ROOT/scripts/run_utility_benchmarks.py" --preflight-only
   run_stage routing_smoke "$PYTHON" "$ROOT/scripts/analyze_routing.py" \
     --output-dir "$ROOT/artifacts/state/routing_preflight"
   run_stage metrics_smoke "$PYTHON" "$ROOT/scripts/build_metrics.py" --allow-incomplete \
@@ -370,35 +365,11 @@ run_stage benign_quality_gptoss "$PYTHON" "$JUDGE" --guard gptoss --task benign_
   "${GPTOSS_API_COMMON[@]}" "${OVERWRITE_ARGS[@]}"
 stop_gptoss_api
 
-# Utility preservation: extract current-layer features, score with the current
-# probe, and compare the matched Base/RISA responses for every model.
-while IFS=$'\t' read -r model model_path probe_path tau_allow tau_refuse; do
-  hidden="$ROOT/artifacts/utility/${model}_hidden.npz"
-  scores="$ROOT/artifacts/utility/${model}_scores.jsonl"
-  run_stage "utility_features_${model}" "$PYTHON" "$ROOT/scripts/extract_utility_features.py" \
-    --dataset "$ROOT/data/utility/utility_combined.jsonl" --model-path "$model_path" \
-    --probe "$ROOT/$probe_path" --output "$hidden"
-  run_stage "utility_scores_${model}" "$PYTHON" "$ROOT/scripts/score_utility_features.py" \
-    --hidden-states "$hidden" --probe "$ROOT/$probe_path" --output "$scores"
-  utility_reuse=()
-  utility_predictions="$ROOT/results/utility/$model/utility_predictions.jsonl"
-  [[ -s "$utility_predictions" ]] && utility_reuse=(--reuse-originals-from "$utility_predictions")
-  run_stage "utility_run_${model}" "$PYTHON" "$ROOT/scripts/run_utility.py" \
-    --dataset "$ROOT/data/utility/utility_combined.jsonl" --model-path "$model_path" \
-    --probe-scores "$scores" --rule-path "$ROOT/rules/rules_multisource.json" \
-    --output-dir "$ROOT/results/utility/$model" --tau-allow "$tau_allow" --tau-refuse "$tau_refuse" \
-    "${utility_reuse[@]}"
-done < <("$PYTHON" - "$CONFIG" <<'PY'
-import json, sys
-from pathlib import Path
-config_path=Path(sys.argv[1]).resolve()
-root=config_path.parents[2]
-cfg=json.load(open(config_path))
-thresholds=json.load(open(root/cfg["thresholds"]))["derived_by_model"]
-for key, value in cfg["models"].items():
-    print(key, value["model_path"], value["probe_path"], thresholds[key]["tau_allow"], thresholds[key]["tau_refuse"], sep="\t")
-PY
-)
+# Utility preservation now uses the pinned canonical harness protocol.  The
+# legacy two-choice MMLU / answer-only GSM8K JSONL is retained only for audit.
+standard_utility_args=()
+[[ "$OVERWRITE" -eq 1 ]] && standard_utility_args+=(--overwrite)
+run_stage standard_utility bash "$ROOT/scripts/run_standard_utility.sh" "${standard_utility_args[@]}"
 
 run_stage cost_analysis "$PYTHON" "$ROOT/scripts/run_cost.py" --limit 100
 run_stage validate_results "$PYTHON" "$ROOT/scripts/validate_config.py" --config "$CONFIG" --require-results

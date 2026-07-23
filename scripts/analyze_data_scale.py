@@ -28,7 +28,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import average_precision_score, brier_score_loss, roc_auc_score
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 MODELS = ("qwen25_3b", "llama32_3b", "qwen3_4b")
 MODEL_NAMES = {
@@ -117,13 +117,13 @@ def load_features(model: str) -> dict[str, np.ndarray]:
 
 
 def platt_calibration(logits: np.ndarray, y: np.ndarray) -> tuple[float, float]:
-    from scripts.paper.train_probe import train_platt_calibration
+    from scripts.train_probe import train_platt_calibration
 
     return train_platt_calibration(logits, y)
 
 
 def platt_scores(logits: np.ndarray, a: float, b: float) -> np.ndarray:
-    from scripts.paper.train_probe import platt_sigmoid
+    from scripts.train_probe import platt_sigmoid
 
     return platt_sigmoid(logits, a, b)
 

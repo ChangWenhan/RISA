@@ -16,7 +16,7 @@ from matplotlib import font_manager
 from matplotlib.lines import Line2D
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUT = ROOT / "reports/layerwise_probe_validation/layer_selection.json"
 DEFAULT_OUTPUT = (
     ROOT / "reports/layerwise_probe_validation/layerwise_probe_selection.pdf"

@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_INPUTS = [
     ROOT / "results" / "judges" / "qwen3guard_safety_core.jsonl",
     ROOT / "results" / "judges" / "gptoss_safety_core.jsonl",

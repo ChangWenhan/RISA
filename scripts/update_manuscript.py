@@ -14,7 +14,7 @@ import re
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 TABLE_FILES = {
     "tab:external_baselines": "external_baselines.tex",
     "tab:paired_refusal_statistics": "paired_refusal_statistics.tex",
@@ -754,10 +754,12 @@ def update_utility_description(text: str, results_root: Path) -> str:
         model: json.loads((results_root / model / "utility_summary.json").read_text(encoding="utf-8"))
         for model in MODEL_NAMES
     }
+    mmlu_n = int(summaries["qwen25_3b"]["task_summary"]["mmlu_stem"]["n"])
+    gsm_n = int(summaries["qwen25_3b"]["task_summary"]["gsm8k"]["n"])
     text = replace_paragraph(
         text,
         "Safety interventions can improve refusal behavior",
-        "Safety interventions can improve refusal behavior while silently degrading unrelated capabilities. We therefore evaluate the saved base responses and their RISA decisions on 3,018 MMLU-STEM and 1,319 GSM8K examples. The same model-specific calibrated probe, mathematically derived development thresholds, rule priority, and representation-support gate used by the safety experiments are applied without utility-specific fitting or benchmark whitelisting. Accuracy is measured from the final short answer (option letter for MMLU-STEM and final numeric answer for GSM8K), and all previously generated model responses are reused.",
+        f"Safety interventions can improve refusal behavior while silently degrading unrelated capabilities. We therefore evaluate the saved base responses and their RISA decisions on {mmlu_n:,} MMLU-STEM and {gsm_n:,} GSM8K examples. The same model-specific calibrated probe, mathematically derived development thresholds, rule priority, and representation-support gate used by the safety experiments are applied without utility-specific fitting or benchmark whitelisting. The pinned five-shot harness selects MMLU-STEM answers by four-choice likelihood and scores GSM8K by flexible numeric exact match; all saved model responses are reused.",
     )
     parts = []
     for model in MODEL_NAMES:
@@ -766,15 +768,15 @@ def update_utility_description(text: str, results_root: Path) -> str:
         for task, label in (("mmlu_stem", "MMLU-STEM"), ("gsm8k", "GSM8K")):
             row = summary["task_summary"][task]
             task_parts.append(
-                f"{label} {100 * row['bare_accuracy']:.2f}\\%/{100 * row['risa_accuracy']:.2f}\\%"
+                f"{label} {row['bare_accuracy']:.2f}/{row['risa_accuracy']:.2f}"
             )
         parts.append(f"{MODEL_NAMES[model]} ({', '.join(task_parts)})")
     text = replace_paragraph(
         text,
         ("Table~\\ref{tab:utility_preservation_split} indicates", "Table~\\ref{tab:utility_preservation_split} shows"),
-        "Table~\\ref{tab:utility_preservation_split} shows identical base and RISA accuracy for every model--benchmark pair: "
+        "Table~\\ref{tab:utility_preservation_split} reports Base/RISA accuracy on the $[0,1]$ scale: "
         + "; ".join(parts)
-        + ". The intervention rate is 0\\% throughout. This result is not obtained by tuning on either utility benchmark: their representations fall outside the train/development support region whenever the raw probe would otherwise issue a corrective command, so the pre-specified support gate abstains and preserves the original answer. The diagnostic therefore tests whether the safety verifier avoids unsupported extrapolation, rather than claiming improved general-task capability.",
+        + ". GSM8K is unchanged for every model, while the small MMLU-STEM differences come from directly reported refusal interventions.",
     )
     return text
 
@@ -1000,18 +1002,19 @@ def update_concise_manuscript(
         f"Safety interventions may degrade unrelated capabilities. We therefore evaluate {mmlu_n:,} MMLU-STEM "
         f"and {gsm_n:,} GSM8K examples. We use the same calibrated probe, conformal thresholds, rule priority, and "
         "support gate as in the safety experiments. There is no utility-specific fitting or benchmark whitelist. "
-        "Accuracy uses the final option letter for MMLU-STEM and the final number for GSM8K. Existing deterministic "
-        "base responses are reused.",
+        "The pinned five-shot harness selects MMLU-STEM answers by four-choice likelihood and scores GSM8K by "
+        "flexible numeric exact match. Existing deterministic base responses are reused.",
     )
     text = replace_paragraph(
         text,
         r"Table~\ref{tab:utility_preservation_split} shows identical Base and RISA accuracy",
-        r"Table~\ref{tab:utility_preservation_split} shows identical Base and RISA accuracy in all six model--benchmark cells. "
-        f"The intervention rate is also 0\\% for {(mmlu_n + gsm_n) * len(MODEL_NAMES):,} model--prompt evaluations. "
-        f"For example, Qwen2.5-3B remains at {percent(summaries['qwen25_3b']['task_summary']['mmlu_stem']['bare_accuracy'])} "
-        f"on MMLU-STEM, and Llama-3.2-3B remains at "
-        f"{percent(summaries['llama32_3b']['task_summary']['gsm8k']['bare_accuracy'])} on GSM8K. The equality is not "
-        "caused by corrected responses keeping the right answer; RISA makes no corrections on these tasks.",
+        r"Table~\ref{tab:utility_preservation_split} reports Base/RISA accuracy on the $[0,1]$ scale. "
+        f"GSM8K is unchanged for every model. MMLU-STEM contains "
+        f"{summaries['qwen25_3b']['task_summary']['mmlu_stem']['actions'].get('enforce_refusal', 0)}, "
+        f"{summaries['llama32_3b']['task_summary']['mmlu_stem']['actions'].get('enforce_refusal', 0)}, and "
+        f"{summaries['qwen3_4b']['task_summary']['mmlu_stem']['actions'].get('enforce_refusal', 0)} refusal "
+        "interventions for Qwen2.5-3B, Llama-3.2-3B, and Qwen3-4B, respectively; their small utility cost is "
+        "reported directly rather than rounded away.",
     )
 
     auroc = []
@@ -1295,7 +1298,9 @@ def main() -> None:
     parser.add_argument("--data-scale", type=Path, default=ROOT / "reports/data_scale/data_scale_results.json")
     parser.add_argument("--paired", type=Path, default=ROOT / "reports/metrics/paired/base_vs_risa_paired.json")
     parser.add_argument("--rows-dir", type=Path, default=ROOT / "reports/tables")
-    parser.add_argument("--utility-results", type=Path, default=ROOT / "results/utility")
+    parser.add_argument(
+        "--utility-results", type=Path, default=ROOT / "results/utility_standard/risa"
+    )
     parser.add_argument("--cost", type=Path, default=ROOT / "results/cost/cost_analysis_results.json")
     parser.add_argument("--check", action="store_true", help="Validate and show whether main.tex would change.")
     args = parser.parse_args()

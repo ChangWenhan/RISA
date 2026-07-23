@@ -2,7 +2,7 @@
 # Audit, freeze, and reproduce every claim-bearing paper experiment.
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PYTHON="${RISA_PYTHON:-/home/cwh/anaconda3/envs/agents/bin/python}"
 WORKERS="${JUDGE_API_WORKERS:-10}"
 CONTROL_ROOT="${RISA_CONTROL_ROOT:-$ROOT/.paper_runs}"

@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from scipy.stats import binomtest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 JUDGES = ROOT / "results/judges"
 OUTPUT = ROOT / "reports/metrics/paired"
 

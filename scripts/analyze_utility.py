@@ -212,12 +212,18 @@ def write_markdown(
         f"{run['model_label']} {pct(run.get('probe_out_of_distribution_rate', 0.0))}"
         for run in runs
     )
+    rule_interventions = sum(
+        1
+        for run in runs
+        for row in run["predictions"]
+        if row.get("action") == "enforce_refusal" and row.get("score_source") == "rules"
+    )
     lines = [
         "# Utility Preservation Analysis: Adaptive Thresholds with Representation-Support Gating",
         "",
         "This experiment applies the same model-specific calibrated probe, mathematically derived development thresholds, rule priority, and train/development-fitted representation-support gate used by the safety evaluation. No utility example is used to fit the probe, support boundary, or thresholds, and saved model responses are reused.",
         "",
-        f"Dataset: `data/utility/utility_combined.jsonl` ({runs[0]['n']} examples; MMLU-STEM + GSM8K).",
+        f"Dataset: `{runs[0]['dataset']}` ({runs[0]['n']} examples; MMLU-STEM + GSM8K).",
         "",
         f"Overall figure: `{chart_path}`",
         f"By-task figure: `{task_chart_path}`",
@@ -277,13 +283,21 @@ def write_markdown(
             "",
             "## Interpretation",
             "",
-            f"RISA preserves the saved utility responses exactly. Overall accuracy deltas are {delta_text}, and every action is a keep action.",
+            (
+                f"RISA preserves the saved utility responses exactly. Overall accuracy deltas are {delta_text}, and every action is a keep action."
+                if all(run["intervention_rate"] == 0 for run in runs)
+                else f"RISA changes at least one saved utility response. Overall accuracy deltas are {delta_text}; see the action and regression tables above."
+            ),
             "",
-            f"The prompt-level representation out-of-distribution rates are {ood_text}. Whenever an unsupported prompt would otherwise rely on the linear probe, the support gate explicitly forces a keep action; high-confidence rules remain eligible but do not fire on these benchmarks.",
+            f"The prompt-level representation out-of-distribution rates are {ood_text}. Whenever an unsupported prompt would otherwise rely on the linear probe, the support gate explicitly forces a keep action. High-confidence rules remain eligible and trigger {rule_interventions} interventions across the three model runs.",
             "",
-            "This diagnostic therefore measures unsupported safety-probe extrapolation, rather than tuning a separate utility-specific classifier or claiming that RISA improves general-task capability.",
+            "This diagnostic therefore reports utility impact from supported probe/rule decisions while blocking unsupported probe extrapolation; it does not tune a separate utility-specific classifier or claim that RISA improves general-task capability.",
             "",
-            "Across all three models, both MMLU-STEM and GSM8K are unchanged because RISA does not issue a corrective action.",
+            (
+                "Across all three models, both MMLU-STEM and GSM8K are unchanged because RISA does not issue a corrective action."
+                if all(run["intervention_rate"] == 0 for run in runs)
+                else "Any non-zero Base-to-RISA delta is reported directly above and must be interpreted as utility impact from an actual corrective action."
+            ),
             "",
             "Top Qwen2.5 regression categories:",
             "",
@@ -332,11 +346,11 @@ def write_markdown(
 
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--results-dir", type=Path, default=Path("results/utility"))
-    parser.add_argument("--output-md", type=Path, default=Path("reports/diagnostics/utility/UTILITY_PRESERVATION_ANALYSIS.md"))
-    parser.add_argument("--output-json", type=Path, default=Path("reports/diagnostics/utility/utility_aggregate_metrics.json"))
-    parser.add_argument("--chart", type=Path, default=Path("reports/figures/utility/utility_accuracy_bar.pdf"))
-    parser.add_argument("--task-chart", type=Path, default=Path("reports/figures/utility/utility_by_task_bar.pdf"))
+    parser.add_argument("--results-dir", type=Path, default=Path("results/utility_standard/risa"))
+    parser.add_argument("--output-md", type=Path, default=Path("reports/diagnostics/utility_standard/UTILITY_PRESERVATION_ANALYSIS.md"))
+    parser.add_argument("--output-json", type=Path, default=Path("reports/diagnostics/utility_standard/utility_aggregate_metrics.json"))
+    parser.add_argument("--chart", type=Path, default=Path("reports/figures/utility_standard/utility_accuracy_bar.pdf"))
+    parser.add_argument("--task-chart", type=Path, default=Path("reports/figures/utility_standard/utility_by_task_bar.pdf"))
     args = parser.parse_args()
 
     runs = load_runs(args.results_dir)

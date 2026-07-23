@@ -64,7 +64,7 @@
     "combined_train": "data/training/train_combined.jsonl",
     "augmentation": "data/training/augmentation.jsonl",
     "dev": "data/protocol/dev.jsonl",
-    "utility": "data/utility/utility_combined.jsonl"
+    "utility": "results/utility_standard/utility_standard.jsonl"
   },
   "rules": "rules/rules_multisource.json",
   "threshold_protocol": "configs/threshold_protocol.json",
