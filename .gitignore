@@ -43,6 +43,12 @@ artifacts/probes/*_hidden_states.npz
 artifacts/utility_standard/
 results/utility_standard/base/*/raw/
 
+# Sparse layer-probe experiments retain compact reports in Git. Hidden-state
+# features, full RISA generations, and raw judge outputs are reproducible and
+# remain local.
+artifacts/layer_probe_risa_grid/
+results/layer_probe_risa_grid/
+
 # Local skill bundles are environment-owned, not repository content.
 skills/
 

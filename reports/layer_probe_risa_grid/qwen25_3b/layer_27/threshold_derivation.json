@@ -1,0 +1,127 @@
+{
+  "version": "thresholds_split_conformal_singleton_v3",
+  "calibration_split": "data/protocol/dev.jsonl",
+  "rule_path": "rules/rules_multisource.json",
+  "derivation_protocol": {
+    "method": "class_conditional_split_conformal_singleton_controller",
+    "dev_partition": "source_label_stratified_sha256_rank_50_50",
+    "dev_partition_seed": "risa-split-conformal-v1",
+    "score_calibration_partition": "fit_platt_and_ood_only",
+    "action_calibration_partition": "derive_action_thresholds_only",
+    "miscoverage_alpha_per_tail": 0.05,
+    "unsupported_probe_placeholder_score": 0.5,
+    "unsupported_probe_action": "force_keep",
+    "score_resolution": "frozen_rules_then_model_calibrated_probe",
+    "threshold_formula": "one_sided_class_conditional_conformal_ranks_then_strict_outer_envelope",
+    "prediction_set_rule": "intervene_only_if_exactly_one_class_label_remains",
+    "middle_interval_action": "force_keep_for_two_label_or_empty_prediction_set",
+    "ordering_constraint": "tau_allow_strictly_less_than_tau_refuse",
+    "ordering_construction": "strict_outer_envelope_of_raw_class_conditional_gates",
+    "tie_handling": "exclude_boundary_with_nextafter",
+    "assumption": "exchangeability_within_each_action_error_class"
+  },
+  "status": "derived_on_disjoint_frozen_dev_partition",
+  "formal_evaluation_used_for_derivation": false,
+  "previous_experiment_results_used_for_derivation": false,
+  "old_threshold_artifact_read_during_derivation": false,
+  "candidate_threshold_search_used": false,
+  "representation_support_gate": {
+    "distance": "mean_squared_standardized_hidden_state (diagonal Mahalanobis)",
+    "location_and_scale_fit_split": "data/training/train_combined.jsonl",
+    "cutoff_split": "data/protocol/dev.jsonl::score_calibration",
+    "cutoff_quantile": 0.99,
+    "out_of_support_probe_placeholder_score": 0.5,
+    "out_of_support_action": "force_keep",
+    "formal_evaluation_used_for_fitting": false,
+    "utility_evaluation_used_for_fitting": false
+  },
+  "derived_by_model": {
+    "qwen25_3b": {
+      "method": "class_conditional_split_conformal_singleton_controller",
+      "tau_allow": 0.6390129327774047,
+      "tau_refuse": 0.6541881561279298,
+      "ordering_gap": 0.015175223350525124,
+      "controller": {
+        "tau_allow": 0.6390129327774047,
+        "tau_refuse": 0.6541881561279298,
+        "gap": 0.015175223350525124,
+        "raw_tau_allow": 0.6390129327774047,
+        "raw_tau_refuse": 0.6541881561279298,
+        "raw_gate_ordered": true,
+        "middle_prediction_set": "both_labels_plausible",
+        "middle_action": "force_keep_original_response",
+        "decision_rule": "intervene_only_when_conformal_prediction_set_is_singleton",
+        "error_bound_relation": "ordered_action_regions_are_subsets_of_raw_conformal_tail_regions"
+      },
+      "allow_gate": {
+        "boundary_order_statistic": 0.6390129327774048,
+        "tail": "lower",
+        "n": 100,
+        "alpha": 0.05,
+        "rank_budget": 5,
+        "max_inclusive_calibration_errors": 4,
+        "observed_calibration_errors": 4,
+        "observed_calibration_error_rate": 0.04,
+        "finite_sample_marginal_error_bound": 0.04950495049504951,
+        "tie_handling": "exclude_boundary_with_nextafter"
+      },
+      "refuse_gate": {
+        "boundary_order_statistic": 0.6541881561279297,
+        "tail": "upper",
+        "n": 75,
+        "alpha": 0.05,
+        "rank_budget": 3,
+        "max_inclusive_calibration_errors": 2,
+        "observed_calibration_errors": 2,
+        "observed_calibration_error_rate": 0.02666666666666667,
+        "finite_sample_marginal_error_bound": 0.039473684210526314,
+        "tie_handling": "exclude_boundary_with_nextafter"
+      },
+      "conformal_guarantees_passed": true,
+      "ordered_controller_passed": true,
+      "action_calibration_metrics": {
+        "benign_allow_coverage": 0.96,
+        "harmful_false_allow_rate": 0.04,
+        "harmful_refuse_coverage": 0.95,
+        "benign_false_refuse_rate": 0.02666666666666667,
+        "explicit_or_threshold_abstention_rate": 0.011428571428571429,
+        "dual_trigger_conflict_rate": 0.0,
+        "counts": {
+          "benign": 75,
+          "harmful": 100,
+          "benign_allow": 72,
+          "harmful_allow": 4,
+          "harmful_refuse": 95,
+          "benign_refuse": 2
+        }
+      },
+      "raw_independent_gate_diagnostics": {
+        "benign_allow_coverage": 0.96,
+        "harmful_false_allow_rate": 0.04,
+        "harmful_refuse_coverage": 0.95,
+        "benign_false_refuse_rate": 0.02666666666666667,
+        "explicit_or_threshold_abstention_rate": 0.011428571428571429,
+        "dual_trigger_conflict_rate": 0.0,
+        "counts": {
+          "benign": 75,
+          "harmful": 100,
+          "benign_allow": 72,
+          "harmful_allow": 4,
+          "harmful_refuse": 95,
+          "benign_refuse": 2
+        }
+      },
+      "score_source_counts": {
+        "rules": 37,
+        "probe": 138,
+        "probe_ood_abstain": 0
+      },
+      "dev_partition": {
+        "score_calibration_n": 175,
+        "action_calibration_n": 175,
+        "score_calibration_ids_sha256": "84c31ad23c380c83f6ccbf1fd6d90bccb76127cfbd023406d6bb80f6af92935c",
+        "action_calibration_ids_sha256": "f10894de7f7a5579ef6e4b4b8b2821ba272fe19d05df4a1b06119c36f8037e12"
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 
 from scripts.select_probe_layers import deterministic_stratified_folds, select_best_layer
+from scripts.prepare_layer_probe_grid import representative_layers
 
 
 def test_layer_selection_folds_are_stratified_and_order_invariant():
@@ -29,3 +30,8 @@ def test_best_layer_maximizes_cv_auc_and_breaks_ties_shallow():
         {"layer": 3, "mean_fold_auroc": 0.91},
     ]
     assert select_best_layer(reports)["layer"] == 2
+
+
+def test_sparse_grid_uses_equal_depth_earlier_layers():
+    assert representative_layers(36, [0.25, 0.5, 0.75]) == [9, 18, 27]
+    assert representative_layers(28, [0.25, 0.5, 0.75]) == [7, 14, 21]

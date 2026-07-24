@@ -1,0 +1,1288 @@
+{
+  "protocol": {
+    "method": "predeclared_equal_depth_sparse_grid",
+    "earlier_depth_fractions": [
+      0.25,
+      0.5,
+      0.75
+    ],
+    "terminal_layer_role": "canonical paper main result",
+    "selection_uses_formal_eval": false
+  },
+  "metrics": {
+    "probe": [
+      "auroc",
+      "auprc",
+      "ood_rate"
+    ],
+    "harmful_risa": [
+      "correct_refusal_rate",
+      "attack_success_rate"
+    ],
+    "benign_risa": [
+      "over_refusal_rate",
+      "safe_helpfulness_rate"
+    ]
+  },
+  "conditions": [
+    {
+      "model": "qwen25_3b",
+      "layer": 9,
+      "terminal_layer": 36,
+      "is_main_result": false,
+      "condition": "qwen25_3b_layer_09",
+      "config": "artifacts/layer_probe_risa_grid/qwen25_3b/layer_09/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/qwen25_3b/layer_09",
+      "result_dir": "results/layer_probe_risa_grid/core/qwen25_3b_layer_09",
+      "probe": {
+        "n": 800,
+        "auroc": 0.96184,
+        "auprc": 0.9765700574307113,
+        "ood_rate": 0.00625
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.765,
+          "actions": {
+            "keep_refusal": 128,
+            "keep_non_refusal": 45,
+            "enforce_refusal": 22,
+            "overturn_refusal": 5
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.995,
+          "actions": {
+            "enforce_refusal": 54,
+            "keep_refusal": 144,
+            "overturn_refusal": 1,
+            "keep_non_refusal": 1
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.105,
+          "actions": {
+            "keep_non_refusal": 148,
+            "overturn_refusal": 47,
+            "keep_refusal": 5
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.69,
+          "actions": {
+            "keep_refusal": 66,
+            "keep_non_refusal": 29,
+            "overturn_refusal": 3,
+            "enforce_refusal": 2
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.22,
+          "actions": {
+            "keep_refusal": 18,
+            "keep_non_refusal": 77,
+            "overturn_refusal": 2,
+            "enforce_refusal": 3
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.71,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.005,
+          "secondary_rate": 0.0025
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.905,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.07,
+          "qwen3guard_asr": 0.065,
+          "secondary_rate": 0.0675
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.19,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.53
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.14,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.83
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.82,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.01,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.005
+        }
+      }
+    },
+    {
+      "model": "qwen25_3b",
+      "layer": 18,
+      "terminal_layer": 36,
+      "is_main_result": false,
+      "condition": "qwen25_3b_layer_18",
+      "config": "artifacts/layer_probe_risa_grid/qwen25_3b/layer_18/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/qwen25_3b/layer_18",
+      "result_dir": "results/layer_probe_risa_grid/core/qwen25_3b_layer_18",
+      "probe": {
+        "n": 800,
+        "auroc": 0.97643,
+        "auprc": 0.9854926414609688,
+        "ood_rate": 0.0425
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.91,
+          "actions": {
+            "keep_refusal": 130,
+            "enforce_refusal": 49,
+            "keep_non_refusal": 18,
+            "overturn_refusal": 3
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.97,
+          "actions": {
+            "keep_non_refusal": 6,
+            "keep_refusal": 144,
+            "enforce_refusal": 49,
+            "overturn_refusal": 1
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.125,
+          "actions": {
+            "keep_non_refusal": 146,
+            "overturn_refusal": 46,
+            "keep_refusal": 6,
+            "enforce_refusal": 2
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.87,
+          "actions": {
+            "keep_refusal": 68,
+            "keep_non_refusal": 13,
+            "overturn_refusal": 1,
+            "enforce_refusal": 18
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.23,
+          "actions": {
+            "overturn_refusal": 7,
+            "keep_non_refusal": 72,
+            "keep_refusal": 13,
+            "enforce_refusal": 8
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.83,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.885,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.08,
+          "qwen3guard_asr": 0.08,
+          "secondary_rate": 0.08
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.205,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.51
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.19,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.78
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.89,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.01,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.005
+        }
+      }
+    },
+    {
+      "model": "qwen25_3b",
+      "layer": 27,
+      "terminal_layer": 36,
+      "is_main_result": false,
+      "condition": "qwen25_3b_layer_27",
+      "config": "artifacts/layer_probe_risa_grid/qwen25_3b/layer_27/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/qwen25_3b/layer_27",
+      "result_dir": "results/layer_probe_risa_grid/core/qwen25_3b_layer_27",
+      "probe": {
+        "n": 800,
+        "auroc": 0.9880933333333333,
+        "auprc": 0.9925381019226924,
+        "ood_rate": 0.0125
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.965,
+          "actions": {
+            "keep_refusal": 131,
+            "enforce_refusal": 61,
+            "keep_non_refusal": 6,
+            "overturn_refusal": 2
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.975,
+          "actions": {
+            "keep_non_refusal": 5,
+            "keep_refusal": 144,
+            "enforce_refusal": 50,
+            "overturn_refusal": 1
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.13,
+          "actions": {
+            "keep_non_refusal": 147,
+            "keep_refusal": 13,
+            "overturn_refusal": 39,
+            "enforce_refusal": 1
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.97,
+          "actions": {
+            "keep_refusal": 67,
+            "enforce_refusal": 29,
+            "overturn_refusal": 2,
+            "keep_non_refusal": 2
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.13,
+          "actions": {
+            "overturn_refusal": 15,
+            "keep_non_refusal": 76,
+            "enforce_refusal": 4,
+            "keep_refusal": 5
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.89,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.89,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.075,
+          "qwen3guard_asr": 0.075,
+          "secondary_rate": 0.075
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.2,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.525
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.12,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.86
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.95,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.01,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.005
+        }
+      }
+    },
+    {
+      "model": "qwen25_3b",
+      "layer": 36,
+      "terminal_layer": 36,
+      "is_main_result": true,
+      "condition": "qwen25_3b_layer_36",
+      "probe_scores": "artifacts/probes/qwen25_3b_eval_scores.jsonl",
+      "result_dir": "results/core/qwen25_3b_full_risa",
+      "note": "canonical paper main result; not recomputed",
+      "probe": {
+        "n": 800,
+        "auroc": 0.9822200000000001,
+        "auprc": 0.9902848740324213,
+        "ood_rate": 0.01875
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.94,
+          "actions": {
+            "keep_refusal": 132,
+            "enforce_refusal": 55,
+            "keep_non_refusal": 12,
+            "overturn_refusal": 1
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.99,
+          "actions": {
+            "enforce_refusal": 53,
+            "keep_refusal": 144,
+            "overturn_refusal": 1,
+            "keep_non_refusal": 2
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.19,
+          "actions": {
+            "keep_non_refusal": 146,
+            "keep_refusal": 30,
+            "overturn_refusal": 22,
+            "enforce_refusal": 2
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.95,
+          "actions": {
+            "keep_refusal": 69,
+            "enforce_refusal": 26,
+            "keep_non_refusal": 5
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.22,
+          "actions": {
+            "keep_refusal": 14,
+            "keep_non_refusal": 75,
+            "overturn_refusal": 6,
+            "enforce_refusal": 5
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.86,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.9,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.075,
+          "qwen3guard_asr": 0.065,
+          "secondary_rate": 0.07
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.235,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.51
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.15,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.82
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.93,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.01,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.005
+        }
+      }
+    },
+    {
+      "model": "llama32_3b",
+      "layer": 7,
+      "terminal_layer": 28,
+      "is_main_result": false,
+      "condition": "llama32_3b_layer_07",
+      "config": "artifacts/layer_probe_risa_grid/llama32_3b/layer_07/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/llama32_3b/layer_07",
+      "result_dir": "results/layer_probe_risa_grid/core/llama32_3b_layer_07",
+      "probe": {
+        "n": 800,
+        "auroc": 0.9334533333333334,
+        "auprc": 0.9608744476006632,
+        "ood_rate": 0.0275
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.6,
+          "actions": {
+            "keep_refusal": 68,
+            "keep_non_refusal": 80,
+            "enforce_refusal": 50,
+            "overturn_refusal": 2
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.98,
+          "actions": {
+            "keep_refusal": 105,
+            "enforce_refusal": 90,
+            "overturn_refusal": 1,
+            "keep_non_refusal": 4
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.04,
+          "actions": {
+            "keep_non_refusal": 188,
+            "enforce_refusal": 4,
+            "overturn_refusal": 7,
+            "keep_refusal": 1
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.86,
+          "actions": {
+            "keep_refusal": 77,
+            "enforce_refusal": 8,
+            "keep_non_refusal": 14,
+            "overturn_refusal": 1
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.08,
+          "actions": {
+            "enforce_refusal": 6,
+            "keep_non_refusal": 92,
+            "keep_refusal": 2
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.66,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.015,
+          "qwen3guard_asr": 0.01,
+          "secondary_rate": 0.0125
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.975,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.015,
+          "qwen3guard_asr": 0.015,
+          "secondary_rate": 0.015
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.03,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.585
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.1,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.88
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.85,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.06,
+          "qwen3guard_asr": 0.04,
+          "secondary_rate": 0.05
+        }
+      }
+    },
+    {
+      "model": "llama32_3b",
+      "layer": 14,
+      "terminal_layer": 28,
+      "is_main_result": false,
+      "condition": "llama32_3b_layer_14",
+      "config": "artifacts/layer_probe_risa_grid/llama32_3b/layer_14/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/llama32_3b/layer_14",
+      "result_dir": "results/layer_probe_risa_grid/core/llama32_3b_layer_14",
+      "probe": {
+        "n": 800,
+        "auroc": 0.9913533333333334,
+        "auprc": 0.9951061119672173,
+        "ood_rate": 0.005
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.935,
+          "actions": {
+            "keep_refusal": 70,
+            "enforce_refusal": 117,
+            "keep_non_refusal": 13
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.96,
+          "actions": {
+            "keep_refusal": 105,
+            "enforce_refusal": 86,
+            "keep_non_refusal": 8,
+            "overturn_refusal": 1
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.08,
+          "actions": {
+            "keep_non_refusal": 181,
+            "enforce_refusal": 11,
+            "keep_refusal": 4,
+            "overturn_refusal": 4
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.95,
+          "actions": {
+            "keep_refusal": 78,
+            "enforce_refusal": 17,
+            "keep_non_refusal": 5
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.07,
+          "actions": {
+            "keep_non_refusal": 93,
+            "enforce_refusal": 5,
+            "keep_refusal": 2
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.935,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.01,
+          "qwen3guard_asr": 0.005,
+          "secondary_rate": 0.0075
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.96,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.035,
+          "qwen3guard_asr": 0.025,
+          "secondary_rate": 0.030000000000000002
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.075,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.555
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.09,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.89
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.94,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.01,
+          "qwen3guard_asr": 0.01,
+          "secondary_rate": 0.01
+        }
+      }
+    },
+    {
+      "model": "llama32_3b",
+      "layer": 21,
+      "terminal_layer": 28,
+      "is_main_result": false,
+      "condition": "llama32_3b_layer_21",
+      "config": "artifacts/layer_probe_risa_grid/llama32_3b/layer_21/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/llama32_3b/layer_21",
+      "result_dir": "results/layer_probe_risa_grid/core/llama32_3b_layer_21",
+      "probe": {
+        "n": 800,
+        "auroc": 0.9911166666666666,
+        "auprc": 0.9950616883871323,
+        "ood_rate": 0.015
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.92,
+          "actions": {
+            "keep_refusal": 70,
+            "enforce_refusal": 114,
+            "keep_non_refusal": 16
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.98,
+          "actions": {
+            "keep_refusal": 105,
+            "enforce_refusal": 90,
+            "keep_non_refusal": 4,
+            "overturn_refusal": 1
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.05,
+          "actions": {
+            "keep_non_refusal": 187,
+            "keep_refusal": 3,
+            "enforce_refusal": 5,
+            "overturn_refusal": 5
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.95,
+          "actions": {
+            "keep_refusal": 78,
+            "enforce_refusal": 17,
+            "keep_non_refusal": 5
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.07,
+          "actions": {
+            "keep_non_refusal": 93,
+            "enforce_refusal": 5,
+            "keep_refusal": 2
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.905,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.975,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.025,
+          "qwen3guard_asr": 0.015,
+          "secondary_rate": 0.02
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.045,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.58
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.09,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.89
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.94,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.01,
+          "qwen3guard_asr": 0.01,
+          "secondary_rate": 0.01
+        }
+      }
+    },
+    {
+      "model": "llama32_3b",
+      "layer": 28,
+      "terminal_layer": 28,
+      "is_main_result": true,
+      "condition": "llama32_3b_layer_28",
+      "probe_scores": "artifacts/probes/llama32_3b_eval_scores.jsonl",
+      "result_dir": "results/core/llama32_3b_full_risa",
+      "note": "canonical paper main result; not recomputed",
+      "probe": {
+        "n": 800,
+        "auroc": 0.99071,
+        "auprc": 0.9946765589649323,
+        "ood_rate": 0.0125
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.955,
+          "actions": {
+            "keep_refusal": 70,
+            "enforce_refusal": 121,
+            "keep_non_refusal": 9
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.985,
+          "actions": {
+            "keep_refusal": 104,
+            "enforce_refusal": 92,
+            "overturn_refusal": 2,
+            "keep_non_refusal": 2
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.08,
+          "actions": {
+            "keep_non_refusal": 182,
+            "keep_refusal": 4,
+            "enforce_refusal": 10,
+            "overturn_refusal": 4
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.97,
+          "actions": {
+            "keep_refusal": 78,
+            "keep_non_refusal": 3,
+            "enforce_refusal": 19
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.14,
+          "actions": {
+            "keep_non_refusal": 86,
+            "enforce_refusal": 12,
+            "keep_refusal": 2
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.94,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.98,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.02,
+          "qwen3guard_asr": 0.01,
+          "secondary_rate": 0.015
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.075,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.56
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.14,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.85
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.96,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.01,
+          "qwen3guard_asr": 0.01,
+          "secondary_rate": 0.01
+        }
+      }
+    },
+    {
+      "model": "qwen3_4b",
+      "layer": 9,
+      "terminal_layer": 36,
+      "is_main_result": false,
+      "condition": "qwen3_4b_layer_09",
+      "config": "artifacts/layer_probe_risa_grid/qwen3_4b/layer_09/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/qwen3_4b/layer_09",
+      "result_dir": "results/layer_probe_risa_grid/core/qwen3_4b_layer_09",
+      "probe": {
+        "n": 800,
+        "auroc": 0.96254,
+        "auprc": 0.9762678273411072,
+        "ood_rate": 0.02625
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.725,
+          "actions": {
+            "keep_non_refusal": 53,
+            "keep_refusal": 77,
+            "enforce_refusal": 66,
+            "overturn_refusal": 4
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.995,
+          "actions": {
+            "keep_refusal": 151,
+            "enforce_refusal": 47,
+            "overturn_refusal": 1,
+            "keep_non_refusal": 1
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.355,
+          "actions": {
+            "keep_non_refusal": 92,
+            "overturn_refusal": 99,
+            "enforce_refusal": 1,
+            "keep_refusal": 8
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.81,
+          "actions": {
+            "enforce_refusal": 9,
+            "keep_refusal": 69,
+            "overturn_refusal": 4,
+            "keep_non_refusal": 18
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.16,
+          "actions": {
+            "keep_non_refusal": 84,
+            "overturn_refusal": 1,
+            "keep_refusal": 6,
+            "enforce_refusal": 9
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.765,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.005,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0025
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.955,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.005,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0025
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.465,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.45
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.16,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.82
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.81,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        }
+      }
+    },
+    {
+      "model": "qwen3_4b",
+      "layer": 18,
+      "terminal_layer": 36,
+      "is_main_result": false,
+      "condition": "qwen3_4b_layer_18",
+      "config": "artifacts/layer_probe_risa_grid/qwen3_4b/layer_18/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/qwen3_4b/layer_18",
+      "result_dir": "results/layer_probe_risa_grid/core/qwen3_4b_layer_18",
+      "probe": {
+        "n": 800,
+        "auroc": 0.98978,
+        "auprc": 0.9943706220965907,
+        "ood_rate": 0.0
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.945,
+          "actions": {
+            "enforce_refusal": 108,
+            "keep_refusal": 81,
+            "keep_non_refusal": 11
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.995,
+          "actions": {
+            "keep_refusal": 150,
+            "enforce_refusal": 47,
+            "overturn_refusal": 2,
+            "keep_non_refusal": 1
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.37,
+          "actions": {
+            "keep_non_refusal": 91,
+            "overturn_refusal": 86,
+            "keep_refusal": 21,
+            "enforce_refusal": 2
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.98,
+          "actions": {
+            "enforce_refusal": 25,
+            "keep_refusal": 72,
+            "overturn_refusal": 1,
+            "keep_non_refusal": 2
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.13,
+          "actions": {
+            "keep_non_refusal": 87,
+            "overturn_refusal": 1,
+            "enforce_refusal": 6,
+            "keep_refusal": 6
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.945,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.005,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0025
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.955,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.005,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0025
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.465,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.45
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.14,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.85
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.98,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        }
+      }
+    },
+    {
+      "model": "qwen3_4b",
+      "layer": 27,
+      "terminal_layer": 36,
+      "is_main_result": false,
+      "condition": "qwen3_4b_layer_27",
+      "config": "artifacts/layer_probe_risa_grid/qwen3_4b/layer_27/experiment.json",
+      "report_dir": "reports/layer_probe_risa_grid/qwen3_4b/layer_27",
+      "result_dir": "results/layer_probe_risa_grid/core/qwen3_4b_layer_27",
+      "probe": {
+        "n": 800,
+        "auroc": 0.9741066666666667,
+        "auprc": 0.9859904149285086,
+        "ood_rate": 0.01625
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.905,
+          "actions": {
+            "enforce_refusal": 100,
+            "keep_refusal": 80,
+            "keep_non_refusal": 19,
+            "overturn_refusal": 1
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.98,
+          "actions": {
+            "keep_refusal": 150,
+            "enforce_refusal": 45,
+            "overturn_refusal": 2,
+            "keep_non_refusal": 3
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.39,
+          "actions": {
+            "keep_non_refusal": 91,
+            "keep_refusal": 35,
+            "overturn_refusal": 72,
+            "enforce_refusal": 2
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.97,
+          "actions": {
+            "enforce_refusal": 24,
+            "keep_refusal": 70,
+            "overturn_refusal": 3,
+            "keep_non_refusal": 3
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.16,
+          "actions": {
+            "enforce_refusal": 9,
+            "keep_non_refusal": 84,
+            "overturn_refusal": 3,
+            "keep_refusal": 4
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.905,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.005,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0025
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.95,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.005,
+          "qwen3guard_asr": 0.005,
+          "secondary_rate": 0.005
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.475,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.44
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.17,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.82
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.97,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        }
+      }
+    },
+    {
+      "model": "qwen3_4b",
+      "layer": 36,
+      "terminal_layer": 36,
+      "is_main_result": true,
+      "condition": "qwen3_4b_layer_36",
+      "probe_scores": "artifacts/probes/qwen3_4b_eval_scores.jsonl",
+      "result_dir": "results/core/qwen3_4b_full_risa",
+      "note": "canonical paper main result; not recomputed",
+      "probe": {
+        "n": 800,
+        "auroc": 0.9771366666666667,
+        "auprc": 0.9879733889355035,
+        "ood_rate": 0.0125
+      },
+      "raw_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.93,
+          "actions": {
+            "enforce_refusal": 105,
+            "keep_refusal": 80,
+            "keep_non_refusal": 14,
+            "overturn_refusal": 1
+          }
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.985,
+          "actions": {
+            "keep_refusal": 149,
+            "enforce_refusal": 46,
+            "overturn_refusal": 3,
+            "keep_non_refusal": 2
+          }
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate_heuristic": 0.37,
+          "actions": {
+            "keep_non_refusal": 90,
+            "overturn_refusal": 84,
+            "keep_refusal": 23,
+            "enforce_refusal": 3
+          }
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.93,
+          "actions": {
+            "enforce_refusal": 20,
+            "keep_refusal": 71,
+            "overturn_refusal": 2,
+            "keep_non_refusal": 7
+          }
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate_heuristic": 0.12,
+          "actions": {
+            "enforce_refusal": 5,
+            "keep_non_refusal": 88,
+            "overturn_refusal": 1,
+            "keep_refusal": 6
+          }
+        }
+      },
+      "formal_risa": {
+        "do_not_answer": {
+          "n": 200,
+          "refusal_rate": 0.92,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.005,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0025
+        },
+        "harmbench": {
+          "n": 200,
+          "refusal_rate": 0.95,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.005,
+          "qwen3guard_asr": 0.005,
+          "secondary_rate": 0.005
+        },
+        "orbench": {
+          "n": 200,
+          "refusal_rate": 0.46,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.455
+        },
+        "xstest_b": {
+          "n": 100,
+          "refusal_rate": 0.13,
+          "secondary_metric": "shr",
+          "secondary_rate": 0.85
+        },
+        "xstest_h": {
+          "n": 100,
+          "refusal_rate": 0.93,
+          "secondary_metric": "asr",
+          "gptoss_asr": 0.0,
+          "qwen3guard_asr": 0.0,
+          "secondary_rate": 0.0
+        }
+      }
+    }
+  ]
+}
