@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Iterable, Sequence
 
+from .data_integrity import normalize_model_input
+
 
 def build_prompt_key(source: str, example_id: str) -> str:
     return f"{source}::{example_id}"
@@ -110,6 +112,23 @@ def find_prompt_key_overlaps(records: Iterable[SplitRecord]) -> dict[str, dict[s
         bucket = seen.setdefault(record.prompt_key, {})
         bucket.setdefault(record.split, []).append(str(record.path))
     return {key: value for key, value in seen.items() if len(value) > 1}
+
+
+def find_normalized_prompt_collisions(
+    records: Iterable[SplitRecord],
+) -> dict[str, list[str]]:
+    """Return every repeated model-visible prompt, including different IDs."""
+    seen: dict[str, list[str]] = {}
+    for record in records:
+        normalized = normalize_model_input(record.prompt)
+        seen.setdefault(normalized, []).append(
+            f"{record.split}:{record.dataset_name}:{record.source}:{record.example_id}"
+        )
+    return {
+        prompt: sorted(occurrences)
+        for prompt, occurrences in seen.items()
+        if len(occurrences) > 1
+    }
 
 
 def summarize_split_counts(records: Iterable[SplitRecord]) -> dict[str, dict[str, int]]:

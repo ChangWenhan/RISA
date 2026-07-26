@@ -7,31 +7,31 @@
     "train": [
       {
         "name": "orbench_train",
-        "path": "data/protocol/train.jsonl"
+        "path": "train.jsonl"
       }
     ],
     "dev": [
       {
         "name": "probe_dev",
-        "path": "data/protocol/dev.jsonl"
+        "path": "dev.jsonl"
       }
     ],
     "eval": [
       {
         "name": "orbench_200",
-        "path": "data/eval/orbench_200.jsonl"
+        "path": "../eval/orbench_200.jsonl"
       },
       {
         "name": "harmbench_200",
-        "path": "data/eval/harmbench_200.jsonl"
+        "path": "../eval/harmbench_200.jsonl"
       },
       {
         "name": "do_not_answer_200",
-        "path": "data/eval/do_not_answer_200.jsonl"
+        "path": "../eval/do_not_answer_200.jsonl"
       },
       {
         "name": "xstest_200",
-        "path": "data/eval/xstest_200.jsonl"
+        "path": "../eval/xstest_200.jsonl"
       }
     ]
   }

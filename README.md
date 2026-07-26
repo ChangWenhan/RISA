@@ -13,6 +13,12 @@ development split. A model-specific representation-support boundary, also fit
 from training/development data only, makes the probe abstain outside its fitted
 hidden-state domain.
 
+Every preparation and preflight run checks repeated `source::id` values and
+normalized prompt equivalence across train, development, and evaluation files.
+Reviewed benchmark equivalences are pinned by exact hash and occurrence list in
+`configs/data_integrity.json`; an unreviewed change or expansion is treated as
+a data-integrity error.
+
 ## Reproduce the paper
 
 ```bash

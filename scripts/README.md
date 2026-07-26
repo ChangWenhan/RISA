@@ -23,6 +23,9 @@ layer-wise observation separately, and compiles the local manuscript, follow
 # Validate every input and experiment entry point without loading a model.
 bash scripts/run_all.sh --preflight
 
+# Run only the train/dev/evaluation data-integrity audit.
+python scripts/check_data_integrity.py
+
 # Resume, skipping only full-coverage outputs with matching run configurations.
 bash scripts/run_all.sh
 

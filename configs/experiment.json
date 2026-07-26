@@ -46,6 +46,7 @@
     "utility": "results/utility_standard/utility_standard.jsonl"
   },
   "rules": "rules/rules_multisource.json",
+  "data_integrity": "configs/data_integrity.json",
   "threshold_protocol": "configs/threshold_protocol.json",
   "thresholds": "configs/thresholds.json",
   "variants": "configs/variants.json",

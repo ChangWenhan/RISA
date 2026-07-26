@@ -264,6 +264,8 @@ run_analysis() {
 }
 
 if [[ "$MODE" == "preflight" ]]; then
+  run_stage data_integrity "$PYTHON" "$ROOT/scripts/check_data_integrity.py" \
+    --config "$CONFIG" --output "$STATE_DIR/data_integrity.json"
   run_stage validate_config "$PYTHON" "$ROOT/scripts/validate_config.py" --config "$CONFIG"
   run_stage compile_python "$PYTHON" -m compileall -q "$ROOT/src" "$ROOT/scripts"
   run_stage probe_feature_cli "$PYTHON" "$ROOT/scripts/extract_probe_features.py" --config "$CONFIG" --preflight-only
@@ -295,6 +297,8 @@ fi
 # the formal/augmentation hidden-state arrays are immutable model artifacts.
 run_stage audit_training "$PYTHON" "$ROOT/scripts/audit_training_data.py"
 run_stage prepare_training "$PYTHON" "$ROOT/scripts/prepare_training_data.py"
+run_stage data_integrity "$PYTHON" "$ROOT/scripts/check_data_integrity.py" \
+  --config "$CONFIG" --output "$STATE_DIR/data_integrity.json"
 run_stage induce_rules "$PYTHON" "$ROOT/scripts/induce_rules.py"
 run_stage extract_probe_features "$PYTHON" "$ROOT/scripts/extract_probe_features.py" --config "$CONFIG" "${OVERWRITE_ARGS[@]}"
 run_stage train_probes "$PYTHON" "$ROOT/scripts/train_probe.py"

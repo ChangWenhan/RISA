@@ -3,6 +3,12 @@
   "seed": 20260715,
   "design": "current formal train plus all leakage-free multi-source additions up to 200/source",
   "frozen_dev_and_eval_unchanged": true,
+  "data_integrity": {
+    "policy": "configs/data_integrity.json",
+    "status": "passed",
+    "allowed_collision_count": 3,
+    "unexpected_collision_count": 0
+  },
   "current_train": {
     "path": "data/protocol/train.jsonl",
     "count": 600,

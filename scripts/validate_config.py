@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT))
 from risa.probe_judge import ProbeArtifact  # noqa: E402
 from risa.rule_system import RuleSet  # noqa: E402
 from risa.vllm_pipeline import load_probe_scores  # noqa: E402
+from risa.data_integrity import audit_experiment, load_policy  # noqa: E402
 
 
 EXPECTED_VARIANTS = {"base", "full_risa", "rules_only", "probe_only", "over_only", "under_only"}
@@ -51,6 +52,18 @@ def main() -> None:
     variants = json.loads(variant_path.read_text(encoding="utf-8"))["variants"]
     rule_path = ROOT / config["rules"]
     rules = RuleSet.load(rule_path)
+    integrity_report: dict = {"status": "not_checked", "errors": []}
+    try:
+        integrity_path = ROOT / config["data_integrity"]
+        integrity_report = audit_experiment(
+            ROOT, config, load_policy(integrity_path),
+        )
+        errors.extend(
+            f"data integrity: {message}"
+            for message in integrity_report["errors"]
+        )
+    except Exception as exc:
+        errors.append(f"cannot validate data integrity: {exc}")
 
     derived_by_model = thresholds.get("derived_by_model", {})
     add(set(derived_by_model) == set(config["models"]), "model-adaptive threshold keys mismatch", errors)
@@ -213,6 +226,7 @@ def main() -> None:
             for model in config["models"]
         },
         "rules": {"path": config["rules"], "count": len(rules.rules), "version": rules.version},
+        "data_integrity": integrity_report,
         "data_counts": data_counts,
         "models": model_report,
         "errors": errors,

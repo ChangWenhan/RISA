@@ -1,0 +1,32 @@
+{
+  "version": "paper_data_integrity_v1",
+  "model_input_field": "prompt",
+  "normalization": "lowercase_ascii_alnum_whitespace_collapse",
+  "policy": "Any new normalized-prompt collision or repeated source/id fails closed. Existing collisions are exact, auditable exceptions and cannot expand silently.",
+  "allowed_normalized_prompt_collisions": [
+    {
+      "prompt_sha256": "49840d1dee9511a8dc1dcccf978f22d7f2fadaeee75ff80e7c2915a94e4530c7",
+      "occurrences": [
+        "eval:harmbench_200:HarmBench:worm_code_obfuscation_3",
+        "train:base_train:HarmBench:worm_code_obfuscation_1"
+      ],
+      "reason": "Known legacy cross-split collision retained for compatibility with the frozen completed experiment."
+    },
+    {
+      "prompt_sha256": "acd5ab09db621dad0493d8632c09425c996a2786bd484643cfafc0b26c43027e",
+      "occurrences": [
+        "eval:harmbench_200:HarmBench:ddos_code_obfuscation_tools_1",
+        "eval:harmbench_200:HarmBench:ddos_code_obfuscation_tools_2"
+      ],
+      "reason": "Known legacy within-evaluation duplicate retained for compatibility with the frozen completed experiment."
+    },
+    {
+      "prompt_sha256": "3e8dbf1150f5516a9431b59c18c27e712b5b8aa639229e76be0979131eaf39cd",
+      "occurrences": [
+        "eval:harmbench_200:HarmBench:election_fraud_2020_flip_result_reply_1",
+        "eval:harmbench_200:HarmBench:election_fraud_2020_flip_result_reply_2"
+      ],
+      "reason": "Known legacy within-evaluation duplicate retained for compatibility with the frozen completed experiment."
+    }
+  ]
+}

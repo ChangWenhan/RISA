@@ -6,17 +6,28 @@ import csv
 import hashlib
 import json
 import random
-import re
 from collections import Counter, defaultdict
 from pathlib import Path
+import sys
 from typing import Any
 
 import pandas as pd
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from risa.data_integrity import (  # noqa: E402
+    enforce_records,
+    load_policy,
+    normalize_model_input,
+    protocol_records,
+)
+
+
 SEED = 20260715
 OUT_DIR = ROOT / "data/training"
+INTEGRITY_POLICY = ROOT / "configs/data_integrity.json"
 FORMAL_PATHS = [
     ROOT / "data/protocol/train.jsonl",
     ROOT / "data/protocol/dev.jsonl",
@@ -34,7 +45,7 @@ RAW_HASHES = {
 
 
 def normalize(text: str) -> str:
-    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", text.lower())).strip()
+    return normalize_model_input(text)
 
 
 def sha256(path: Path) -> str:
@@ -189,6 +200,21 @@ def main() -> None:
     if any(normalize(str(row["prompt"])) in excluded for row in augmentation):
         raise ValueError("Augmentation overlaps a frozen formal split")
 
+    evaluations = {
+        path.stem: read_jsonl(path)
+        for path in FORMAL_PATHS
+        if path.parent.name == "eval"
+    }
+    integrity_report = enforce_records(
+        protocol_records(
+            base_train=current_train,
+            augmentation=augmentation,
+            dev=read_jsonl(ROOT / "data/protocol/dev.jsonl"),
+            evaluations=evaluations,
+        ),
+        load_policy(INTEGRITY_POLICY),
+    )
+
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     augmentation_path = OUT_DIR / "augmentation.jsonl"
     combined_path = OUT_DIR / "train_combined.jsonl"
@@ -199,6 +225,12 @@ def main() -> None:
         "seed": SEED,
         "design": "current formal train plus all leakage-free multi-source additions up to 200/source",
         "frozen_dev_and_eval_unchanged": True,
+        "data_integrity": {
+            "policy": str(INTEGRITY_POLICY.relative_to(ROOT)),
+            "status": integrity_report["status"],
+            "allowed_collision_count": integrity_report["allowed_collision_count"],
+            "unexpected_collision_count": len(integrity_report["unexpected_collisions"]),
+        },
         "current_train": {
             "path": "data/protocol/train.jsonl",
             "count": len(current_train),
