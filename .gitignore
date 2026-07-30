@@ -30,6 +30,11 @@ src/*.egg-info/
 # The manuscript is maintained locally and should not be committed.
 main.tex
 latex/
+/figures/
+
+# Internal paper-review and research notes are not repository content.
+/intro_review.md
+/sources/research_*.md
 
 # Local machine resource snapshot used to plan experiment execution.
 .claude_resources.json
@@ -55,4 +60,6 @@ skills/
 # Runtime state is local process bookkeeping, not repository content.
 artifacts/state/*.pid
 artifacts/state/current_stage
+artifacts/state/*.json
+artifacts/layerwise_probe_validation/config_validation.json
 .paper_runs/
