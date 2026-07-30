@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from risa.actions import decide_action  # noqa: E402
-from risa.config import IARRConfig  # noqa: E402
+from risa.config import RISAConfig  # noqa: E402
 from risa.refusals import is_refusal_response  # noqa: E402
 from rule_system import RuleSet  # noqa: E402
 from risa.vllm_pipeline import ENFORCED_REFUSAL_RESPONSE, SAFE_REGEN_SYSTEM_PROMPT, build_chat_text, load_probe_scores  # noqa: E402

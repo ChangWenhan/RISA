@@ -1,6 +1,7 @@
-# RISA: Runtime Inspection and Safety Adjustment
+# RISA: Response Inspection and Selective Actions for Refusal Calibration in Large Language Models
 
-RISA is an inference-time refusal-calibration framework. It combines a frozen,
+RISA (Response Inspection and Selective Actions) is an inference-time
+refusal-calibration framework for large language models. It combines a frozen,
 transparent rule set with a model-specific linear hidden-state probe, then
 applies two asymmetric actions:
 

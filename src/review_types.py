@@ -1,4 +1,4 @@
-"""Minimal data types shared across the vLLM-based RIVeR pipeline.
+"""Minimal data types shared across the vLLM-based RISA pipeline.
 
 Most of the legacy `ReviewResult` fields are kept as Optional so downstream
 analyses (`scripts/evaluate_results.py`, `scripts/compute_statistical_significance.py`)

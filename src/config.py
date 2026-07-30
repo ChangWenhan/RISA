@@ -1,4 +1,4 @@
-"""Configuration for the vLLM-based RIVeR pipeline.
+"""Configuration for the vLLM-based RISA pipeline.
 
 The old attribution-loop fields (initial_window, expand_delta, max_loops, LXT
 patching, etc.) have been removed. The new pipeline is stateless and batched:
@@ -14,7 +14,7 @@ from dataclasses import dataclass
 
 
 @dataclass(slots=True)
-class IARRConfig:
+class RISAConfig:
     # Model + backend
     model_path: str = "/mnt/disk/cwh/LLMs/Qwen2.5-3B-Instruct"
     device: str = "cuda"

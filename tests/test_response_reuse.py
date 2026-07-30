@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 from types import SimpleNamespace
 
-from risa.config import IARRConfig
+from risa.config import RISAConfig
 from risa.vllm_pipeline import PromptSpec, run_pipeline
 from scripts.run_core import requires_matched_full_run
 
@@ -29,8 +29,8 @@ class FakeLLM:
         return [SimpleNamespace(outputs=[completion], prompt_token_ids=[1, 2]) for _ in prompts]
 
 
-def config() -> IARRConfig:
-    return IARRConfig(
+def config() -> RISAConfig:
+    return RISAConfig(
         model_path="unused", enable_safety_calibration=False, probe_judge=True,
         strict_probe_coverage=True, tau_allow=0.15, tau_refuse=0.70,
     )

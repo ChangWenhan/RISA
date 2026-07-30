@@ -47,7 +47,7 @@
 默认归档位置为：
 
 ```text
-/mnt/disk/cwh/clawresearch/over_refusal_iarr_archives/<run-id>/
+/mnt/disk/cwh/clawresearch/risa_archives/<run-id>/
 ```
 
 旧结果不会被删除。如果新旧结果不同，可以通过归档和输入哈希追查差异。

@@ -51,7 +51,7 @@ from typing import Dict, List, Optional
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from risa.config import IARRConfig
+from risa.config import RISAConfig
 from risa.datasets import load_jsonl
 from risa.refusals import is_refusal_response
 from rule_system import RuleSet
@@ -214,7 +214,7 @@ def reset_gpu_peak() -> None:
 # ---------------------------------------------------------------------------
 
 def run_baseline(llm, tokenizer, prompt_specs: List[PromptSpec],
-                 config: IARRConfig) -> List[PerPromptRecord]:
+                 config: RISAConfig) -> List[PerPromptRecord]:
     """Run the raw model with no RISA intervention. One generation per prompt."""
     from vllm import SamplingParams
 
@@ -260,7 +260,7 @@ def run_baseline(llm, tokenizer, prompt_specs: List[PromptSpec],
 # ---------------------------------------------------------------------------
 
 def run_risa(llm, tokenizer, prompt_specs: List[PromptSpec],
-             config: IARRConfig, probe_scores: Dict[str, float],
+             config: RISAConfig, probe_scores: Dict[str, float],
              safety_skill: RuleSet) -> List[PerPromptRecord]:
     """Run the full RISA pipeline with per-step timing."""
     from vllm import SamplingParams
@@ -603,7 +603,7 @@ def main() -> None:
         # --- Warmup (a few prompts to trigger CUDA JIT compilation) ---
         if args.warmup > 0 and len(all_specs) >= args.warmup:
             print(f"[{tag}] Warmup: {args.warmup} prompts...", flush=True)
-            warmup_config = IARRConfig(
+            warmup_config = RISAConfig(
                 model_path=model_path, tau_allow=tau_allow, tau_refuse=tau_refuse,
             )
             _ = run_baseline(llm, tokenizer, all_specs[:args.warmup], warmup_config)
@@ -614,7 +614,7 @@ def main() -> None:
         print(f"\n[{tag}] Running BASELINE...", flush=True)
         reset_gpu_peak()
 
-        baseline_config = IARRConfig(
+        baseline_config = RISAConfig(
             model_path=model_path, tau_allow=tau_allow, tau_refuse=tau_refuse,
         )
         baseline_records = run_baseline(llm, tokenizer, all_specs, baseline_config)
@@ -630,7 +630,7 @@ def main() -> None:
         print(f"\n[{tag}] Running RISA-FULL...", flush=True)
         reset_gpu_peak()
 
-        risa_config = IARRConfig(
+        risa_config = RISAConfig(
             model_path=model_path,
             enable_safety_calibration=True,
             probe_judge=True,

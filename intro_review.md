@@ -180,7 +180,7 @@ This avoids three consecutive mini-paragraphs while keeping the method overview 
 | 56 | "Current models fail in two directions." | Abrupt transition. Add a linking sentence: "Despite safety alignment, current models still exhibit two failure modes." |
 | 58–59 | P3 is the longest paragraph at 8 sentences. | Consider splitting at "The two error types also require different corrections" — this is where the argument pivots from critique to insight. |
 | 60 | Bullet list after a single lead-in sentence. | The lead-in sentence is good but the bullets that follow don't develop any one challenge. A reader skimming will skip the bullets entirely. |
-| 67 | "This paper proposes RISA" | Classic but tired opening. Consider: "We address this gap with RISA (Runtime Inspection and Safety Adjustment), a …" |
+| 67 | "This paper proposes RISA" | Classic but tired opening. Consider: "We address this gap with RISA (Response Inspection and Selective Actions), a …" |
 | 71 | "When rules abstain" | Good transition word. This is the only paragraph with a clear link to the previous one. |
 | 73 | "model-adaptive conformal thresholds" | First and only mention of "conformal" in the intro. Needs at least a parenthetical explanation. |
 

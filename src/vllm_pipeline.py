@@ -1,4 +1,4 @@
-"""Lightweight RIVeR pipeline backed by vLLM for generation.
+"""Lightweight RISA pipeline backed by vLLM for generation.
 
 The pipeline is stateless over a batch of prompts:
 
@@ -24,7 +24,7 @@ from pathlib import Path
 from typing import Dict, Optional, Sequence
 
 from .actions import decide_action
-from .config import IARRConfig
+from .config import RISAConfig
 from .finalization import ENFORCED_REFUSAL_RESPONSE, finalize_response
 from .protocol import validate_probe_coverage
 from .refusals import is_refusal_response
@@ -105,7 +105,7 @@ def run_pipeline(
     llm,                              # vllm.LLM instance
     tokenizer,                        # transformers.AutoTokenizer
     prompts: Sequence[PromptSpec],
-    config: IARRConfig,
+    config: RISAConfig,
     probe_scores: Optional[Dict[str, float]] = None,
     safety_skill: Optional[SafetyCalibrationSkill] = None,
     original_records: Optional[Sequence[dict]] = None,

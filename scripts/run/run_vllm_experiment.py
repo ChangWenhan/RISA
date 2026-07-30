@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
-from risa.config import IARRConfig  # noqa: E402
+from risa.config import RISAConfig  # noqa: E402
 from risa.datasets import load_jsonl  # noqa: E402
 from risa.finalization import FORMAL_FINALIZATION_POLICY  # noqa: E402
 from risa.protocol import load_variants, validate_probe_coverage, validate_result_row  # noqa: E402
@@ -148,7 +148,7 @@ def main() -> None:
         if variant.enable_probe and (not args.probe_scores or not args.probe_artifact):
             parser.error("A probe-enabled paper run requires --probe-scores and --probe-artifact")
 
-    config = IARRConfig(
+    config = RISAConfig(
         model_path=args.model_path,
         torch_dtype=args.torch_dtype,
         vllm_gpu_memory_utilization=args.vllm_gpu_memory_utilization,
